@@ -21,7 +21,7 @@ function calcular() {
   const k = parseInt(document.getElementById("k").value);
 
   if (isNaN(N) || isNaN(n) || isNaN(K) || isNaN(k)) {
-    document.getElementById("resultado").innerText = "Erro, preencha todos os campos!.";
+    document.getElementById("resultado").innerText = "Erro, preencha todos os campos!";
     return;
   }
 
