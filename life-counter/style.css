@@ -1,5 +1,5 @@
 :root {
-  --cor00: #e0c741;
+  --cor00: #e6d57b;
   --cor01: #e04d41;
   --cor02: #10a551;
   --cor03: #4a41e0;
@@ -33,7 +33,7 @@ body {
   height: 100vh;
   margin: 0;
   overflow: hidden;
-  
+
 }
 
 /*  PLAYERS  */
