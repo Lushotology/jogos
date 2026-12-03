@@ -19,9 +19,9 @@ type="image/x-icon">
 
 <!-- PWA -->
 
-<meta
-name="theme-color"
-content="#634a32">
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#634a32">
 
 <meta
 name="mobile-web-app-capable"
@@ -33,15 +33,11 @@ content="yes">
 
 <meta
 name="apple-mobile-web-app-status-bar-style"
-content="black-translucent">
+content="black">
 
 <meta
 name="apple-mobile-web-app-title"
 content="Life Counter">
-
-<link
-rel="manifest"
-href="manifest.json">
 
 </head>
 
@@ -55,9 +51,7 @@ href="manifest.json">
 
 <!-- MENU -->
 
-<div
-class="overlay"
-id="menuModal">
+<div class="overlay" id="menuModal">
 
     <div class="modal">
 
@@ -71,12 +65,12 @@ id="menuModal">
 
         </div>
 
-        <button onclick="openHistory()">
-            Histórico
-        </button>
-
         <button onclick="sortearPrimeiroJogador()">
             Sortear Jogador
+        </button>
+
+        <button onclick="openHistory()">
+            Histórico
         </button>
 
         <button onclick="resetMatch()">
@@ -93,9 +87,7 @@ id="menuModal">
 
 <!-- SETUP -->
 
-<div
-class="overlay"
-id="setupModal">
+<div class="overlay" id="setupModal">
 
     <div class="modal">
 
@@ -149,9 +141,7 @@ id="setupModal">
 
 <!-- HISTÓRICO -->
 
-<div
-class="overlay"
-id="historyModal">
+<div class="overlay" id="historyModal">
 
     <div class="modal">
 
@@ -169,9 +159,7 @@ id="historyModal">
 
 <!-- COMMANDER DAMAGE -->
 
-<div
-class="overlay"
-id="commanderModal">
+<div class="overlay" id="commanderModal">
 
     <div class="modal">
 
@@ -193,21 +181,15 @@ id="commanderModal">
 
 <script>
 
-/*
-VOU ADD PWA PRA TESTAR, NUNCA MEXI COM ISSO
-*/
+if ("serviceWorker" in navigator) {
 
-if("serviceWorker" in navigator){
+    window.addEventListener("load", () => {
 
-window.addEventListener(
-"load",
-()=>{
+        navigator.serviceWorker
+            .register("./service-worker.js")
+            .catch(console.error);
 
-navigator.serviceWorker
-.register("./service-worker.js")
-.catch(()=>{});
-
-});
+    });
 
 }
 
