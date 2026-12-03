@@ -79,8 +79,7 @@ board.appendChild(createPlayer(2,false));
 board.appendChild(createPlayer(3,false));
 }
 
-document.getElementById("turnLabel").innerText =
-"P"+game.turn;
+
 
 save();
 }
@@ -186,11 +185,15 @@ function setPlayers(num){
 
 game.players=num;
 
-while(game.lives.length<num){
+game.lives =
+game.lives.slice(0,num);
+
+while(game.lives.length < num){
 game.lives.push(game.startingLife);
 }
 
 render();
+save();
 closeSetup();
 }
 
