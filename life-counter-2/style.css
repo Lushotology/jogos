@@ -226,3 +226,25 @@ margin:0;
     }
 
 }
+
+.player-starting{
+
+    animation: piscar 0.6s infinite;
+
+}
+
+@keyframes piscar{
+
+    0%{
+        filter:none;
+    }
+
+    50%{
+        filter:brightness(2);
+    }
+
+    100%{
+        filter:none;
+    }
+
+}

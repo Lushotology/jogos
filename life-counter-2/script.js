@@ -373,5 +373,61 @@ function closeHistory(){
 historyModal.style.display="none";
 }
 
+function sortearPrimeiroJogador(){
+
+    const players =
+    document.querySelectorAll(".player");
+
+    players.forEach(p =>
+        p.classList.remove("player-starting")
+    );
+
+    const escolhido =
+    Math.floor(
+        Math.random()*game.players
+    );
+
+    let vezes = 0;
+
+    const animacao =
+    setInterval(()=>{
+
+        players.forEach(p =>
+            p.classList.remove("player-starting")
+        );
+
+        const aleatorio =
+        Math.floor(
+            Math.random()*game.players
+        );
+
+        players[aleatorio]
+        .classList.add("player-starting");
+
+        vezes++;
+
+        if(vezes >= 15){
+
+            clearInterval(animacao);
+
+            players.forEach(p =>
+                p.classList.remove("player-starting")
+            );
+
+            players[escolhido]
+            .classList.add("player-starting");
+
+            setTimeout(()=>{
+
+                players[escolhido]
+                .classList.remove("player-starting");
+
+            },5000);
+
+        }
+
+    },100);
+
+}
 render();
 
