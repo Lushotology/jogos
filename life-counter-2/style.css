@@ -83,6 +83,9 @@ body{
     pointer-events:none;
 
 }
+.rotated{
+    transform:none;
+}
 
 .name{
 
@@ -351,3 +354,31 @@ body{
     align-items:center;
     justify-content:center;
 }
+
+.player-content{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+@media (max-width: 900px){
+
+    .player-0{
+        transform: rotate(-90deg);
+    }
+
+    .player-1{
+        transform: rotate(90deg);
+    }
+
+    .player-2{
+        transform: rotate(90deg);
+    }
+
+    .player-3{
+        transform: rotate(-90deg);
+    }
+
+}
+

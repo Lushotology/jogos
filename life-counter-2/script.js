@@ -100,9 +100,7 @@ p.innerHTML=`
 <div class="zone left"></div>
 <div class="zone right"></div>
 
-<div
-class="player-content"
-style="transform:${getRotation(id)}">
+<div class="player-content player-${id}">
 
 <div class="life">
 ${game.lives[id]}
@@ -110,7 +108,8 @@ ${game.lives[id]}
 
 <div
 class="name"
-onclick="event.stopPropagation();openCommander(${id})">
+onclick="event.stopPropagation();openCommander(${id})"
+style="cursor:pointer;">
 Jogador ${id+1}
 </div>
 
