@@ -17,11 +17,12 @@ content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 href="favicon.ico"
 type="image/x-icon">
 
-<!-- PWA -->
+<link rel="manifest"
+href="manifest.json">
 
-<link rel="manifest" href="manifest.json">
-
-<meta name="theme-color" content="#634a32">
+<meta
+name="theme-color"
+content="#634a32">
 
 <meta
 name="mobile-web-app-capable"
@@ -66,7 +67,7 @@ content="Life Counter">
         </div>
 
         <button onclick="sortearPrimeiroJogador()">
-            Sortear Jogador
+            🎲 Sortear Quem Começa
         </button>
 
         <button onclick="openHistory()">
@@ -85,7 +86,7 @@ content="Life Counter">
 
 </div>
 
-<!-- SETUP -->
+<!-- CONFIGURAÇÕES -->
 
 <div class="overlay" id="setupModal">
 
@@ -187,7 +188,12 @@ if ("serviceWorker" in navigator) {
 
         navigator.serviceWorker
             .register("./service-worker.js")
-            .catch(console.error);
+            .then(() =>
+                console.log("Service Worker registrado.")
+            )
+            .catch(err =>
+                console.error(err)
+            );
 
     });
 

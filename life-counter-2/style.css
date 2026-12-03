@@ -248,3 +248,37 @@ margin:0;
     }
 
 }
+
+.player-starting{
+
+    animation:
+    pulse-player .5s infinite;
+
+    z-index:1000;
+
+}
+
+@keyframes pulse-player{
+
+    0%{
+
+        filter:
+        brightness(1);
+
+    }
+
+    50%{
+
+        filter:
+        brightness(2.2);
+
+    }
+
+    100%{
+
+        filter:
+        brightness(1);
+
+    }
+
+}
