@@ -92,8 +92,8 @@ const p=document.createElement("div");
 p.className=
 `player p${id} ${rotate?'rotated':''}`;
 
-if(game.lives[id]<=0){
-p.classList.add("dead");
+if(game.lives[id] <= 0){
+    p.classList.add("dead");
 }
 
 p.innerHTML=`
@@ -107,43 +107,64 @@ p.innerHTML=`
 ${game.lives[id]}
 </div>
 
-<div class="name">
+<div
+class="name"
+onclick="event.stopPropagation();openCommander(${id})"
+style="cursor:pointer;">
 Jogador ${id+1}
 </div>
 
-<div style="text-align:center">
-
-<button class="commander"
-onclick="event.stopPropagation();openCommander(${id})">
-Commander
-</button>
-
 </div>
-
-</div>
-
-<button class="minus5">-5</button>
-<button class="plus5">+5</button>
 
 `;
 
-p.querySelector(".left")
-.onclick=()=>changeLife(id,-1);
+let timer = null;
 
-p.querySelector(".right")
-.onclick=()=>changeLife(id,1);
+const left =
+p.querySelector(".left");
 
-p.querySelector(".minus5")
-.onclick=(e)=>{
-e.stopPropagation();
+const right =
+p.querySelector(".right");
+
+left.onclick = () =>
+changeLife(id,-1);
+
+right.onclick = () =>
+changeLife(id,1);
+
+left.addEventListener(
+"touchstart",
+()=>{
+timer = setTimeout(()=>{
 changeLife(id,-5);
-};
+timer = null;
+},500);
+}
+);
 
-p.querySelector(".plus5")
-.onclick=(e)=>{
-e.stopPropagation();
+right.addEventListener(
+"touchstart",
+()=>{
+timer = setTimeout(()=>{
 changeLife(id,5);
-};
+timer = null;
+},500);
+}
+);
+
+left.addEventListener(
+"touchend",
+()=>{
+clearTimeout(timer);
+}
+);
+
+right.addEventListener(
+"touchend",
+()=>{
+clearTimeout(timer);
+}
+);
 
 return p;
 }
