@@ -100,7 +100,9 @@ p.innerHTML=`
 <div class="zone left"></div>
 <div class="zone right"></div>
 
-<div>
+<div
+class="player-content"
+style="transform:${getRotation(id)}">
 
 <div class="life">
 ${game.lives[id]}
@@ -108,14 +110,39 @@ ${game.lives[id]}
 
 <div
 class="name"
-onclick="event.stopPropagation();openCommander(${id})"
-style="cursor:pointer;">
+onclick="event.stopPropagation();openCommander(${id})">
 Jogador ${id+1}
 </div>
 
 </div>
 
 `;
+
+function getRotation(id){
+
+    if(window.innerWidth > 900){
+        return "none";
+    }
+
+    switch(id){
+
+        case 0:
+            return "rotate(-90deg)";
+
+        case 1:
+            return "rotate(180deg)";
+
+        case 2:
+            return "rotate(0deg)";
+
+        case 3:
+            return "rotate(90deg)";
+
+        default:
+            return "none";
+    }
+
+}
 
 let timer = null;
 
