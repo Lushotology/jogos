@@ -1,0 +1,764 @@
+/* =========================================================
+   Life Counter 2.0
+   ========================================================= */
+
+// ---------- ARMAZENAMENTO ----------
+function load(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : JSON.parse(v);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function store(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    toast("Não foi possível salvar (memória cheia?)");
+  }
+}
+
+// ---------- ESTADO ----------
+const MAX = 4;
+
+function emptyCommander() {
+  const c = {};
+  for (let i = 0; i < MAX; i++) c[i] = Array(MAX).fill(0);
+  return c;
+}
+
+let game = load("game", null) || {
+  players: 4,
+  startingLife: 40,
+  lives: [40, 40, 40, 40],
+  commander: emptyCommander(),
+  history: [],
+  undoStack: []
+};
+
+// Ajustes para dados salvos pela versão antiga
+if (!game.commander) game.commander = emptyCommander();
+for (let i = 0; i < MAX; i++) {
+  if (!Array.isArray(game.commander[i])) game.commander[i] = Array(MAX).fill(0);
+}
+if (!Array.isArray(game.history)) game.history = [];
+game.history = game.history.filter(h => typeof h === "object" && h !== null);
+if (!Array.isArray(game.undoStack)) game.undoStack = [];
+while (game.lives.length < game.players) game.lives.push(game.startingLife);
+
+let arts = load("arts", [null, null, null, null]);
+let skin = load("skin", "rustic");
+let wakeLockEnabled = load("wakeLockEnabled", false);
+
+function save() {
+  store("game", game);
+}
+
+// ---------- AVISO RÁPIDO ----------
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ---------- TEMA ----------
+const THEME_COLOR = { rustic: "#1c130c", future: "#04060c" };
+
+function applySkin(name) {
+  skin = name === "future" ? "future" : "rustic";
+  document.documentElement.dataset.skin = skin;
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_COLOR[skin]);
+  document.querySelectorAll("#skinSeg button").forEach(b =>
+    b.classList.toggle("on", b.dataset.s === skin)
+  );
+  store("skin", skin);
+}
+
+// ---------- LAYOUT (gira cada jogador conforme a tela) ----------
+let lastOrientation = null;
+
+function layoutSpec() {
+  const portrait = window.innerHeight >= window.innerWidth;
+  const n = game.players;
+
+  if (portrait) {
+    if (n === 2) return { cols: "1fr", rows: "1fr 1fr", rot: [180, 0] };
+    if (n === 3) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [90, -90, 0], span: 2 };
+    return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [90, -90, 90, -90] };
+  }
+  if (n === 2) return { cols: "1fr 1fr", rows: "1fr", rot: [90, -90] };
+  if (n === 3) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0], span: 2 };
+  return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0, 0] };
+}
+
+function layout() {
+  const board = document.getElementById("board");
+  const spec = layoutSpec();
+  lastOrientation = window.innerHeight >= window.innerWidth;
+
+  board.style.gridTemplateColumns = spec.cols;
+  board.style.gridTemplateRows = spec.rows;
+  board.innerHTML = "";
+
+  for (let id = 0; id < game.players; id++) {
+    const cell = createPlayer(id, spec.rot[id]);
+    if (spec.span && id === 2) cell.style.gridColumn = "1 / 3";
+    board.appendChild(cell);
+    updatePlayer(id);
+  }
+  save();
+}
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const portrait = window.innerHeight >= window.innerWidth;
+    if (portrait !== lastOrientation) layout();
+  }, 120);
+});
+
+// ---------- JOGADOR ----------
+function createPlayer(id, rot) {
+  const p = document.createElement("section");
+  p.className = "player";
+  p.dataset.id = id;
+  p.style.setProperty("--i", id);
+  p.style.setProperty("--r", rot + "deg");
+  if (Math.abs(rot) === 90) p.classList.add("side");
+
+  p.innerHTML = `
+    <div class="pi">
+      <div class="art"></div>
+      <div class="zone left" aria-label="Tirar vida">−</div>
+      <div class="zone right" aria-label="Adicionar vida">+</div>
+      <div class="content">
+        <div class="life"><span class="num"></span><span class="delta"></span></div>
+        <div class="namebar">
+          <button type="button" class="name">Jogador ${id + 1}</button>
+          <button type="button" class="artBtn" aria-label="Imagem de fundo do jogador ${id + 1}">
+            <svg><use href="#i-img"/></svg>
+          </button>
+        </div>
+        <div class="cmd"></div>
+      </div>
+      <div class="credit-mini"></div>
+      <div class="rip"><span>ELIMINADO</span></div>
+    </div>`;
+
+  bindLifeControl(p.querySelector(".left"), id, -1);
+  bindLifeControl(p.querySelector(".right"), id, 1);
+  p.querySelector(".name").addEventListener("click", () => openCommander(id));
+  p.querySelector(".artBtn").addEventListener("click", () => openArt(id));
+
+  paintArt(p, id);
+  return p;
+}
+
+function cellOf(id) {
+  return document.querySelector(`.player[data-id="${id}"]`);
+}
+
+function paintArt(cell, id) {
+  const art = cell.querySelector(".art");
+  const credit = cell.querySelector(".credit-mini");
+  const a = arts[id];
+  if (a && a.src) {
+    art.style.backgroundImage = `url("${a.src.replace(/"/g, "%22")}")`;
+    art.classList.add("has");
+    credit.textContent = a.artist ? `${a.name} · Arte: ${a.artist}` : (a.name || "");
+  } else {
+    art.style.backgroundImage = "";
+    art.classList.remove("has");
+    credit.textContent = "";
+  }
+}
+
+function isDead(id) {
+  if (game.lives[id] <= 0) return true;
+  return game.commander[id].some(v => v >= 21);
+}
+
+function updatePlayer(id, bump) {
+  const cell = cellOf(id);
+  if (!cell) return;
+  cell.querySelector(".num").textContent = game.lives[id];
+  cell.classList.toggle("dead", isDead(id));
+
+  const cmd = [];
+  for (let i = 0; i < game.players; i++) {
+    if (i !== id && game.commander[id][i] > 0) cmd.push(`J${i + 1}: ${game.commander[id][i]}`);
+  }
+  cell.querySelector(".cmd").textContent = cmd.length ? "Comandante · " + cmd.join("  ") : "";
+
+  if (bump) {
+    const life = cell.querySelector(".life");
+    life.classList.remove("bump");
+    void life.offsetWidth;
+    life.classList.add("bump");
+    setTimeout(() => life.classList.remove("bump"), 120);
+  }
+}
+
+// Mostra o acumulado (+3 / −5) ao lado da vida
+const deltaTimers = {};
+function showDelta(id, total) {
+  const cell = cellOf(id);
+  if (!cell) return;
+  const d = cell.querySelector(".delta");
+  d.textContent = (total > 0 ? "+" : "−") + Math.abs(total);
+  d.className = "delta show " + (total > 0 ? "pos" : "neg");
+  clearTimeout(deltaTimers[id]);
+  deltaTimers[id] = setTimeout(() => d.classList.remove("show"), 1800);
+}
+
+// ---------- TOQUE: toque simples e segurar para repetir ----------
+function bindLifeControl(el, id, value) {
+  let holdTimer = null;
+  let repeatTimer = null;
+  let active = false;
+
+  const stop = () => {
+    clearTimeout(holdTimer);
+    clearInterval(repeatTimer);
+    el.classList.remove("press");
+    active = false;
+  };
+
+  el.addEventListener("pointerdown", e => {
+    if (active) return;
+    e.preventDefault();
+    active = true;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    el.classList.add("press");
+    changeLife(id, value);
+    holdTimer = setTimeout(() => {
+      repeatTimer = setInterval(() => changeLife(id, value), 110);
+    }, 450);
+  });
+
+  el.addEventListener("pointerup", stop);
+  el.addEventListener("pointercancel", stop);
+  el.addEventListener("lostpointercapture", stop);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+// ---------- DESFAZER ----------
+function snapshot() {
+  game.undoStack.push(JSON.stringify({
+    lives: game.lives,
+    commander: game.commander,
+    history: game.history
+  }));
+  if (game.undoStack.length > 50) game.undoStack.shift();
+}
+
+function undo() {
+  if (!game.undoStack.length) {
+    toast("Nada para desfazer");
+    return;
+  }
+  const last = JSON.parse(game.undoStack.pop());
+  game.lives = last.lives;
+  game.commander = last.commander;
+  game.history = last.history || [];
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+  save();
+  toast("Ação desfeita");
+}
+
+// ---------- VIDA ----------
+const MERGE_MS = 2500;
+
+function changeLife(id, value) {
+  const now = Date.now();
+  const last = game.history[0];
+  const merge = last && last.type === "life" && last.p === id && now - last.t < MERGE_MS;
+
+  if (!merge) snapshot();
+
+  game.lives[id] += value;
+
+  if (merge) {
+    last.d += value;
+    last.life = game.lives[id];
+    last.t = now;
+  } else {
+    game.history.unshift({ type: "life", p: id, d: value, life: game.lives[id], t: now });
+    if (game.history.length > 200) game.history.pop();
+  }
+
+  updatePlayer(id, true);
+  showDelta(id, game.history[0].d);
+  if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+  save();
+}
+
+// ---------- CONFIGURAÇÕES ----------
+function setPlayers(n) {
+  game.players = n;
+  game.lives = game.lives.slice(0, n);
+  while (game.lives.length < n) game.lives.push(game.startingLife);
+  markSetup();
+  layout();
+  closeModal();
+}
+
+function setLife(value) {
+  snapshot();
+  game.startingLife = value;
+  for (let i = 0; i < game.players; i++) game.lives[i] = value;
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+  markSetup();
+  save();
+  toast(`Vida inicial: ${value}`);
+}
+
+function markSetup() {
+  document.querySelectorAll("#playersSeg button").forEach(b =>
+    b.classList.toggle("on", +b.dataset.v === game.players));
+  document.querySelectorAll("#lifeSeg button").forEach(b =>
+    b.classList.toggle("on", +b.dataset.v === game.startingLife));
+}
+
+function resetMatch() {
+  snapshot();
+  game.lives = Array(game.players).fill(game.startingLife);
+  game.commander = emptyCommander();
+  game.history = [];
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+  save();
+  toast("Partida reiniciada");
+}
+
+// ---------- MODAIS (com animação e botão voltar do Android) ----------
+const modalStack = [];
+let skipPop = false;
+
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (!m || m.classList.contains("open")) return;
+  [...m.querySelector(".modal").children].forEach((c, i) => c.style.setProperty("--i", i));
+  m.classList.add("open");
+  modalStack.push(id);
+  try { history.pushState({ modal: id }, ""); } catch (e) {}
+}
+
+function closeModal(fromPop) {
+  const id = modalStack.pop();
+  if (!id) return;
+  document.getElementById(id).classList.remove("open");
+  if (!fromPop) {
+    try {
+      if (history.state && history.state.modal) {
+        skipPop = true;
+        history.back();
+      }
+    } catch (e) {}
+  }
+}
+
+window.addEventListener("popstate", () => {
+  if (skipPop) { skipPop = false; return; }
+  if (modalStack.length) closeModal(true);
+});
+
+function bindModals() {
+  document.querySelectorAll("[data-modal]").forEach(ov => {
+    ov.addEventListener("click", e => {
+      if (e.target === ov) closeModal();
+    });
+  });
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => closeModal()));
+  document.querySelectorAll("[data-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      if (b.dataset.open === "historyModal") renderHistory();
+      openModal(b.dataset.open);
+    }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modalStack.length) closeModal();
+  });
+}
+
+let confirmAction = null;
+function askConfirm(text, label, fn) {
+  document.getElementById("confirmText").textContent = text;
+  document.getElementById("confirmYes").textContent = label;
+  confirmAction = fn;
+  openModal("confirmModal");
+}
+
+// ---------- HISTÓRICO ----------
+function renderHistory() {
+  const div = document.getElementById("historyContent");
+  if (!game.history.length) {
+    div.innerHTML = `<div class="history-empty">Nenhuma alteração ainda.</div>`;
+    return;
+  }
+  div.innerHTML = "";
+  game.history.forEach(h => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    const left = document.createElement("span");
+    const right = document.createElement("b");
+    const time = new Date(h.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (h.type === "cmd") {
+      left.textContent = `${time} · J${h.p + 1} ← comandante J${h.from + 1}`;
+      right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
+    } else {
+      left.textContent = `${time} · Jogador ${h.p + 1}`;
+      right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} → ${h.life}`;
+    }
+    row.append(left, right);
+    div.appendChild(row);
+  });
+}
+
+// ---------- COMMANDER DAMAGE ----------
+let commanderPlayer = 0;
+
+function openCommander(player) {
+  commanderPlayer = player;
+  document.getElementById("commanderTitle").textContent =
+    `Dano de comandante — Jogador ${player + 1}`;
+  renderCommander();
+  openModal("commanderModal");
+}
+
+function renderCommander() {
+  const player = commanderPlayer;
+  const box = document.getElementById("commanderContent");
+  box.innerHTML = "";
+  for (let i = 0; i < game.players; i++) {
+    if (i === player) continue;
+    const v = game.commander[player][i];
+    const row = document.createElement("div");
+    row.className = "cd-row" + (v >= 21 ? " lethal" : "");
+    row.innerHTML = `
+      <span>Do Jogador ${i + 1}</span>
+      <div class="cd-controls">
+        <button type="button" aria-label="Diminuir">−</button>
+        <b>${v}</b>
+        <button type="button" aria-label="Aumentar">+</button>
+      </div>`;
+    const [minus, plus] = row.querySelectorAll("button");
+    minus.addEventListener("click", () => changeCommander(player, i, -1));
+    plus.addEventListener("click", () => changeCommander(player, i, 1));
+    box.appendChild(row);
+  }
+}
+
+function changeCommander(player, from, val) {
+  const cur = game.commander[player][from];
+  if (cur + val < 0) return;
+  snapshot();
+  game.commander[player][from] = cur + val;
+  // dano de comandante também tira vida
+  game.lives[player] -= val;
+  game.history.unshift({ type: "cmd", p: player, from, d: val, total: cur + val, t: Date.now() });
+  renderCommander();
+  updatePlayer(player, true);
+  save();
+}
+
+// ---------- SORTEIO ----------
+let drawing = false;
+function drawFirstPlayer() {
+  if (drawing) return;
+  closeModal();
+  drawing = true;
+  const cells = [...document.querySelectorAll(".player")];
+  cells.forEach(c => c.classList.remove("pick", "chosen"));
+  const chosen = Math.floor(Math.random() * game.players);
+  const total = game.players * 3 + chosen + 1; // termina exatamente no escolhido
+  let k = 0;
+  let delay = 70;
+
+  const tick = () => {
+    cells.forEach(c => c.classList.remove("pick"));
+    cells[k % game.players].classList.add("pick");
+    k++;
+    if (k < total) {
+      delay *= 1.08;
+      setTimeout(tick, delay);
+    } else {
+      cells[chosen].classList.add("chosen");
+      toast(`Jogador ${chosen + 1} começa!`);
+      setTimeout(() => {
+        cells[chosen].classList.remove("pick", "chosen");
+        drawing = false;
+      }, 4000);
+    }
+  };
+  setTimeout(tick, 320);
+}
+
+// ---------- TELA SEMPRE LIGADA ----------
+let wakeLockSentinel = null;
+
+async function applyWakeLock(on) {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    if (on && !wakeLockSentinel && document.visibilityState === "visible") {
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+    } else if (!on && wakeLockSentinel) {
+      const lock = wakeLockSentinel;
+      wakeLockSentinel = null;
+      await lock.release();
+    }
+  } catch (err) {
+    wakeLockSentinel = null;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && wakeLockEnabled) applyWakeLock(true);
+});
+
+function updateWakeLockButton() {
+  const btn = document.getElementById("wakeLockButton");
+  if (btn) btn.textContent = `Tela sempre ligada: ${wakeLockEnabled ? "ON" : "OFF"}`;
+  btn?.classList.toggle("on", wakeLockEnabled);
+}
+
+async function toggleWakeLock() {
+  wakeLockEnabled = !wakeLockEnabled;
+  store("wakeLockEnabled", wakeLockEnabled);
+  updateWakeLockButton();
+  await applyWakeLock(wakeLockEnabled);
+  if (wakeLockEnabled && !("wakeLock" in navigator)) toast("Este aparelho não suporta essa função");
+}
+
+// ---------- IMAGEM DO JOGADOR (Scryfall + galeria) ----------
+let artPlayer = 0;
+let onlyCommanders = true;
+let nextPage = null;
+let searchTimer = null;
+let searchSeq = 0;
+
+function openArt(id) {
+  artPlayer = id;
+  document.getElementById("artTitle").textContent = `Imagem — Jogador ${id + 1}`;
+  document.getElementById("artRemove").hidden = !arts[id];
+  openModal("artModal");
+}
+
+function setArt(id, data) {
+  arts[id] = data;
+  store("arts", arts);
+  const cell = cellOf(id);
+  if (cell) paintArt(cell, id);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll("#artTabs button").forEach(b =>
+    b.classList.toggle("on", b.dataset.tab === tab));
+  document.getElementById("tab-search").hidden = tab !== "search";
+  document.getElementById("tab-upload").hidden = tab !== "upload";
+}
+
+function artStatus(msg) {
+  document.getElementById("artStatus").textContent = msg;
+}
+
+function cardFaces(card) {
+  const out = [];
+  if (card.image_uris && card.image_uris.art_crop) {
+    out.push({ src: card.image_uris.art_crop, name: card.name, artist: card.artist || "" });
+  } else if (Array.isArray(card.card_faces)) {
+    card.card_faces.forEach(f => {
+      if (f.image_uris && f.image_uris.art_crop) {
+        out.push({ src: f.image_uris.art_crop, name: f.name || card.name, artist: f.artist || card.artist || "" });
+      }
+    });
+  }
+  return out;
+}
+
+function addResults(cards, replace) {
+  const grid = document.getElementById("artResults");
+  if (replace) grid.innerHTML = "";
+  cards.flatMap(cardFaces).forEach(face => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "thumb";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = face.name;
+    img.src = face.src;
+    const cap = document.createElement("span");
+    cap.textContent = face.name;
+    b.append(img, cap);
+    b.addEventListener("click", () => {
+      setArt(artPlayer, face);
+      closeModal();
+      toast(`${face.name} aplicada ao Jogador ${artPlayer + 1}`);
+    });
+    grid.appendChild(b);
+  });
+}
+
+async function scryfall(url) {
+  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(json.details || "erro");
+    err.status = res.status;
+    throw err;
+  }
+  return json;
+}
+
+function failMessage(err) {
+  if (err && err.status === 404) return "Nada encontrado. Tente outro nome (em inglês costuma funcionar melhor).";
+  if (!navigator.onLine) return "Sem internet. A busca precisa de conexão; imagens já escolhidas continuam salvas.";
+  return "Não consegui acessar o Scryfall daqui. No app instalado ou no site a busca funciona; você ainda pode usar uma imagem da galeria.";
+}
+
+async function searchArt(more) {
+  const q = document.getElementById("artQuery").value.trim();
+  const moreBtn = document.getElementById("artMore");
+  if (!more && q.length < 2) {
+    document.getElementById("artResults").innerHTML = "";
+    moreBtn.hidden = true;
+    artStatus("Digite o nome de uma carta ou personagem (em inglês funciona melhor).");
+    return;
+  }
+  const seq = ++searchSeq;
+  const query = q + (onlyCommanders ? " is:commander" : "");
+  const url = more && nextPage
+    ? nextPage
+    : `https://api.scryfall.com/cards/search?unique=art&order=edhrec&q=${encodeURIComponent(query)}`;
+
+  artStatus("Buscando…");
+  try {
+    const json = await scryfall(url);
+    if (seq !== searchSeq) return;
+    addResults(json.data || [], !more);
+    nextPage = json.has_more ? json.next_page : null;
+    moreBtn.hidden = !nextPage;
+    artStatus(`${json.total_cards} resultado(s). Toque numa arte para aplicar.`);
+  } catch (err) {
+    if (seq !== searchSeq) return;
+    if (!more) document.getElementById("artResults").innerHTML = "";
+    moreBtn.hidden = true;
+    artStatus(failMessage(err));
+  }
+}
+
+async function randomCommander() {
+  artStatus("Sorteando um comandante…");
+  try {
+    const card = await scryfall("https://api.scryfall.com/cards/random?q=" + encodeURIComponent("is:commander"));
+    addResults([card], true);
+    document.getElementById("artMore").hidden = true;
+    artStatus(`${card.name} — toque para aplicar, ou sorteie de novo.`);
+  } catch (err) {
+    artStatus(failMessage(err));
+  }
+}
+
+// Reduz a foto da galeria para caber no armazenamento
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1000;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("imagem inválida")); };
+    img.src = url;
+  });
+}
+
+function bindArt() {
+  document.querySelectorAll("#artTabs button").forEach(b =>
+    b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  document.getElementById("artQuery").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => searchArt(false), 450);
+  });
+  document.getElementById("artQuery").addEventListener("keydown", e => {
+    if (e.key === "Enter") { clearTimeout(searchTimer); searchArt(false); e.target.blur(); }
+  });
+
+  document.getElementById("onlyCmd").addEventListener("click", e => {
+    onlyCommanders = !onlyCommanders;
+    e.currentTarget.classList.toggle("on", onlyCommanders);
+    searchArt(false);
+  });
+  document.getElementById("randomCmd").addEventListener("click", randomCommander);
+  document.getElementById("artMore").addEventListener("click", () => searchArt(true));
+
+  document.getElementById("artRemove").addEventListener("click", () => {
+    setArt(artPlayer, null);
+    closeModal();
+    toast("Imagem removida");
+  });
+
+  document.getElementById("artFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const src = await readImage(file);
+      setArt(artPlayer, { src, name: "", artist: "" });
+      closeModal();
+      toast(`Imagem aplicada ao Jogador ${artPlayer + 1}`);
+    } catch (err) {
+      toast("Não consegui abrir essa imagem");
+    }
+  });
+}
+
+// ---------- INÍCIO ----------
+function init() {
+  applySkin(skin);
+  bindModals();
+  bindArt();
+
+  document.getElementById("menuButton").addEventListener("click", () => openModal("menuModal"));
+  document.querySelectorAll("#skinSeg button").forEach(b =>
+    b.addEventListener("click", () => applySkin(b.dataset.s)));
+  document.querySelectorAll("#playersSeg button").forEach(b =>
+    b.addEventListener("click", () => setPlayers(+b.dataset.v)));
+  document.querySelectorAll("#lifeSeg button").forEach(b =>
+    b.addEventListener("click", () => setLife(+b.dataset.v)));
+
+  document.getElementById("drawBtn").addEventListener("click", drawFirstPlayer);
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("wakeLockButton").addEventListener("click", toggleWakeLock);
+  document.getElementById("resetBtn").addEventListener("click", () =>
+    askConfirm("Reiniciar a partida?", "Reiniciar", resetMatch));
+  document.getElementById("confirmYes").addEventListener("click", () => {
+    const fn = confirmAction;
+    confirmAction = null;
+    closeModal();            // fecha confirmação
+    closeModal();            // fecha o menu por trás
+    if (fn) fn();
+  });
+
+  markSetup();
+  updateWakeLockButton();
+  layout();
+  if (wakeLockEnabled) applyWakeLock(true);
+}
+
+init();

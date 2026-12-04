@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-skin="rustic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Life Counter 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=IM+Fell+English:ital@0;1&family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a1d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Life Counter">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-img" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-d20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2l8.7 5v10L12 22l-8.7-5V7zM12 2L7 10h10zM7 10l5 12 5-12M3.3 7L7 10M20.7 7L17 10M3.3 17L7 10M20.7 17L17 10"/></symbol>
+</svg>
+
+<main id="board"></main>
+
+<button id="menuButton" type="button" aria-label="Abrir menu">
+  <svg><use href="#i-d20"/></svg>
+  <span>MENU</span>
+</button>
+
+<!-- MENU -->
+<div class="overlay" id="menuModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">Menu</h2>
+
+    <div class="label">Visual</div>
+    <div class="seg" id="skinSeg">
+      <button type="button" data-s="rustic">Rústico</button>
+      <button type="button" data-s="future">Futurista</button>
+    </div>
+
+    <button type="button" data-open="setupModal">Configurações</button>
+    <button type="button" id="drawBtn">Sortear jogador</button>
+    <button type="button" data-open="historyModal" id="historyBtn">Histórico</button>
+    <button type="button" id="undoBtn">Desfazer última ação</button>
+    <button type="button" id="wakeLockButton">Tela sempre ligada: OFF</button>
+    <button type="button" id="resetBtn">Reiniciar partida</button>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="overlay" id="setupModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="setupTitle">
+    <h2 id="setupTitle">Configurações</h2>
+    <div class="label">Jogadores</div>
+    <div class="seg" id="playersSeg">
+      <button type="button" data-v="2">2</button>
+      <button type="button" data-v="3">3</button>
+      <button type="button" data-v="4">4</button>
+    </div>
+    <div class="label">Vida inicial</div>
+    <div class="seg" id="lifeSeg">
+      <button type="button" data-v="20">20</button>
+      <button type="button" data-v="30">30</button>
+      <button type="button" data-v="40">40</button>
+    </div>
+    <p class="hint">Mudar a vida inicial reinicia as vidas de todos.</p>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="overlay" id="historyModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">Histórico</h2>
+    <div id="historyContent"></div>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- COMMANDER DAMAGE -->
+<div class="overlay" id="commanderModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="commanderTitle">
+    <h2 id="commanderTitle">Commander Damage</h2>
+    <p class="hint">Dano recebido de cada comandante. 21 ou mais elimina.</p>
+    <div id="commanderContent"></div>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- IMAGEM DO JOGADOR -->
+<div class="overlay" id="artModal" data-modal>
+  <div class="modal wide" role="dialog" aria-labelledby="artTitle">
+    <h2 id="artTitle">Imagem do Jogador</h2>
+
+    <div class="seg" id="artTabs">
+      <button type="button" data-tab="search" class="on">Buscar carta</button>
+      <button type="button" data-tab="upload">Da galeria</button>
+    </div>
+
+    <section id="tab-search" class="tab">
+      <div class="search">
+        <input id="artQuery" type="search" inputmode="search" autocomplete="off"
+               placeholder="Ex.: Atraxa, Edgar Markov, dragon…">
+      </div>
+      <div class="chips">
+        <button type="button" id="onlyCmd" class="chip on">Só comandantes</button>
+        <button type="button" id="randomCmd" class="chip">Aleatório</button>
+      </div>
+      <p class="hint" id="artStatus">Digite o nome de uma carta ou personagem (em inglês funciona melhor).</p>
+      <div id="artResults" class="grid"></div>
+      <button type="button" id="artMore" class="ghost" hidden>Carregar mais</button>
+    </section>
+
+    <section id="tab-upload" class="tab" hidden>
+      <label class="upload">
+        <input type="file" id="artFile" accept="image/*">
+        <svg><use href="#i-img"/></svg>
+        <span>Escolher imagem do celular</span>
+      </label>
+    </section>
+
+    <div class="row">
+      <button type="button" id="artRemove" class="ghost">Remover imagem</button>
+      <button type="button" class="ghost" data-close>Fechar</button>
+    </div>
+    <p class="credit">Imagens de cartas via Scryfall. Arte © Wizards of the Coast e respectivos artistas.</p>
+  </div>
+</div>
+
+<!-- CONFIRMAÇÃO -->
+<div class="overlay" id="confirmModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="confirmText">
+    <h2 id="confirmText">Tem certeza?</h2>
+    <div class="row">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="button" id="confirmYes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
