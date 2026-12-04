@@ -1,206 +1,132 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 
-<meta charset="UTF-8">
+    <title>Life Counter 2.0</title>
 
-<meta
-name="viewport"
-content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon"
+          href="favicon.ico"
+          type="image/x-icon">
 
-<title>Life Counter 2.0</title>
+    <link rel="manifest" href="manifest.json">
 
-<link rel="stylesheet" href="style.css">
-
-<link rel="shortcut icon"
-href="favicon.ico"
-type="image/x-icon">
-
-<link rel="manifest"
-href="manifest.json">
-
-<meta
-name="theme-color"
-content="#634a32">
-
-<meta
-name="mobile-web-app-capable"
-content="yes">
-
-<meta
-name="apple-mobile-web-app-capable"
-content="yes">
-
-<meta
-name="apple-mobile-web-app-status-bar-style"
-content="black">
-
-<meta
-name="apple-mobile-web-app-title"
-content="Life Counter">
-
+    <meta name="theme-color" content="#634a32">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Life Counter">
 </head>
 
 <body>
 
-<div id="board"></div>
+    <div id="board"></div>
 
-<div id="menuButton" onclick="openMenu()">
-    MENU
-</div>
+    <div id="menuButton" onclick="openMenu()">
+        MENU
+    </div>
 
-<!-- MENU -->
+    <!-- MENU -->
 
-<div class="overlay" id="menuModal">
+    <div class="overlay" id="menuModal">
+        <div class="modal">
 
-    <div class="modal">
+            <h2>Menu</h2>
 
-        <h2>Menu</h2>
+            <div class="row">
+                <button onclick="openSetup()">
+                    Configurações
+                </button>
+            </div>
 
-        <div class="row">
+            <button onclick="sortearPrimeiroJogador()">
+                Sortear Jogador
+            </button>
 
-            <button onclick="openSetup()">
-                Configurações
+            <!-- NOVA FEATURE -->
+
+            <button
+                id="screenLockButton"
+                onclick="toggleKeepScreenOn()">
+                ☐ Tela Sempre Ligada
+            </button>
+
+            <button onclick="openHistory()">
+                Histórico
+            </button>
+
+            <button onclick="resetMatch()">
+                Reiniciar
+            </button>
+
+            <button onclick="closeMenu()">
+                Fechar
             </button>
 
         </div>
-
-        <button onclick="sortearPrimeiroJogador()">
-             Sortear Jogador
-        </button>
-
-        <button onclick="openHistory()">
-            Histórico
-        </button>
-
-        <button onclick="resetMatch()">
-            Reiniciar
-        </button>
-
-        <button onclick="closeMenu()">
-            Fechar
-        </button>
-
     </div>
 
-</div>
+    <!-- CONFIGURAÇÕES -->
 
-<!-- CONFIGURAÇÕES -->
+    <div class="overlay" id="setupModal">
+        <div class="modal">
 
-<div class="overlay" id="setupModal">
+            <h2>Configurações</h2>
 
-    <div class="modal">
+            <h3>Jogadores</h3>
 
-        <h2>Configurações</h2>
+            <div class="row">
+                <button onclick="setPlayers(2)">2</button>
+                <button onclick="setPlayers(3)">3</button>
+                <button onclick="setPlayers(4)">4</button>
+            </div>
 
-        <h3>Jogadores</h3>
+            <h3 style="margin-top:20px;">
+                Vida Inicial
+            </h3>
 
-        <div class="row">
+            <div class="row">
+                <button onclick="setLife(20)">20</button>
+                <button onclick="setLife(30)">30</button>
+                <button onclick="setLife(40)">40</button>
+            </div>
 
-            <button onclick="setPlayers(2)">
-                2
-            </button>
-
-            <button onclick="setPlayers(3)">
-                3
-            </button>
-
-            <button onclick="setPlayers(4)">
-                4
+            <button onclick="closeSetup()">
+                Fechar
             </button>
 
         </div>
+    </div>
 
-        <h3 style="margin-top:20px;">
-            Vida Inicial
-        </h3>
+    <!-- HISTÓRICO -->
 
-        <div class="row">
+    <div class="overlay" id="historyModal">
+        <div class="modal">
 
-            <button onclick="setLife(20)">
-                20
-            </button>
+            <h2>Histórico</h2>
 
-            <button onclick="setLife(30)">
-                30
-            </button>
+            <div id="historyContent"></div>
 
-            <button onclick="setLife(40)">
-                40
+            <button onclick="closeHistory()">
+                Fechar
             </button>
 
         </div>
-
-        <button onclick="closeSetup()">
-            Fechar
-        </button>
-
     </div>
 
-</div>
+    <!-- COMMANDER DAMAGE -->
 
-<!-- HISTÓRICO -->
+    <div class="overlay" id="commanderModal">
+        <div class="modal">
 
-<div class="overlay" id="historyModal">
+            <h2 id="commanderTitle">
+                Commander Damage
+            </h2>
 
-    <div class="modal">
+            <div id="commanderContent"></div>
 
-        <h2>Histórico</h2>
-
-        <div id="historyContent"></div>
-
-        <button onclick="closeHistory()">
-            Fechar
-        </button>
-
-    </div>
-
-</div>
-
-<!-- COMMANDER DAMAGE -->
-
-<div class="overlay" id="commanderModal">
-
-    <div class="modal">
-
-        <h2 id="commanderTitle">
-            Commander Damage
-        </h2>
-
-        <div id="commanderContent"></div>
-
-        <button onclick="closeCommander()">
-            Fechar
-        </button>
-
-    </div>
-
-</div>
-
-<script src="script.js"></script>
-
-<script>
-
-if ("serviceWorker" in navigator) {
-
-    window.addEventListener("load", () => {
-
-        navigator.serviceWorker
-            .register("./service-worker.js")
-            .then(() =>
-                console.log("Service Worker registrado.")
-            )
-            .catch(err =>
-                console.error(err)
-            );
-
-    });
-
-}
-
-</script>
-
-</body>
-
-</html>
+         

@@ -1,19 +1,24 @@
 let game =
 JSON.parse(localStorage.getItem("game")) ||
 {
-players:4,
-startingLife:40,
-turn:1,
-history:[],
-undoStack:[],
-lives:[40,40,40,40],
-commander:{
-0:[0,0,0,0],
-1:[0,0,0,0],
-2:[0,0,0,0],
-3:[0,0,0,0]
-}
+    players:4,
+    startingLife:40,
+    turn:1,
+    keepScreenOn:false,
+    history:[],
+    undoStack:[],
+    lives:[40,40,40,40],
+    commander:{
+        0:[0,0,0,0],
+        1:[0,0,0,0],
+        2:[0,0,0,0],
+        3:[0,0,0,0]
+    }
 };
+
+if(game.keepScreenOn === undefined){
+    game.keepScreenOn = false;
+}
 
 function save(){
 localStorage.setItem(
@@ -21,6 +26,93 @@ localStorage.setItem(
 JSON.stringify(game)
 );
 }
+
+let wakeLock = null;
+
+async function atualizarWakeLock(){
+
+    if(!("wakeLock" in navigator)){
+        return;
+    }
+
+    try{
+
+        if(game.keepScreenOn){
+
+            if(!wakeLock){
+
+                wakeLock =
+                await navigator
+                .wakeLock
+                .request("screen");
+
+            }
+
+        }else{
+
+            if(wakeLock){
+
+                await wakeLock.release();
+
+                wakeLock = null;
+
+            }
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+    }
+
+}
+
+function atualizarTextoTelaLigada(){
+
+    const btn =
+    document.getElementById(
+        "screenLockButton"
+    );
+
+    if(!btn){
+        return;
+    }
+
+    btn.textContent =
+        game.keepScreenOn
+        ? "☑ Tela Sempre Ligada"
+        : "☐ Tela Sempre Ligada";
+}
+
+async function toggleKeepScreenOn(){
+
+    game.keepScreenOn =
+    !game.keepScreenOn;
+
+    save();
+
+    atualizarTextoTelaLigada();
+
+    await atualizarWakeLock();
+}
+
+document.addEventListener(
+    "visibilitychange",
+    async ()=>{
+
+        if(
+            document.visibilityState ===
+            "visible" &&
+            game.keepScreenOn
+        ){
+
+            await atualizarWakeLock();
+
+        }
+
+    }
+);
 
 function snapshot(){
 game.undoStack.push(
@@ -284,7 +376,7 @@ render();
 function rollD20(){
 
 alert(
-"🎲 "+(Math.floor(Math.random()*20)+1)
+    (Math.floor(Math.random()*20)+1)
 );
 
 }
@@ -455,5 +547,14 @@ function sortearPrimeiroJogador(){
     },100);
 
 }
+
 render();
+
+window.addEventListener("load", async () => {
+
+    atualizarTextoTelaLigada();
+
+    await atualizarWakeLock();
+
+});
 
