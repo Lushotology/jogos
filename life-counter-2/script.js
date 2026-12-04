@@ -255,8 +255,10 @@ function createPlayer(id,rotate){
     `player p${id} ${rotate?'rotated':''}`;
 
     if(game.lives[id] <= 0){
-        p.classList.add("dead");
-    }
+    p.classList.add("dead");
+
+    
+}
 
     p.innerHTML=`
 
@@ -281,7 +283,11 @@ function createPlayer(id,rotate){
 
     </div>
 
+    
+
     `;
+
+    
 
 let holdTimeout = null;
 let repeatInterval = null;
@@ -293,8 +299,47 @@ const right =
 p.querySelector(".right");
 
 
-bindLifeControl(left, id, -1);
-bindLifeControl(right, id, 1);
+left.onclick = () =>
+    changeLife(id, -1);
+
+right.onclick = () =>
+    changeLife(id, 1);
+
+left.addEventListener("touchstart", () => {
+    holdTimeout = setTimeout(() => {
+        repeatInterval = setInterval(() => {
+            changeLife(id, -1);
+        }, 100);
+    }, 500);
+});
+
+right.addEventListener("touchstart", () => {
+    holdTimeout = setTimeout(() => {
+        repeatInterval = setInterval(() => {
+            changeLife(id, 1);
+        }, 100);
+    }, 500);
+});
+
+left.addEventListener("touchend", () => {
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+});
+
+right.addEventListener("touchend", () => {
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+});
+
+left.addEventListener("touchcancel", () => {
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+});
+
+right.addEventListener("touchcancel", () => {
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+});
 
 
 left.addEventListener("touchcancel", () => {
