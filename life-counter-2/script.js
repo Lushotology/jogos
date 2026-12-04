@@ -163,67 +163,76 @@ function createPlayer(id,rotate){
 
     `;
 
-    let timer = null;
+let holdTimeout = null;
+let repeatInterval = null;
 
-    const left =
-    p.querySelector(".left");
+const left =
+p.querySelector(".left");
 
-    const right =
-    p.querySelector(".right");
+const right =
+p.querySelector(".right");
 
-    left.onclick = () =>
-    changeLife(id,-1);
+left.onclick = () =>
+changeLife(id,-1);
 
-    right.onclick = () =>
-    changeLife(id,1);
+right.onclick = () =>
+changeLife(id,1);
 
-    left.addEventListener(
-        "touchstart",
-        ()=>{
+left.addEventListener("touchstart", () => {
 
-            timer = setTimeout(()=>{
+    holdTimeout = setTimeout(() => {
 
-                changeLife(id,-5);
+        repeatInterval = setInterval(() => {
 
-                timer = null;
+            changeLife(id,-1);
 
-            },500);
+        },100);
 
-        }
-    );
+    },500);
 
-    right.addEventListener(
-        "touchstart",
-        ()=>{
+});
 
-            timer = setTimeout(()=>{
+right.addEventListener("touchstart", () => {
 
-                changeLife(id,5);
+    holdTimeout = setTimeout(() => {
 
-                timer = null;
+        repeatInterval = setInterval(() => {
 
-            },500);
+            changeLife(id,1);
 
-        }
-    );
+        },100);
 
-    left.addEventListener(
-        "touchend",
-        ()=>{
+    },500);
 
-            clearTimeout(timer);
+});
 
-        }
-    );
+left.addEventListener("touchend", () => {
 
-    right.addEventListener(
-        "touchend",
-        ()=>{
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
 
-            clearTimeout(timer);
+});
 
-        }
-    );
+right.addEventListener("touchend", () => {
+
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+
+});
+
+left.addEventListener("touchcancel", () => {
+
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+
+});
+
+right.addEventListener("touchcancel", () => {
+
+    clearTimeout(holdTimeout);
+    clearInterval(repeatInterval);
+
+});
 
     return p;
 
