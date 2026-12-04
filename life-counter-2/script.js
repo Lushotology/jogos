@@ -4,7 +4,6 @@ JSON.parse(localStorage.getItem("game")) ||
     players:4,
     startingLife:40,
     turn:1,
-    keepScreenOn:false,
     history:[],
     undoStack:[],
     lives:[40,40,40,40],
@@ -16,488 +15,501 @@ JSON.parse(localStorage.getItem("game")) ||
     }
 };
 
-if(game.keepScreenOn === undefined){
-    game.keepScreenOn = false;
-}
-
 function save(){
-localStorage.setItem(
-"game",
-JSON.stringify(game)
-);
-}
 
-let wakeLock = null;
-
-async function atualizarWakeLock(){
-
-    if(!("wakeLock" in navigator)){
-        return;
-    }
-
-    try{
-
-        if(game.keepScreenOn){
-
-            if(!wakeLock){
-
-                wakeLock =
-                await navigator
-                .wakeLock
-                .request("screen");
-
-            }
-
-        }else{
-
-            if(wakeLock){
-
-                await wakeLock.release();
-
-                wakeLock = null;
-
-            }
-
-        }
-
-    }catch(err){
-
-        console.error(err);
-
-    }
-
-}
-
-function atualizarTextoTelaLigada(){
-
-    const btn =
-    document.getElementById(
-        "screenLockButton"
+    localStorage.setItem(
+        "game",
+        JSON.stringify(game)
     );
 
-    if(!btn){
-        return;
-    }
-
-    btn.textContent =
-        game.keepScreenOn
-        ? "☑ Tela Sempre Ligada"
-        : "☐ Tela Sempre Ligada";
 }
-
-async function toggleKeepScreenOn(){
-
-    game.keepScreenOn =
-    !game.keepScreenOn;
-
-    save();
-
-    atualizarTextoTelaLigada();
-
-    await atualizarWakeLock();
-}
-
-document.addEventListener(
-    "visibilitychange",
-    async ()=>{
-
-        if(
-            document.visibilityState ===
-            "visible" &&
-            game.keepScreenOn
-        ){
-
-            await atualizarWakeLock();
-
-        }
-
-    }
-);
 
 function snapshot(){
-game.undoStack.push(
-JSON.stringify({
-lives:[...game.lives],
-commander:JSON.parse(JSON.stringify(game.commander)),
-turn:game.turn
-})
-);
 
-if(game.undoStack.length>50){
-game.undoStack.shift();
-}
+    game.undoStack.push(
+
+        JSON.stringify({
+
+            lives:[...game.lives],
+
+            commander:JSON.parse(
+                JSON.stringify(game.commander)
+            ),
+
+            turn:game.turn
+
+        })
+
+    );
+
+    if(game.undoStack.length > 50){
+
+        game.undoStack.shift();
+
+    }
+
 }
 
 function render(){
 
-const board =
-document.getElementById("board");
+    const board =
+    document.getElementById("board");
 
-board.innerHTML="";
+    board.innerHTML = "";
 
-if(game.players===2){
+    if(game.players === 2){
 
-board.style.gridTemplateColumns="1fr";
-board.style.gridTemplateRows="1fr 1fr";
+        board.style.gridTemplateColumns = "1fr";
+        board.style.gridTemplateRows = "1fr 1fr";
 
-board.appendChild(createPlayer(0,true));
-board.appendChild(createPlayer(1,false));
+        board.appendChild(
+            createPlayer(0,true)
+        );
 
-}
+        board.appendChild(
+            createPlayer(1,false)
+        );
 
-else if(game.players===3){
+    }
 
-board.style.gridTemplateColumns="1fr 1fr";
-board.style.gridTemplateRows="1fr 1fr";
+    else if(game.players === 3){
 
-board.appendChild(createPlayer(0,true));
-board.appendChild(createPlayer(1,true));
+        board.style.gridTemplateColumns =
+        "1fr 1fr";
 
-const p=createPlayer(2,false);
+        board.style.gridTemplateRows =
+        "1fr 1fr";
 
-p.style.gridColumn="1 / 3";
+        board.appendChild(
+            createPlayer(0,true)
+        );
 
-board.appendChild(p);
+        board.appendChild(
+            createPlayer(1,true)
+        );
 
-}
-else{
+        const p =
+        createPlayer(2,false);
 
-board.style.gridTemplateColumns="1fr 1fr";
-board.style.gridTemplateRows="1fr 1fr";
+        p.style.gridColumn = "1 / 3";
 
-board.appendChild(createPlayer(0,true));
-board.appendChild(createPlayer(1,true));
-board.appendChild(createPlayer(2,false));
-board.appendChild(createPlayer(3,false));
-}
+        board.appendChild(p);
 
+    }
 
+    else{
 
-save();
+        board.style.gridTemplateColumns =
+        "1fr 1fr";
+
+        board.style.gridTemplateRows =
+        "1fr 1fr";
+
+        board.appendChild(
+            createPlayer(0,true)
+        );
+
+        board.appendChild(
+            createPlayer(1,true)
+        );
+
+        board.appendChild(
+            createPlayer(2,false)
+        );
+
+        board.appendChild(
+            createPlayer(3,false)
+        );
+
+    }
+
+    save();
+
 }
 
 function createPlayer(id,rotate){
 
-const p=document.createElement("div");
+    const p=document.createElement("div");
 
-p.className=
-`player p${id} ${rotate?'rotated':''}`;
+    p.className=
+    `player p${id} ${rotate?'rotated':''}`;
 
-if(game.lives[id] <= 0){
-    p.classList.add("dead");
-}
-
-p.innerHTML=`
-
-<div class="zone left"></div>
-<div class="zone right"></div>
-
-<div class="player-content player-${id}">
-
-<div class="life">
-${game.lives[id]}
-</div>
-
-<div
-class="name"
-onclick="event.stopPropagation();openCommander(${id})"
-style="cursor:pointer;">
-Jogador ${id+1}
-</div>
-
-</div>
-
-`;
-
-function getRotation(id){
-
-    if(window.innerWidth > 900){
-        return "none";
+    if(game.lives[id] <= 0){
+        p.classList.add("dead");
     }
 
-    switch(id){
+    p.innerHTML=`
 
-        case 0:
-            return "rotate(-90deg)";
+    <div class="zone left"></div>
 
-        case 1:
-            return "rotate(180deg)";
+    <div class="zone right"></div>
 
-        case 2:
-            return "rotate(0deg)";
+    <div class="player-content player-${id}">
 
-        case 3:
-            return "rotate(90deg)";
+        <div class="life">
+            ${game.lives[id]}
+        </div>
 
-        default:
-            return "none";
-    }
+        <div
+        class="name"
+        onclick="event.stopPropagation();openCommander(${id})"
+        style="cursor:pointer;">
 
-}
+            Jogador ${id+1}
 
-let timer = null;
+        </div>
 
-const left =
-p.querySelector(".left");
+    </div>
 
-const right =
-p.querySelector(".right");
+    `;
 
-left.onclick = () =>
-changeLife(id,-1);
+    let timer = null;
 
-right.onclick = () =>
-changeLife(id,1);
+    const left =
+    p.querySelector(".left");
 
-left.addEventListener(
-"touchstart",
-()=>{
-timer = setTimeout(()=>{
-changeLife(id,-5);
-timer = null;
-},500);
-}
-);
+    const right =
+    p.querySelector(".right");
 
-right.addEventListener(
-"touchstart",
-()=>{
-timer = setTimeout(()=>{
-changeLife(id,5);
-timer = null;
-},500);
-}
-);
+    left.onclick = () =>
+    changeLife(id,-1);
 
-left.addEventListener(
-"touchend",
-()=>{
-clearTimeout(timer);
-}
-);
+    right.onclick = () =>
+    changeLife(id,1);
 
-right.addEventListener(
-"touchend",
-()=>{
-clearTimeout(timer);
-}
-);
+    left.addEventListener(
+        "touchstart",
+        ()=>{
 
-return p;
+            timer = setTimeout(()=>{
+
+                changeLife(id,-5);
+
+                timer = null;
+
+            },500);
+
+        }
+    );
+
+    right.addEventListener(
+        "touchstart",
+        ()=>{
+
+            timer = setTimeout(()=>{
+
+                changeLife(id,5);
+
+                timer = null;
+
+            },500);
+
+        }
+    );
+
+    left.addEventListener(
+        "touchend",
+        ()=>{
+
+            clearTimeout(timer);
+
+        }
+    );
+
+    right.addEventListener(
+        "touchend",
+        ()=>{
+
+            clearTimeout(timer);
+
+        }
+    );
+
+    return p;
+
 }
 
 function changeLife(id,value){
 
-snapshot();
+    snapshot();
 
-game.lives[id]+=value;
+    game.lives[id]+=value;
 
-game.history.unshift(
-`Jogador ${id+1}: ${value>0?'+':''}${value}`
-);
+    game.history.unshift(
+        `Jogador ${id+1}: ${value>0?'+':''}${value}`
+    );
 
-render();
+    render();
+
 }
 
 function setPlayers(num){
 
-game.players=num;
+    game.players=num;
 
-game.lives =
-game.lives.slice(0,num);
+    game.lives =
+    game.lives.slice(0,num);
 
-while(game.lives.length < num){
-game.lives.push(game.startingLife);
-}
+    while(game.lives.length < num){
 
-render();
-save();
-closeSetup();
+        game.lives.push(
+            game.startingLife
+        );
+
+    }
+
+    render();
+
+    save();
+
+    closeSetup();
+
 }
 
 function setLife(value){
 
-snapshot();
+    snapshot();
 
-game.startingLife=value;
+    game.startingLife=value;
 
-for(let i=0;i<game.players;i++){
-game.lives[i]=value;
-}
+    for(
+        let i=0;
+        i<game.players;
+        i++
+    ){
 
-render();
+        game.lives[i]=value;
+
+    }
+
+    render();
+
 }
 
 function passTurn(){
 
-snapshot();
+    snapshot();
 
-game.turn++;
+    game.turn++;
 
-if(game.turn>game.players){
-game.turn=1;
-}
+    if(game.turn>game.players){
 
-render();
+        game.turn=1;
+
+    }
+
+    render();
+
 }
 
 function undo(){
 
-if(game.undoStack.length===0)
-return;
+    if(game.undoStack.length===0)
+    return;
 
-const last=
-JSON.parse(
-game.undoStack.pop()
-);
+    const last=
+    JSON.parse(
+        game.undoStack.pop()
+    );
 
-game.lives=last.lives;
-game.commander=last.commander;
-game.turn=last.turn;
+    game.lives=last.lives;
 
-render();
+    game.commander=last.commander;
+
+    game.turn=last.turn;
+
+    render();
+
 }
 
 function resetMatch(){
 
-snapshot();
+    snapshot();
 
-game.lives=
-Array(game.players)
-.fill(game.startingLife);
+    game.lives=
+    Array(game.players)
+    .fill(game.startingLife);
 
-game.history=[];
+    game.history=[];
 
-game.turn=1;
+    game.turn=1;
 
-render();
+    render();
+
 }
 
 function rollD20(){
 
-alert(
-    (Math.floor(Math.random()*20)+1)
-);
+    alert(
+        Math.floor(
+            Math.random()*20
+        )+1
+    );
 
 }
 
 function openHistory(){
 
-const div=
-document.getElementById(
-"historyContent"
-);
+    const div=
+    document.getElementById(
+        "historyContent"
+    );
 
-div.innerHTML="";
+    div.innerHTML="";
 
-game.history.forEach(h=>{
+    game.history.forEach(h=>{
 
-div.innerHTML +=
-`<div class="history-item">${h}</div>`;
+        div.innerHTML +=
+        `<div class="history-item">${h}</div>`;
 
-});
+    });
 
-historyModal.style.display="flex";
+    historyModal.style.display =
+    "flex";
+
 }
 
 let commanderPlayer=0;
 
 function openCommander(player){
 
-commanderPlayer=player;
+    commanderPlayer=player;
 
-document.getElementById(
-"commanderTitle"
-).innerText=
-`Commander Damage - Jogador ${player+1}`;
+    document.getElementById(
+        "commanderTitle"
+    ).innerText=
+    `Commander Damage - Jogador ${player+1}`;
 
-let html="";
+    let html="";
 
-for(let i=0;i<game.players;i++){
+    for(
+        let i=0;
+        i<game.players;
+        i++
+    ){
 
-if(i===player) continue;
+        if(i===player){
+            continue;
+        }
 
-let value =
-game.commander[player][i];
+        let value =
+        game.commander[player][i];
 
-html += `
-<div class="cd-row">
+        html += `
 
-<span>
-Jogador ${i+1}
-</span>
+        <div class="cd-row">
 
-<div class="cd-controls">
+            <span>
+                Jogador ${i+1}
+            </span>
 
-<button onclick="changeCommander(${player},${i},-1)">
--
-</button>
+            <div class="cd-controls">
 
-<b>${value}</b>
+                <button
+                onclick="changeCommander(${player},${i},-1)">
+                    -
+                </button>
 
-<button onclick="changeCommander(${player},${i},1)">
-+
-</button>
+                <b>${value}</b>
 
-</div>
+                <button
+                onclick="changeCommander(${player},${i},1)">
+                    +
+                </button>
 
-</div>
-`;
+            </div>
+
+        </div>
+
+        `;
+    }
+
+    document.getElementById(
+        "commanderContent"
+    ).innerHTML = html;
+
+    commanderModal.style.display =
+    "flex";
+
 }
 
-document.getElementById(
-"commanderContent"
-).innerHTML = html;
+function changeCommander(
+    player,
+    from,
+    val
+){
 
-commanderModal.style.display="flex";
-}
+    snapshot();
 
-function changeCommander(player,from,val){
+    game.commander[player][from]+=val;
 
-snapshot();
+    if(
+        game.commander[player][from] < 0
+    ){
 
-game.commander[player][from]+=val;
+        game.commander[player][from] = 0;
 
-if(game.commander[player][from] < 0){
-game.commander[player][from] = 0;
-}
+    }
 
-openCommander(player);
-save();
+    openCommander(player);
+
+    save();
 
 }
 
 function closeCommander(){
-commanderModal.style.display="none";
+
+    commanderModal.style.display=
+    "none";
+
 }
 
 function openMenu(){
-menuModal.style.display="flex";
+
+    menuModal.style.display=
+    "flex";
+
 }
 
 function closeMenu(){
-menuModal.style.display="none";
+
+    menuModal.style.display=
+    "none";
+
 }
 
 function openSetup(){
-setupModal.style.display="flex";
+
+    setupModal.style.display=
+    "flex";
+
 }
 
 function closeSetup(){
-setupModal.style.display="none";
+
+    setupModal.style.display=
+    "none";
+
 }
 
 function closeHistory(){
-historyModal.style.display="none";
+
+    historyModal.style.display=
+    "none";
+
 }
 
 function sortearPrimeiroJogador(){
 
     const players =
-    document.querySelectorAll(".player");
+    document.querySelectorAll(
+        ".player"
+    );
 
     players.forEach(p =>
-        p.classList.remove("player-starting")
+        p.classList.remove(
+            "player-starting"
+        )
     );
 
     const escolhido =
@@ -511,7 +523,9 @@ function sortearPrimeiroJogador(){
     setInterval(()=>{
 
         players.forEach(p =>
-            p.classList.remove("player-starting")
+            p.classList.remove(
+                "player-starting"
+            )
         );
 
         const aleatorio =
@@ -520,7 +534,9 @@ function sortearPrimeiroJogador(){
         );
 
         players[aleatorio]
-        .classList.add("player-starting");
+        .classList.add(
+            "player-starting"
+        );
 
         vezes++;
 
@@ -529,16 +545,22 @@ function sortearPrimeiroJogador(){
             clearInterval(animacao);
 
             players.forEach(p =>
-                p.classList.remove("player-starting")
+                p.classList.remove(
+                    "player-starting"
+                )
             );
 
             players[escolhido]
-            .classList.add("player-starting");
+            .classList.add(
+                "player-starting"
+            );
 
             setTimeout(()=>{
 
                 players[escolhido]
-                .classList.remove("player-starting");
+                .classList.remove(
+                    "player-starting"
+                );
 
             },5000);
 
@@ -549,14 +571,3 @@ function sortearPrimeiroJogador(){
 }
 
 render();
-
-/* desativei o wake lock por enquanto
-
-window.addEventListener("load", async () => {
-
-    atualizarTextoTelaLigada();
-
-    await atualizarWakeLock();
-
-}); */
-
