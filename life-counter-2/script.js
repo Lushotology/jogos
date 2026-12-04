@@ -550,11 +550,13 @@ function sortearPrimeiroJogador(){
 
 render();
 
+/* desativei o wake lock por enquanto
+
 window.addEventListener("load", async () => {
 
     atualizarTextoTelaLigada();
 
     await atualizarWakeLock();
 
-});
+}); */
 

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+
     <meta
         name="viewport"
         content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -9,17 +10,35 @@
     <title>Life Counter 2.0</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="shortcut icon"
-          href="favicon.ico"
-          type="image/x-icon">
 
-    <link rel="manifest" href="manifest.json">
+    <link
+        rel="shortcut icon"
+        href="favicon.ico"
+        type="image/x-icon">
 
-    <meta name="theme-color" content="#634a32">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Life Counter">
+    <link
+        rel="manifest"
+        href="manifest.json">
+
+    <meta
+        name="theme-color"
+        content="#634a32">
+
+    <meta
+        name="mobile-web-app-capable"
+        content="yes">
+
+    <meta
+        name="apple-mobile-web-app-capable"
+        content="yes">
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black">
+
+    <meta
+        name="apple-mobile-web-app-title"
+        content="Life Counter">
 </head>
 
 <body>
@@ -45,14 +64,6 @@
 
             <button onclick="sortearPrimeiroJogador()">
                 Sortear Jogador
-            </button>
-
-            <!-- NOVA FEATURE -->
-
-            <button
-                id="screenLockButton"
-                onclick="toggleKeepScreenOn()">
-                ☐ Tela Sempre Ligada
             </button>
 
             <button onclick="openHistory()">
@@ -129,4 +140,35 @@
 
             <div id="commanderContent"></div>
 
-         
+            <button onclick="closeCommander()">
+                Fechar
+            </button>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener("load", () => {
+
+                navigator.serviceWorker
+                    .register("./service-worker.js")
+                    .then(() =>
+                        console.log(
+                            "Service Worker registrado."
+                        )
+                    )
+                    .catch(err =>
+                        console.error(err)
+                    );
+
+            });
+
+        }
+    </script>
+
+</body>
+</html>
