@@ -3,7 +3,9 @@
     <a href="https://lushotology.github.io/jogos/pixel-art/" target="_blank" class="btn">Pixel Art<br></a>
     <a href="https://lushotology.github.io/jogos/life-counter" target="_blank" class="btn">Life Counter MTG<br></a>
     <a href="https://lushotology.github.io/jogos/HiperCalculadora" target="_blank" class="btn">Calculadora Hiper Geométrica<br></a>
-    <a href="https://lushotology.github.io/jogos/life-counter-2" target=" _blank" classe="btn">Life Counter 2.0</a>
+    <a href="https://lushotology.github.io/jogos/life-counter-2" target=" _blank" class="btn">Life Counter 2.0</a>
+    <a href="https://lushotology.github.io/jogos/life-counter-3" target=" _blank" class="btn">Life Counter 3.0</a>
+    
     
 
 
