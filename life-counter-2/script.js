@@ -1,3 +1,4 @@
+let wakeLockSentinel = null;
 let game =
 JSON.parse(localStorage.getItem("game")) ||
 {
@@ -20,6 +21,125 @@ function save(){
     localStorage.setItem(
         "game",
         JSON.stringify(game)
+    );
+
+}
+
+async function aplicarWakeLock(ativo){
+
+    if(
+        !("wakeLock" in navigator)
+    ){
+        return;
+    }
+
+    try{
+
+        if(ativo){
+
+            if(
+                !wakeLockSentinel &&
+                document.visibilityState === "visible"
+            ){
+
+                wakeLockSentinel =
+                await navigator.wakeLock
+                .request("screen");
+
+                wakeLockSentinel
+                .addEventListener(
+                    "release",
+                    ()=>{
+
+                        wakeLockSentinel =
+                        null;
+
+                    }
+                );
+
+            }
+
+        }else{
+
+            if(wakeLockSentinel){
+
+                const lock =
+                wakeLockSentinel;
+
+                wakeLockSentinel =
+                null;
+
+                await lock.release();
+
+            }
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+        wakeLockSentinel =
+        null;
+
+    }
+
+}
+
+document.addEventListener(
+    "visibilitychange",
+    ()=>{
+
+        if(
+            document.visibilityState === "visible"
+        ){
+
+            aplicarWakeLock(true);
+
+        }
+
+    }
+);
+
+let wakeLockEnabled =
+JSON.parse(
+    localStorage.getItem(
+        "wakeLockEnabled"
+    )
+) || false;
+
+function atualizarWakeLockButton(){
+
+    const btn =
+    document.getElementById(
+        "wakeLockButton"
+    );
+
+    if(!btn) return;
+
+    btn.textContent =
+    wakeLockEnabled
+        ? "Tela Sempre Ligada: ON"
+        : "Tela Sempre Ligada: OFF";
+
+}
+
+async function toggleWakeLock(){
+
+    wakeLockEnabled =
+    !wakeLockEnabled;
+
+    localStorage.setItem(
+        "wakeLockEnabled",
+        JSON.stringify(
+            wakeLockEnabled
+        )
+    );
+
+    atualizarWakeLockButton();
+
+    await aplicarWakeLock(
+        wakeLockEnabled
     );
 
 }
@@ -579,4 +699,24 @@ function sortearPrimeiroJogador(){
 
 }
 
+
 render();
+
+window.addEventListener(
+    "load",
+    async ()=>{
+
+        atualizarWakeLockButton();
+
+        if(
+            wakeLockEnabled
+        ){
+
+            await aplicarWakeLock(
+                true
+            );
+
+        }
+
+    }
+);
