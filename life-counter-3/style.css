@@ -38,7 +38,7 @@
   --board: #04060c;
   --font-num: "Orbitron", "Segoe UI", sans-serif;
   --font-ui: "Rajdhani", "Segoe UI", sans-serif;
-  --num-color: #c2c514;
+  --num-color: #f4fbff;
   --num-shadow: 0 0 6px var(--acc), 0 0 22px var(--acc);
   --name-color: var(--acc);
   --frame: var(--acc);
@@ -296,6 +296,7 @@ button { font: inherit; color: inherit; }
 
 [data-skin="rustic"] .name { font-family: "Open Sans", serif; font-style:normal; box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); }
 [data-skin="rustic"] .artBtn { box-shadow: inset 0 0 0 1px rgba(201,164,92,.45); }
+[data-skin="future"] .name { color: var(--acc); }
 [data-skin="future"] .name,
 [data-skin="future"] .artBtn {
   border-radius: 2px;
