@@ -292,53 +292,10 @@ p.querySelector(".left");
 const right =
 p.querySelector(".right");
 
-left.onclick = () =>
-changeLife(id,-1);
 
-right.onclick = () =>
-changeLife(id,1);
+bindLifeControl(left, id, -1);
+bindLifeControl(right, id, 1);
 
-left.addEventListener("touchstart", () => {
-
-    holdTimeout = setTimeout(() => {
-
-        repeatInterval = setInterval(() => {
-
-            changeLife(id,-1);
-
-        },100);
-
-    },500);
-
-});
-
-right.addEventListener("touchstart", () => {
-
-    holdTimeout = setTimeout(() => {
-
-        repeatInterval = setInterval(() => {
-
-            changeLife(id,1);
-
-        },100);
-
-    },500);
-
-});
-
-left.addEventListener("touchend", () => {
-
-    clearTimeout(holdTimeout);
-    clearInterval(repeatInterval);
-
-});
-
-right.addEventListener("touchend", () => {
-
-    clearTimeout(holdTimeout);
-    clearInterval(repeatInterval);
-
-});
 
 left.addEventListener("touchcancel", () => {
 
@@ -357,6 +314,68 @@ right.addEventListener("touchcancel", () => {
     return p;
 
 }
+
+
+function bindLifeControl(element, id, value) {
+
+    let holdTimeout;
+    let repeatInterval;
+    let repeated = false;
+    let pointerActive = false;
+
+    function clearTimers() {
+        clearTimeout(holdTimeout);
+        clearInterval(repeatInterval);
+    }
+
+    element.addEventListener("pointerdown", (e) => {
+
+        if (pointerActive) return;
+
+        e.preventDefault();
+
+        pointerActive = true;
+        repeated = false;
+
+        element.setPointerCapture(e.pointerId);
+
+        holdTimeout = setTimeout(() => {
+
+            repeated = true;
+
+            changeLife(id, value);
+
+            repeatInterval = setInterval(() => {
+                changeLife(id, value);
+            }, 120);
+
+        }, 350);
+
+    });
+
+    element.addEventListener("pointerup", () => {
+
+        if (!pointerActive) return;
+
+        clearTimers();
+
+        if (!repeated) {
+            changeLife(id, value);
+        }
+
+        pointerActive = false;
+
+    });
+
+    element.addEventListener("pointercancel", () => {
+
+        clearTimers();
+        pointerActive = false;
+
+    });
+
+}
+
 
 function changeLife(id,value){
 
