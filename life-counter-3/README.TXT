@@ -1,4 +1,4 @@
-Life Counter for Commander 2.0
+Life Counter for Commander 3.0
 
 
 
