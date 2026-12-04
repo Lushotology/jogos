@@ -172,8 +172,16 @@ function snapshot(){
 
 function render(){
 
+    
     const board =
     document.getElementById("board");
+
+    board.className = "";
+    board.classList.add(
+        `players-${game.players}`
+        
+    
+    )
 
     board.innerHTML = "";
 
@@ -251,8 +259,8 @@ function createPlayer(id,rotate){
 
     const p=document.createElement("div");
 
-    p.className=
-    `player p${id} ${rotate?'rotated':''}`;
+    p.className =
+    `player p${id} player-${id}`;
 
     if(game.lives[id] <= 0){
     p.classList.add("dead");
@@ -298,7 +306,6 @@ p.querySelector(".left");
 const right =
 p.querySelector(".right");
 
-
 left.onclick = () =>
     changeLife(id, -1);
 
@@ -341,25 +348,8 @@ right.addEventListener("touchcancel", () => {
     clearInterval(repeatInterval);
 });
 
-
-left.addEventListener("touchcancel", () => {
-
-    clearTimeout(holdTimeout);
-    clearInterval(repeatInterval);
-
-});
-
-right.addEventListener("touchcancel", () => {
-
-    clearTimeout(holdTimeout);
-    clearInterval(repeatInterval);
-
-});
-
-    return p;
-
+return p;
 }
-
 
 function bindLifeControl(element, id, value) {
 

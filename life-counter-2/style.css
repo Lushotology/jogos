@@ -264,19 +264,35 @@ body {
 /* MOBILE */
 
 @media (max-width: 900px) {
-    .player-0 {
+
+    /* 2 jogadores */
+    .players-2 .player-0 {
+        transform: rotate(180deg);
+    }
+
+    .players-2 .player-1 {
+        transform: rotate(0deg);
+    }
+
+
+    /* 3 jogadores - eu ainda não fiz!*/
+
+
+
+    /* 4 jogadores */
+    .players-4 .player-0 {
         transform: rotate(90deg);
     }
 
-    .player-1 {
+    .players-4 .player-1 {
         transform: rotate(-90deg);
     }
 
-    .player-2 {
+    .players-4 .player-2 {
         transform: rotate(90deg);
     }
 
-    .player-3 {
+    .players-4 .player-3 {
         transform: rotate(-90deg);
     }
 }
