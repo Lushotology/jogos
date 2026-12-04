@@ -34,6 +34,7 @@ let game = load("game", null) || {
   startingLife: 40,
   lives: [40, 40, 40, 40],
   commander: emptyCommander(),
+  poison: Array(MAX).fill(0),
   history: [],
   undoStack: []
 };
@@ -42,6 +43,10 @@ let game = load("game", null) || {
 if (!game.commander) game.commander = emptyCommander();
 for (let i = 0; i < MAX; i++) {
   if (!Array.isArray(game.commander[i])) game.commander[i] = Array(MAX).fill(0);
+}
+if (!Array.isArray(game.poison)) game.poison = Array(MAX).fill(0);
+for (let i = 0; i < MAX; i++) {
+  if (!(game.poison[i] >= 0)) game.poison[i] = 0;
 }
 if (!Array.isArray(game.history)) game.history = [];
 game.history = game.history.filter(h => typeof h === "object" && h !== null);
@@ -148,6 +153,7 @@ function createPlayer(id, rot) {
           </button>
         </div>
         <div class="cmd"></div>
+        <div class="poison"></div>
       </div>
       <div class="credit-mini"></div>
       <div class="rip"><span>ELIMINADO</span></div>
@@ -183,6 +189,7 @@ function paintArt(cell, id) {
 
 function isDead(id) {
   if (game.lives[id] <= 0) return true;
+  if (game.poison[id] >= 10) return true;
   return game.commander[id].some(v => v >= 21);
 }
 
@@ -197,6 +204,7 @@ function updatePlayer(id, bump) {
     if (i !== id && game.commander[id][i] > 0) cmd.push(`J${i + 1}: ${game.commander[id][i]}`);
   }
   cell.querySelector(".cmd").textContent = cmd.length ? "Comandante · " + cmd.join("  ") : "";
+  cell.querySelector(".poison").textContent = game.poison[id] > 0 ? `☠ Poison ${game.poison[id]}` : "";
 
   if (bump) {
     const life = cell.querySelector(".life");
@@ -255,6 +263,7 @@ function snapshot() {
   game.undoStack.push(JSON.stringify({
     lives: game.lives,
     commander: game.commander,
+    poison: game.poison,
     history: game.history
   }));
   if (game.undoStack.length > 50) game.undoStack.shift();
@@ -268,6 +277,7 @@ function undo() {
   const last = JSON.parse(game.undoStack.pop());
   game.lives = last.lives;
   game.commander = last.commander;
+  game.poison = last.poison || Array(MAX).fill(0);
   game.history = last.history || [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
@@ -332,6 +342,7 @@ function resetMatch() {
   snapshot();
   game.lives = Array(game.players).fill(game.startingLife);
   game.commander = emptyCommander();
+  game.poison = Array(MAX).fill(0);
   game.history = [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
@@ -454,6 +465,35 @@ function renderCommander() {
     plus.addEventListener("click", () => changeCommander(player, i, 1));
     box.appendChild(row);
   }
+
+  const pv = game.poison[player];
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = "Poison Counters";
+  box.appendChild(label);
+  const prow = document.createElement("div");
+  prow.className = "cd-row" + (pv >= 10 ? " lethal" : "");
+  prow.innerHTML = `
+    <span>☠ Poison</span>
+    <div class="cd-controls">
+      <button type="button" aria-label="Diminuir poison">−</button>
+      <b>${pv}</b>
+      <button type="button" aria-label="Aumentar poison">+</button>
+    </div>`;
+  const [pMinus, pPlus] = prow.querySelectorAll("button");
+  pMinus.addEventListener("click", () => changePoison(player, -1));
+  pPlus.addEventListener("click", () => changePoison(player, 1));
+  box.appendChild(prow);
+}
+
+function changePoison(player, val) {
+  const cur = game.poison[player];
+  if (cur + val < 0) return;
+  snapshot();
+  game.poison[player] = cur + val;
+  renderCommander();
+  updatePlayer(player);
+  save();
 }
 
 function changeCommander(player, from, val) {
@@ -467,6 +507,38 @@ function changeCommander(player, from, val) {
   renderCommander();
   updatePlayer(player, true);
   save();
+}
+
+// ---------- DADOS ----------
+let rolling = false;
+
+function rollDie(sides) {
+  if (rolling) return;
+  sides = Math.floor(sides);
+  if (!(sides >= 2 && sides <= 1000)) {
+    toast("Escolha um dado de 2 a 1000 lados");
+    return;
+  }
+  rolling = true;
+  const out = document.getElementById("diceResult");
+  const info = document.getElementById("diceInfo");
+  const result = 1 + Math.floor(Math.random() * sides);
+  info.textContent = `Rolando d${sides}…`;
+  out.classList.add("roll");
+
+  let n = 0;
+  const timer = setInterval(() => {
+    n++;
+    if (n < 10) {
+      out.textContent = 1 + Math.floor(Math.random() * sides);
+    } else {
+      clearInterval(timer);
+      out.textContent = result;
+      out.classList.remove("roll");
+      info.textContent = `d${sides} → ${result}`;
+      rolling = false;
+    }
+  }, 60);
 }
 
 // ---------- SORTEIO ----------
@@ -743,6 +815,13 @@ function init() {
     b.addEventListener("click", () => setLife(+b.dataset.v)));
 
   document.getElementById("drawBtn").addEventListener("click", drawFirstPlayer);
+  document.querySelectorAll("#diceSeg button").forEach(b =>
+    b.addEventListener("click", () => rollDie(+b.dataset.d)));
+  const diceCustom = document.getElementById("diceCustom");
+  document.getElementById("diceCustomBtn").addEventListener("click", () => rollDie(+diceCustom.value));
+  diceCustom.addEventListener("keydown", e => {
+    if (e.key === "Enter") { rollDie(+diceCustom.value); e.target.blur(); }
+  });
   document.getElementById("undoBtn").addEventListener("click", undo);
   document.getElementById("wakeLockButton").addEventListener("click", toggleWakeLock);
   document.getElementById("resetBtn").addEventListener("click", () =>

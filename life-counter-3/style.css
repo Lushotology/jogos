@@ -38,7 +38,7 @@
   --board: #04060c;
   --font-num: "Orbitron", "Segoe UI", sans-serif;
   --font-ui: "Rajdhani", "Segoe UI", sans-serif;
-  --num-color: #f4fbff;
+  --num-color: #c2c514;
   --num-shadow: 0 0 6px var(--acc), 0 0 22px var(--acc);
   --name-color: var(--acc);
   --frame: var(--acc);
@@ -313,6 +313,12 @@ button { font: inherit; color: inherit; }
   min-height: 1.2em;
 }
 
+.poison {
+  font-size: clamp(12px, 4cqmin, 16px);
+  color: var(--name-color);
+  opacity: .85;
+}
+
 .credit-mini {
   position: absolute;
   right: 10px;
@@ -568,6 +574,18 @@ button { font: inherit; color: inherit; }
 .cd-controls button { width: 48px !important; margin: 0 !important; padding: 0 !important; font-size: 22px !important; }
 .cd-row.lethal b { color: #c0392b; }
 [data-skin="future"] .cd-row.lethal b { color: #ff4d8d; }
+
+/* ---------- DADOS ---------- */
+.dice-result {
+  margin: 10px 0 2px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: 72px;
+  line-height: 1.1;
+  min-height: 1.1em;
+}
+.dice-result.roll { opacity: .6; }
+.dice-row .search { flex: 1; }
 
 /* ---------- BUSCA DE IMAGEM ---------- */
 .tab { margin-top: 10px; }

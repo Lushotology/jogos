@@ -43,6 +43,7 @@
 
     <button type="button" data-open="setupModal">Configurações</button>
     <button type="button" id="drawBtn">Sortear jogador</button>
+    <button type="button" data-open="diceModal">Jogar dados</button>
     <button type="button" data-open="historyModal" id="historyBtn">Histórico</button>
     <button type="button" id="undoBtn">Desfazer última ação</button>
     <button type="button" id="wakeLockButton">Tela sempre ligada: OFF</button>
@@ -77,6 +78,28 @@
   <div class="modal" role="dialog" aria-labelledby="historyTitle">
     <h2 id="historyTitle">Histórico</h2>
     <div id="historyContent"></div>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- DADOS -->
+<div class="overlay" id="diceModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="diceTitle">
+    <h2 id="diceTitle">Dados</h2>
+    <div class="dice-result" id="diceResult" aria-live="polite">—</div>
+    <p class="hint" id="diceInfo">Escolha um dado para rolar.</p>
+    <div class="seg" id="diceSeg">
+      <button type="button" data-d="4">d4</button>
+      <button type="button" data-d="6">d6</button>
+      <button type="button" data-d="20">d20</button>
+    </div>
+    <div class="label">Dado personalizado (dX)</div>
+    <div class="row dice-row">
+      <div class="search">
+        <input id="diceCustom" type="number" inputmode="numeric" min="2" max="1000" value="10" aria-label="Número de lados">
+      </div>
+      <button type="button" id="diceCustomBtn">Rolar</button>
+    </div>
     <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
