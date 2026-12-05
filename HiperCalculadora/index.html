@@ -1,48 +1,148 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <title>Calculadora Hiper Geometrica</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Calculadora Hipergeométrica MTG</title>
+
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <h1>Calculadora Hipergeométrica</h1>     
-    <h2>Serve para calcular a chance de comprar certas cartas quando você abre sua mão ou compra cartas do deck.</h2>
 
+<div class="container">
 
-  <div class="campo">
-    <label for="N">Tamanho da População:</label>
-    <input type="number" id="N">
-    <div class="explicacao">Tamanho/número de cartas em seu deck (N).</div>
-  </div>
+    <header>
+        <h1>🃏 Calculadora Hipergeométrica</h1>
 
-  <div class="campo">
-    <label for="n">Tamanho da Amostra:</label>
-    <input type="number" id="n">
-    <div class="explicacao">Número de cartas que você comprou. EX.: 7 se for mão inicial ou 10 se for turno 3 (n).</div>
-  </div>
+        <p class="subtitulo">
+            Descubra a probabilidade de comprar cartas importantes do seu deck.
+        </p>
+    </header>
 
-  <div class="campo">
-    <label for="K">Sucesso na População:</label>
-    <input type="number" id="K">
-    <div class="explicacao">Número de cartas do tipo que estão no deck (K).</div>
-  </div>
+    <main>
 
-  <div class="campo">
-    <label for="k">Sucesso na Amostra:</label>
-    <input type="number" id="k">
-    <div class="explicacao">Quantidade de cartas desejadas (k).</div>
-  </div>
+        <div class="campo">
 
-  <button onclick="calcular()" class=".btn">Calcular</button>
+            <label for="N">Tamanho da População</label>
 
-  <div id="resultado"></div>
+            <input
+                type="number"
+                id="N"
+                placeholder="Ex.: 99">
 
-    
+            <div class="descricao">
+                Tamanho/número de cartas em seu deck (N).
+            </div>
 
+        </div>
+
+        <div class="campo">
+
+            <label for="n">Tamanho da Amostra</label>
+
+            <input
+                type="number"
+                id="n"
+                placeholder="Ex.: 10">
+
+            <div class="descricao">
+                Número de cartas compradas. Ex.: 7 se for mão inicial ou 10 até o turno 3 (n).
+            </div>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="K">Sucesso na População</label>
+
+            <input
+                type="number"
+                id="K"
+                placeholder="Ex.: 36">
+
+            <div class="descricao">
+                Número de cartas do tipo que estão no deck (K).
+            </div>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="k">Sucesso na Amostra</label>
+
+            <input
+                type="number"
+                id="k"
+                placeholder="Ex.: 4">
+
+            <div class="descricao">
+                Quantidade de cartas desejadas (k).
+            </div>
+
+        </div>
+
+        <button id="btnCalcular" type="button">
+            Calcular
+        </button>
+
+        <section id="resultado" hidden>
+
+            <div class="resultado-principal">
+
+                <h2>Pelo menos k cópias</h2>
+
+                <span id="principal">0%</span>
+
+            </div>
+
+            <div class="cards">
+
+                <div class="card">
+
+                    <h3>k ou mais</h3>
+
+                    <p id="maior"></p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>k ou menos</h3>
+
+                    <p id="menor"></p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Exatamente k</h3>
+
+                    <p id="exato"></p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Nenhuma cópia</h3>
+
+                    <p id="zero"></p>
+
+                </div>
+
+            </div>
+
+            <div id="interpretacao"></div>
+
+        </section>
+
+    </main>
+
+</div>
 
 <script src="script.js"></script>
+
 </body>
 </html>
