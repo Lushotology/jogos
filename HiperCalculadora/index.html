@@ -2,147 +2,123 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1230">
 <title>Calculadora Hipergeométrica MTG</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<div class="container">
+<div class="app">
 
-    <header>
-        <h1>🃏 Calculadora Hipergeométrica</h1>
+  <header class="intro">
+    <h1>Calculadora hipergeométrica</h1>
+    <p>Qual a chance de comprar as cartas certas do seu deck?</p>
+  </header>
 
-        <p class="subtitulo">
-            Descubra a probabilidade de comprar cartas importantes do seu deck.
-        </p>
-    </header>
+  <!-- Resultado sempre visível enquanto você muda os números -->
+  <div class="readout" aria-live="polite">
+    <div class="readout-row">
+      <span class="readout-label" id="readoutLabel">Pelo menos 1 cópia</span>
+      <span class="readout-value" id="readoutValue">—</span>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+  </div>
 
-    <main>
+  <form id="form" class="panel" novalidate autocomplete="off">
 
-        <div class="campo">
+    <div class="field">
+      <div class="field-text">
+        <label for="N">Cartas no deck <span class="sym">N</span></label>
+        <p class="hint">Tamanho total do seu deck.</p>
+      </div>
+      <div class="stepper" data-field="N">
+        <button type="button" data-step="-1" aria-label="Diminuir cartas no deck">−</button>
+        <input id="N" type="number" inputmode="numeric" min="1" step="1" placeholder="99">
+        <button type="button" data-step="1" aria-label="Aumentar cartas no deck">+</button>
+      </div>
+      <div class="presets" data-for="N" role="group" aria-label="Valores comuns para o deck">
+        <button type="button" data-v="40">40</button>
+        <button type="button" data-v="60">60</button>
+        <button type="button" data-v="99">99</button>
+        <button type="button" data-v="100">100</button>
+      </div>
+    </div>
 
-            <label for="N">Tamanho da População</label>
+    <div class="field">
+      <div class="field-text">
+        <label for="n">Cartas compradas <span class="sym">n</span></label>
+        <p class="hint">Quantas cartas você terá visto até o momento que importa.</p>
+      </div>
+      <div class="stepper" data-field="n">
+        <button type="button" data-step="-1" aria-label="Diminuir cartas compradas">−</button>
+        <input id="n" type="number" inputmode="numeric" min="0" step="1" placeholder="7">
+        <button type="button" data-step="1" aria-label="Aumentar cartas compradas">+</button>
+      </div>
+      <div class="presets" data-for="n" role="group" aria-label="Valores comuns de cartas compradas">
+        <button type="button" data-v="7">7 · mão inicial</button>
+        <button type="button" data-v="10">10 · até o turno 3</button>
+      </div>
+    </div>
 
-            <input
-                type="number"
-                id="N"
-                placeholder="Ex.: 99">
+    <div class="field">
+      <div class="field-text">
+        <label for="K">Cópias no deck <span class="sym">K</span></label>
+        <p class="hint">Quantas cartas do tipo que você procura existem no deck.</p>
+      </div>
+      <div class="stepper" data-field="K">
+        <button type="button" data-step="-1" aria-label="Diminuir cópias no deck">−</button>
+        <input id="K" type="number" inputmode="numeric" min="0" step="1" placeholder="10">
+        <button type="button" data-step="1" aria-label="Aumentar cópias no deck">+</button>
+      </div>
+    </div>
 
-            <div class="descricao">
-                Tamanho/número de cartas em seu deck (N).
-            </div>
+    <div class="field">
+      <div class="field-text">
+        <label for="k">Quero pelo menos <span class="sym">k</span></label>
+        <p class="hint">Quantas cópias você precisa ter comprado.</p>
+      </div>
+      <div class="stepper" data-field="k">
+        <button type="button" data-step="-1" aria-label="Diminuir cópias desejadas">−</button>
+        <input id="k" type="number" inputmode="numeric" min="0" step="1" placeholder="1">
+        <button type="button" data-step="1" aria-label="Aumentar cópias desejadas">+</button>
+      </div>
+      <div class="presets" data-for="k" role="group" aria-label="Valores comuns de cópias desejadas">
+        <button type="button" data-v="1">1</button>
+        <button type="button" data-v="2">2</button>
+        <button type="button" data-v="3">3</button>
+        <button type="button" data-v="4">4</button>
+      </div>
+    </div>
 
-        </div>
+  </form>
 
-        <div class="campo">
+  <p class="error" id="erro" role="alert" hidden></p>
 
-            <label for="n">Tamanho da Amostra</label>
+  <section class="details" id="detalhes" aria-labelledby="distTitulo">
+    <h2 id="distTitulo">Quantas cópias você compra</h2>
+    <p class="legend">Cada barra mostra a chance de comprar exatamente aquela quantidade. As douradas atingem a sua meta.</p>
 
-            <input
-                type="number"
-                id="n"
-                placeholder="Ex.: 10">
+    <div class="chart" id="chart" role="img"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
 
-            <div class="descricao">
-                Número de cartas compradas. Ex.: 7 se for mão inicial ou 10 até o turno 3 (n).
-            </div>
+    <dl class="stats">
+      <div><dt id="lblMaior">k ou mais</dt><dd id="maior">—</dd></div>
+      <div><dt id="lblMenor">k ou menos</dt><dd id="menor">—</dd></div>
+      <div><dt id="lblExato">Exatamente k</dt><dd id="exato">—</dd></div>
+      <div><dt>Nenhuma cópia</dt><dd id="zero">—</dd></div>
+    </dl>
 
-        </div>
-
-        <div class="campo">
-
-            <label for="K">Sucesso na População</label>
-
-            <input
-                type="number"
-                id="K"
-                placeholder="Ex.: 36">
-
-            <div class="descricao">
-                Número de cartas do tipo que estão no deck (K).
-            </div>
-
-        </div>
-
-        <div class="campo">
-
-            <label for="k">Sucesso na Amostra</label>
-
-            <input
-                type="number"
-                id="k"
-                placeholder="Ex.: 4">
-
-            <div class="descricao">
-                Quantidade de cartas desejadas (k).
-            </div>
-
-        </div>
-
-        <button id="btnCalcular" type="button">
-            Calcular
-        </button>
-
-        <section id="resultado" hidden>
-
-            <div class="resultado-principal">
-
-                <h2>Pelo menos k cópias</h2>
-
-                <span id="principal">0%</span>
-
-            </div>
-
-            <div class="cards">
-
-                <div class="card">
-
-                    <h3>k ou mais</h3>
-
-                    <p id="maior"></p>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>k ou menos</h3>
-
-                    <p id="menor"></p>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>Exatamente k</h3>
-
-                    <p id="exato"></p>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>Nenhuma cópia</h3>
-
-                    <p id="zero"></p>
-
-                </div>
-
-            </div>
-
-            <div id="interpretacao"></div>
-
-        </section>
-
-    </main>
+    <p class="interp" id="interpretacao"></p>
+  </section>
 
 </div>
 
 <script src="script.js"></script>
-
 </body>
 </html>
