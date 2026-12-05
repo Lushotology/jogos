@@ -36,12 +36,7 @@
   <div class="modal" role="dialog" aria-labelledby="menuTitle">
     <h2 id="menuTitle">Menu</h2>
 
-    <div class="label">Visual</div>
-    <div class="seg" id="skinSeg">
-      <button type="button" data-s="rustic">Rústico</button>
-      <button type="button" data-s="future">Futurista</button>
-    </div>
-
+    <button type="button" id="skinBtn" data-open="skinModal">Estilo</button>
     <button type="button" data-open="setupModal">Configurações</button>
     <button type="button" id="drawBtn">Sortear jogador</button>
     <button type="button" data-open="diceModal">Jogar dados</button>
@@ -49,6 +44,15 @@
     <button type="button" id="undoBtn">Desfazer última ação</button>
     <button type="button" id="wakeLockButton">Tela sempre ligada: OFF</button>
     <button type="button" id="resetBtn">Reiniciar partida</button>
+    <button type="button" class="ghost" data-close>Fechar</button>
+  </div>
+</div>
+
+<!-- ESTILO -->
+<div class="overlay" id="skinModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="skinTitle">
+    <h2 id="skinTitle">Estilo</h2>
+    <div class="skin-grid" id="skinGrid"></div>
     <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>

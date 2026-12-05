@@ -98,17 +98,61 @@ function toast(msg) {
 }
 
 // ---------- TEMA ----------
-const THEME_COLOR = { rustic: "#1c130c", future: "#04060c" };
+const SKINS = [
+  { id: "rustic", name: "Rústico",   color: "#1c130c", fonts: null },
+  { id: "future", name: "Futurista", color: "#04060c", fonts: null },
+  { id: "pixel",  name: "8-bit",     color: "#0b0b1e", fonts: "family=Press+Start+2P&family=VT323" },
+  { id: "deco",   name: "Art Déco",  color: "#0c0c10", fonts: "family=Limelight&family=Josefin+Sans:wght@400;700" },
+  { id: "steam",  name: "Steampunk", color: "#17100a", fonts: "family=Rye&family=Special+Elite" },
+  { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" }
+];
+
+// As fontes dos estilos novos só são baixadas quando necessárias
+const fontsLoaded = new Set();
+function loadSkinFonts(s) {
+  if (!s.fonts || fontsLoaded.has(s.id)) return;
+  fontsLoaded.add(s.id);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?${s.fonts}&display=swap`;
+  document.head.appendChild(link);
+}
 
 function applySkin(name) {
-  skin = name === "future" ? "future" : "rustic";
+  const s = SKINS.find(x => x.id === name) || SKINS[0];
+  skin = s.id;
   document.documentElement.dataset.skin = skin;
   document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", THEME_COLOR[skin]);
-  document.querySelectorAll("#skinSeg button").forEach(b =>
-    b.classList.toggle("on", b.dataset.s === skin)
-  );
+    ?.setAttribute("content", s.color);
+  loadSkinFonts(s);
+  document.querySelectorAll("#skinGrid .skin-card").forEach(b => {
+    const on = b.dataset.s === skin;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  const btn = document.getElementById("skinBtn");
+  if (btn) btn.textContent = `Estilo: ${s.name}`;
   store("skin", skin);
+}
+
+// Cada cartão de pré-visualização usa as variáveis do próprio estilo
+function buildSkinGrid() {
+  const grid = document.getElementById("skinGrid");
+  grid.innerHTML = "";
+  SKINS.forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "skin-card";
+    b.dataset.s = s.id;
+    b.innerHTML = `
+      <span class="sc-tile" data-skin="${s.id}">
+        <b>40</b>
+        <span class="sc-dots"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="sc-name">${s.name}</span>`;
+    b.addEventListener("click", () => applySkin(s.id));
+    grid.appendChild(b);
+  });
 }
 
 // ---------- LAYOUT (gira cada jogador conforme a tela) ----------
@@ -943,13 +987,14 @@ function bindArt() {
 
 // ---------- INÍCIO ----------
 function init() {
+  buildSkinGrid();
   applySkin(skin);
   bindModals();
   bindArt();
 
   document.getElementById("menuButton").addEventListener("click", () => openModal("menuModal"));
-  document.querySelectorAll("#skinSeg button").forEach(b =>
-    b.addEventListener("click", () => applySkin(b.dataset.s)));
+  // ao abrir a tela de estilos, carrega as fontes de todos para a pré-visualização
+  document.getElementById("skinBtn").addEventListener("click", () => SKINS.forEach(loadSkinFonts));
   document.querySelectorAll("#playersSeg button").forEach(b =>
     b.addEventListener("click", () => setPlayers(+b.dataset.v)));
   document.querySelectorAll("#layoutSeg button").forEach(b =>
