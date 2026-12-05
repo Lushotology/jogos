@@ -393,8 +393,7 @@ button { font: inherit; color: inherit; }
   transition: transform .2s cubic-bezier(.2,.8,.2,1);
 }
 #menuButton:active { transform: translate(-50%, -50%) scale(.92); }
-#menuButton svg { width: 34px; height: 34px; }
-#menuButton span { font-size: 11px; font-weight: 700; letter-spacing: .2em; }
+#menuButton svg { width: 30px; height: 30px; }
 
 [data-skin="rustic"] #menuButton {
   border-radius: 50%;
@@ -576,6 +575,26 @@ button { font: inherit; color: inherit; }
   font-size: 18px;
 }
 [data-skin="future"] .cd-row { background: rgba(34,211,238,.06); border: 1px solid rgba(34,211,238,.2); }
+/* fundo com a cor do jogador de origem */
+html[data-skin] .cd-row.has-color {
+  background: color-mix(in srgb, var(--cc) 78%, #000 0%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+html[data-skin] .cd-row.has-color .chip {
+  text-shadow: none;
+  background: rgba(0,0,0,.35);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.6);
+}
+html[data-skin] .cd-row.has-color .chip.on {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #fff;
+}
+html[data-skin] .cd-row.has-color.lethal { box-shadow: inset 0 0 0 3px #ff4d4d; }
+html[data-skin] .cd-row.has-color.lethal b { color: #fff; }
 .cd-controls { display: flex; align-items: center; gap: 10px; }
 .cd-controls b { min-width: 2ch; text-align: center; font-size: 22px; font-family: var(--font-num); }
 .cd-controls button { width: 48px !important; margin: 0 !important; padding: 0 !important; font-size: 22px !important; }
@@ -743,16 +762,16 @@ button { font: inherit; color: inherit; }
 .player.dense .artBtn { width: 34px; }
 .player.dense .artBtn svg { width: 19px; height: 19px; }
 .player.dense .zone { font-size: clamp(18px, 9cqmin, 40px); }
-html[data-players="5"], html[data-players="6"] { --menu-size: 72px; }
-html[data-players="5"] #menuButton svg, html[data-players="6"] #menuButton svg { width: 26px; height: 26px; }
+html[data-players="5"], html[data-players="6"] { --menu-size: 54px; }
+html[data-players="5"] #menuButton svg, html[data-players="6"] #menuButton svg { width: 24px; height: 24px; }
 
 /* ---------- PARTNER (commander damage) ---------- */
 .cd-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
 .cd-label .chip { min-height: 30px; padding: 3px 10px; font-size: 13px; }
 
 /* Disposição 1 · 2 · 1: menu menor, pois cai entre os dois jogadores do meio */
-html[data-shape="cross"] { --menu-size: 76px; }
-html[data-shape="cross"] #menuButton svg { width: 28px; height: 28px; }
+html[data-shape="cross"] { --menu-size: 64px; }
+html[data-shape="cross"] #menuButton svg { width: 26px; height: 26px; }
 
 
 /* =========================================================
@@ -908,7 +927,6 @@ html[data-shape="cross"] #menuButton svg { width: 28px; height: 28px; }
     6px 8px 0 12px rgba(0,0,0,.45);
   font-family: var(--font-num);
 }
-[data-skin="pixel"] #menuButton span { font-size: 9px; letter-spacing: .1em; }
 
 [data-skin="pixel"] .overlay.open { background: rgba(0,0,10,.72); }
 [data-skin="pixel"] .modal {
@@ -1393,3 +1411,226 @@ html[data-shape="cross"] #menuButton svg { width: 28px; height: 28px; }
 /* Botões "ghost" mantêm a própria cor (o Steampunk definia texto escuro nos botões) */
 [data-skin="steam"] .modal button.ghost:not(.chip) { color: var(--ghost-ink); text-shadow: none; }
 [data-skin="deco"] .modal button.ghost:not(.chip) { color: var(--ghost-ink); }
+/* =========================================================
+   SELETOR DE COR DO JOGADOR (dentro de "Imagem e cor")
+   ========================================================= */
+.label .opt { font-weight: 400; opacity: .7; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 14px; }
+html[data-skin] .chip.swatch {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--sw) !important;
+  border: 2px solid rgba(255,255,255,.55);
+}
+html[data-skin] .chip.swatch.on {
+  outline: 3px solid var(--modal-ink);
+  outline-offset: 2px;
+  border-color: #fff;
+}
+
+/* =========================================================
+   TELA DE VITÓRIA (mostra só quem venceu)
+   ========================================================= */
+html[data-skin] #winModal .modal {
+  width: min(420px, 100%);
+  background: color-mix(in srgb, var(--wc, #444) 90%, #000);
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.55);
+  cursor: pointer;
+}
+.win-card {
+  rotate: var(--wr, 0deg);
+  padding: 34px 12px;
+  text-align: center;
+  font-family: var(--font-num);
+}
+.win-name { font-size: clamp(34px, 11vw, 54px); font-weight: 800; line-height: 1.1; }
+.win-label { margin-top: 10px; font-size: clamp(20px, 6vw, 28px); font-weight: 800; letter-spacing: .3em; }
+
+/* =========================================================
+   SIMPLES — plano, discreto, sem brilho nem ornamentos
+   ========================================================= */
+[data-skin="clean"] {
+  --gap: 6px;
+  --board: #101114;
+  --font-num: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --num-color: #ffffff;
+  --num-shadow: none;
+  --name-color: rgba(255,255,255,.92);
+  --frame: rgba(255,255,255,.22);
+
+  --p0: #3f6196;   /* azul */
+  --p1: #96504f;   /* terracota */
+  --p2: #4d7d5f;   /* verde */
+  --p3: #8c7743;   /* areia */
+  --p4: #70598f;   /* lilás */
+  --p5: #3f7c82;   /* petróleo */
+
+  --modal-bg: #1d1f24;
+  --modal-ink: #eceff4;
+  --modal-line: #444a56;
+  --btn-bg: #2d3139;
+  --btn-ink: #eceff4;
+  --btn-on: #4c6fa5;
+  --ghost-ink: #aeb6c4;
+  --radius: 12px;
+  --menu-size: 92px;
+}
+[data-skin="clean"] .pi {
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.14)), var(--acc);
+  border-radius: 14px;
+  overflow: hidden;
+}
+[data-skin="clean"] .art { filter: saturate(.9); }
+[data-skin="clean"] .art::after {
+  background: linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,.5));
+}
+[data-skin="clean"] .life { font-weight: 700; }
+[data-skin="clean"] .name,
+[data-skin="clean"] .artBtn { background: rgba(0,0,0,.22); }
+[data-skin="clean"] .rip span { color: #fff; }
+
+[data-skin="clean"] #menuButton {
+  border-radius: 50%;
+  color: #fff;
+  background: #2d3139;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.2), 0 4px 14px rgba(0,0,0,.5);
+}
+[data-skin="clean"] .modal {
+  border: 1px solid var(--modal-line);
+  box-shadow: 0 20px 50px rgba(0,0,0,.6);
+}
+[data-skin="clean"] .modal h2 { font-size: 20px; font-weight: 700; }
+[data-skin="clean"] .search input { background: rgba(255,255,255,.07); }
+[data-skin="clean"] .cd-row { background: rgba(255,255,255,.06); }
+[data-skin="clean"] .cd-row.lethal b { color: #ff7b7b; }
+
+/* =========================================================
+   UKIYO-E — estampas japonesas: papel washi, índigo, vermelhão
+   ========================================================= */
+[data-skin="ukiyo"] {
+  --gap: 5px;
+  --board: #0f1624;
+  --font-num: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-ui: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --num-color: #f6ecd2;
+  --num-shadow: 0 2px 0 rgba(21,17,14,.75);
+  --name-color: #f3e7c9;
+  --frame: #efe4cb;
+
+  --p0: #27466f;   /* índigo (ai) */
+  --p1: #b23a2a;   /* vermelhão (shu) */
+  --p2: #5a6b3c;   /* verde-musgo */
+  --p3: #a87c2a;   /* ocre */
+  --p4: #6a3b5a;   /* ameixa */
+  --p5: #2f6a86;   /* azul das ondas */
+
+  --modal-bg: #efe4cb;
+  --modal-ink: #1d2a40;
+  --modal-line: #1d2a40;
+  --btn-bg: #27466f;
+  --btn-ink: #f6ecd2;
+  --btn-on: #b23a2a;
+  --ghost-ink: #27466f;
+  --radius: 3px;
+  --menu-size: 92px;
+}
+
+[data-skin="ukiyo"] #board {
+  background:
+    repeating-linear-gradient(90deg, rgba(246,236,210,.03) 0 1px, transparent 1px 7px),
+    #0f1624;
+}
+
+/* papel colorido com um sol claro ao fundo */
+[data-skin="ukiyo"] .pi {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(246,236,210,.11) 0 26%, transparent 26.5%),
+    linear-gradient(180deg, rgba(246,236,210,.10), rgba(21,17,14,.30)),
+    var(--acc);
+}
+/* moldura de xilogravura + selo (hanko) no canto */
+[data-skin="ukiyo"] .pi::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 3px solid #15110e;
+  box-shadow: inset 0 0 0 1px rgba(239,228,203,.7);
+  background:
+    linear-gradient(#b23a2a, #b23a2a) no-repeat right 14px top 14px / 11px 15px,
+    linear-gradient(#efe4cb, #efe4cb) no-repeat right 12px top 12px / 15px 19px;
+}
+/* ondas (seigaiha) discretas na parte de baixo */
+[data-skin="ukiyo"] .pi::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 38%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .55;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 36%, rgba(246,236,210,.22) 37% 40%, transparent 41% 54%, rgba(246,236,210,.22) 55% 58%, transparent 59% 72%, rgba(246,236,210,.22) 73% 76%, transparent 77%) 0 0 / 46px 23px,
+    radial-gradient(circle at 50% 100%, transparent 0 36%, rgba(246,236,210,.22) 37% 40%, transparent 41% 54%, rgba(246,236,210,.22) 55% 58%, transparent 59% 72%, rgba(246,236,210,.22) 73% 76%, transparent 77%) 23px 11px / 46px 23px;
+  -webkit-mask-image: linear-gradient(transparent, #000 75%);
+  mask-image: linear-gradient(transparent, #000 75%);
+}
+[data-skin="ukiyo"] .pi:has(.art.has)::after { display: none; }
+[data-skin="ukiyo"] .player.pick .pi::before { border-color: #ffd76a; box-shadow: inset 0 0 0 1px #ffd76a, inset 0 0 40px rgba(255,215,106,.5); }
+
+[data-skin="ukiyo"] .art { filter: sepia(.4) saturate(.85) contrast(1.05); }
+[data-skin="ukiyo"] .art::after {
+  background:
+    linear-gradient(color-mix(in srgb, var(--acc) 40%, transparent), transparent 40%, color-mix(in srgb, var(--acc) 50%, transparent)),
+    rgba(15,22,36,.35);
+}
+[data-skin="ukiyo"] .life { font-weight: 800; }
+[data-skin="ukiyo"] .name,
+[data-skin="ukiyo"] .artBtn {
+  background: rgba(246,236,210,.14);
+  color: #f6ecd2;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(246,236,210,.55);
+}
+[data-skin="ukiyo"] .rip span { color: #f6ecd2; }
+
+[data-skin="ukiyo"] #menuButton {
+  border-radius: 50%;
+  color: #f6ecd2;
+  background: radial-gradient(circle at 40% 35%, #cc4a30, #8f2a1c 75%);
+  box-shadow:
+    0 0 0 3px #15110e, 0 0 0 5px #efe4cb, 0 0 0 7px #15110e,
+    0 8px 20px rgba(0,0,0,.55);
+}
+
+[data-skin="ukiyo"] .modal {
+  border: 2px solid #15110e;
+  box-shadow:
+    inset 0 0 0 4px #efe4cb,
+    inset 0 0 0 5px rgba(21,17,14,.55),
+    0 20px 50px rgba(0,0,0,.6);
+  background: linear-gradient(rgba(255,255,255,.35), transparent 45%), #efe4cb;
+}
+[data-skin="ukiyo"] .modal h2 { color: #a8321f; letter-spacing: .08em; font-size: 22px; }
+[data-skin="ukiyo"] .modal h2::after {
+  content: "";
+  display: block;
+  width: 50%;
+  height: 3px;
+  margin: 10px auto 0;
+  border-top: 1px solid #15110e;
+  border-bottom: 1px solid #15110e;
+}
+[data-skin="ukiyo"] .label { color: #3b4a66; }
+[data-skin="ukiyo"] .modal button:not(.chip):not(.thumb):where(:not(.skin-card)) {
+  border-radius: 2px;
+  background: #27466f;
+  box-shadow: inset 0 0 0 1px rgba(246,236,210,.35), 0 2px 0 #15110e;
+}
+[data-skin="ukiyo"] .seg button.on { box-shadow: inset 0 0 0 2px #efe4cb, 0 2px 0 #15110e !important; }

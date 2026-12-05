@@ -79,6 +79,26 @@ while (game.lives.length < game.players) game.lives.push(game.startingLife);
 let arts = load("arts", []);
 if (!Array.isArray(arts)) arts = [];
 while (arts.length < MAX) arts.push(null);
+// Cor personalizada de cada jogador (null = cor padrão do estilo)
+const PLAYER_COLORS = [
+  { n: "Vermelho",     c: "#c93b3b" },
+  { n: "Laranja",      c: "#d9772b" },
+  { n: "Mostarda",     c: "#c49a1a" },
+  { n: "Verde",        c: "#3a9a5b" },
+  { n: "Verde-água",   c: "#1f9a96" },
+  { n: "Azul",         c: "#3b82d6" },
+  { n: "Azul-marinho", c: "#2f4fa8" },
+  { n: "Roxo",         c: "#8450c4" },
+  { n: "Rosa",         c: "#d1508f" },
+  { n: "Vinho",        c: "#8e2a44" },
+  { n: "Marrom",       c: "#8a5a34" },
+  { n: "Cinza",        c: "#6b7683" }
+];
+let colors = load("colors", []);
+if (!Array.isArray(colors)) colors = [];
+colors = Array.from({ length: MAX }, (_, i) =>
+  PLAYER_COLORS.some(x => x.c === colors[i]) ? colors[i] : null);
+
 let skin = load("skin", "rustic");
 let wakeLockEnabled = load("wakeLockEnabled", false);
 
@@ -104,7 +124,9 @@ const SKINS = [
   { id: "pixel",  name: "8-bit",     color: "#0b0b1e", fonts: "family=Press+Start+2P&family=VT323" },
   { id: "deco",   name: "Art Déco",  color: "#0c0c10", fonts: "family=Limelight&family=Josefin+Sans:wght@400;700" },
   { id: "steam",  name: "Steampunk", color: "#17100a", fonts: "family=Rye&family=Special+Elite" },
-  { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" }
+  { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" },
+  { id: "clean",  name: "Simples",   color: "#101114", fonts: null },
+  { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" }
 ];
 
 // As fontes dos estilos novos só são baixadas quando necessárias
@@ -228,6 +250,7 @@ function createPlayer(id, rot) {
   const p = document.createElement("section");
   p.className = "player";
   p.dataset.id = id;
+  p.dataset.rot = rot;
   p.style.setProperty("--i", id);
   p.style.setProperty("--r", rot + "deg");
   if (Math.abs(rot) === 90) p.classList.add("side");
@@ -241,7 +264,7 @@ function createPlayer(id, rot) {
       <div class="content">
         <div class="life"><span class="crown-badge" aria-hidden="true"><svg><use href="#i-crown"/></svg></span><span class="num"></span><span class="delta"></span></div>
         <div class="namebar">
-          <button type="button" class="name">Jogador ${id + 1}</button>
+          <button type="button" class="name" aria-label="Jogador ${id + 1}">${game.players >= 4 ? "J" + (id + 1) : "Jogador " + (id + 1)}</button>
           <button type="button" class="artBtn" aria-label="Imagem de fundo do jogador ${id + 1}">
             <svg><use href="#i-img"/></svg>
           </button>
@@ -253,7 +276,7 @@ function createPlayer(id, rot) {
         <div class="poison"></div>
       </div>
       <div class="credit-mini"></div>
-      <div class="rip"><span>ELIMINADO</span></div>
+      ${"" /* DESATIVADO: aviso "ELIMINADO" (atrapalhava com muitos jogadores). Para reativar, troque este trecho por: <div class="rip"><span>ELIMINADO</span></div> */}
     </div>`;
 
   bindLifeControl(p.querySelector(".left"), id, -1);
@@ -297,6 +320,50 @@ function isDead(id) {
   return false;
 }
 
+// ---------- VITÓRIA ----------
+// Vence quem for o único jogador ainda vivo
+function currentWinner() {
+  if (game.players < 2) return null;
+  let alive = null;
+  for (let i = 0; i < game.players; i++) {
+    if (isDead(i)) continue;
+    if (alive !== null) return null;
+    alive = i;
+  }
+  return alive;
+}
+
+let lastWinner = null;
+let winnerTimer = null;
+
+function queueWinnerCheck() {
+  clearTimeout(winnerTimer);
+  winnerTimer = setTimeout(checkWinner, 400);
+}
+
+function checkWinner() {
+  const w = currentWinner();
+  if (w === null) {
+    lastWinner = null;
+    // se a ação foi desfeita, a tela de vitória não faz mais sentido
+    if (modalStack[modalStack.length - 1] === "winModal") closeModal();
+    return;
+  }
+  if (w === lastWinner) return;
+  lastWinner = w;
+  showWinner(w);
+}
+
+function showWinner(id) {
+  const modal = document.querySelector("#winModal .modal");
+  modal.style.setProperty("--wc", `var(--p${id})`);
+  document.getElementById("winName").textContent = `Jogador ${id + 1}`;
+  // vira o texto para o lado de quem está na ponta de cima da mesa
+  const rot = +(cellOf(id)?.dataset.rot || 0);
+  document.getElementById("winCard").style.setProperty("--wr", Math.abs(rot) === 180 ? "180deg" : "0deg");
+  openModal("winModal");
+}
+
 function updatePlayer(id, bump) {
   const cell = cellOf(id);
   if (!cell) return;
@@ -316,6 +383,8 @@ function updatePlayer(id, bump) {
   }
   cell.querySelector(".cmd").textContent = cmd.length ? "Comandante · " + cmd.join("  ") : "";
   cell.querySelector(".poison").textContent = game.poison[id] > 0 ? `☠ Poison ${game.poison[id]}` : "";
+
+  queueWinnerCheck();
 
   if (bump) {
     const life = cell.querySelector(".life");
@@ -603,7 +672,8 @@ function partnerChip(src) {
 function cdRow(label, player, src, slot, chip) {
   const v = game.commander[player][src][slot];
   const row = document.createElement("div");
-  row.className = "cd-row" + (v >= 21 ? " lethal" : "");
+  row.className = "cd-row has-color" + (v >= 21 ? " lethal" : "");
+  row.style.setProperty("--cc", `var(--p${src})`);
 
   const left = document.createElement("div");
   left.className = "cd-label";
@@ -795,6 +865,53 @@ async function toggleWakeLock() {
   if (wakeLockEnabled && !("wakeLock" in navigator)) toast("Este aparelho não suporta essa função");
 }
 
+// ---------- COR DO JOGADOR ----------
+function applyColors() {
+  const root = document.documentElement.style;
+  for (let i = 0; i < MAX; i++) {
+    if (colors[i]) root.setProperty(`--p${i}`, colors[i]);
+    else root.removeProperty(`--p${i}`);
+  }
+}
+
+function markColors() {
+  document.querySelectorAll("#colorSwatches [data-c]").forEach(b => {
+    const on = b.dataset.c === (colors[artPlayer] || "");
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+}
+
+function setPlayerColor(id, hex) {
+  colors[id] = hex || null;
+  store("colors", colors);
+  applyColors();
+  markColors();
+}
+
+function buildSwatches() {
+  const box = document.getElementById("colorSwatches");
+  box.innerHTML = "";
+  PLAYER_COLORS.forEach(({ n, c }) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip swatch";
+    b.dataset.c = c;
+    b.style.setProperty("--sw", c);
+    b.setAttribute("aria-label", n);
+    b.title = n;
+    b.addEventListener("click", () => setPlayerColor(artPlayer, c));
+    box.appendChild(b);
+  });
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "chip";
+  reset.dataset.c = "";
+  reset.textContent = "Padrão";
+  reset.addEventListener("click", () => setPlayerColor(artPlayer, null));
+  box.appendChild(reset);
+}
+
 // ---------- IMAGEM DO JOGADOR (Scryfall + galeria) ----------
 let artPlayer = 0;
 let onlyCommanders = true;
@@ -804,8 +921,9 @@ let searchSeq = 0;
 
 function openArt(id) {
   artPlayer = id;
-  document.getElementById("artTitle").textContent = `Imagem — Jogador ${id + 1}`;
+  document.getElementById("artTitle").textContent = `Imagem e cor — Jogador ${id + 1}`;
   document.getElementById("artRemove").hidden = !arts[id];
+  markColors();
   openModal("artModal");
 }
 
@@ -989,8 +1107,16 @@ function bindArt() {
 function init() {
   buildSkinGrid();
   applySkin(skin);
+  applyColors();
+  buildSwatches();
   bindModals();
   bindArt();
+  lastWinner = currentWinner();   // não mostra a tela de vitória ao abrir o app
+
+  // a tela de vitória fecha com um toque em qualquer lugar
+  document.getElementById("winModal").addEventListener("click", e => {
+    if (e.target !== e.currentTarget) closeModal();
+  });
 
   document.getElementById("menuButton").addEventListener("click", () => openModal("menuModal"));
   // ao abrir a tela de estilos, carrega as fontes de todos para a pré-visualização

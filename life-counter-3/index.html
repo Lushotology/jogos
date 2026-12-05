@@ -28,7 +28,6 @@
 
 <button id="menuButton" type="button" aria-label="Abrir menu">
   <svg><use href="#i-d20"/></svg>
-  <span>MENU</span>
 </button>
 
 <!-- MENU -->
@@ -131,7 +130,10 @@
 <!-- IMAGEM DO JOGADOR -->
 <div class="overlay" id="artModal" data-modal>
   <div class="modal wide" role="dialog" aria-labelledby="artTitle">
-    <h2 id="artTitle">Imagem do Jogador</h2>
+    <h2 id="artTitle">Imagem e cor do Jogador</h2>
+
+    <div class="label">Cor do jogador <span class="opt">(opcional)</span></div>
+    <div class="swatches" id="colorSwatches"></div>
 
     <div class="seg" id="artTabs">
       <button type="button" data-tab="search" class="on">Buscar carta</button>
@@ -175,6 +177,16 @@
     <div class="row">
       <button type="button" class="ghost" data-close>Cancelar</button>
       <button type="button" id="confirmYes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- VITÓRIA -->
+<div class="overlay" id="winModal" data-modal>
+  <div class="modal win" role="dialog" aria-labelledby="winName">
+    <div class="win-card" id="winCard">
+      <div class="win-name" id="winName"></div>
+      <div class="win-label">VENCEU</div>
     </div>
   </div>
 </div>
