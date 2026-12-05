@@ -191,15 +191,39 @@
   </div>
 </div>
 
+<!-- AVISO DE ATUALIZAÇÃO -->
+<div id="updateBar" role="status" hidden>
+  <span>Nova versão instalada.</span>
+  <button type="button" id="updateReload">Atualizar</button>
+  <button type="button" id="updateLater" aria-label="Dispensar aviso">✕</button>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="script.js"></script>
 <script>
+// ---------- ATUALIZAÇÃO DO APP ----------
+// O service worker troca de versão sozinho; aqui só avisamos a pessoa e deixamos ela escolher quando recarregar.
 if ("serviceWorker" in navigator) {
+  const jaTinhaControle = !!navigator.serviceWorker.controller;
+
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js").then(reg => {
+      // app instalado fica aberto por dias: confere se há versão nova ao voltar para ele
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") reg.update().catch(() => {});
+      });
+    }).catch(() => {});
+  });
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (jaTinhaControle) document.getElementById("updateBar").hidden = false;
   });
 }
+document.getElementById("updateReload").addEventListener("click", () => location.reload());
+document.getElementById("updateLater").addEventListener("click", () => {
+  document.getElementById("updateBar").hidden = true;
+});
 </script>
 </body>
 </html>
