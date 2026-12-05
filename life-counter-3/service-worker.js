@@ -1,4 +1,4 @@
-const CACHE_NAME = "life-counter-v3";
+const CACHE_NAME = "life-counter-v4";
 const RUNTIME = "life-counter-runtime-v1";
 
 const FILES_TO_CACHE = [
@@ -60,7 +60,7 @@ self.addEventListener("fetch", event => {
   // Arquivos do app: tenta a rede (pega atualizações), cai no cache se offline
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" }) // ignora o cache do navegador: sempre confere se há versão nova
         .then(res => {
           if (res.ok) caches.open(CACHE_NAME).then(c => c.put(req, res.clone()));
           return res;
