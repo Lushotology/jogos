@@ -20,6 +20,8 @@
   --p1: #2f4a35;   /* floresta */
   --p2: #2b3b56;   /* noite */
   --p3: #6b4a24;   /* âmbar */
+  --p4: #4a2f5c;   /* ameixa */
+  --p5: #2c5a5a;   /* petróleo */
 
   --modal-bg: #efe1c0;
   --modal-ink: #2b1b0e;
@@ -47,6 +49,8 @@
   --p1: #e879f9;   /* magenta */
   --p2: #a3e635;   /* lima */
   --p3: #fbbf24;   /* âmbar */
+  --p4: #fb7185;   /* coral */
+  --p5: #60a5fa;   /* azul */
 
   --modal-bg: rgba(8, 12, 22, .9);
   --modal-ink: #dff7ff;
@@ -108,6 +112,8 @@ button { font: inherit; color: inherit; }
 .player[data-id="1"] { --acc: var(--p1); }
 .player[data-id="2"] { --acc: var(--p2); }
 .player[data-id="3"] { --acc: var(--p3); }
+.player[data-id="4"] { --acc: var(--p4); }
+.player[data-id="5"] { --acc: var(--p5); }
 
 @keyframes cellIn {
   from { opacity: 0; transform: scale(.96); }
@@ -696,3 +702,54 @@ button { font: inherit; color: inherit; }
 @media (min-width: 900px) and (min-height: 600px) {
   :root { --menu-size: 110px; }
 }
+
+/* ---------- MONARCA ---------- */
+.crownBtn { opacity: .55; }
+.player.monarch .crownBtn {
+  opacity: 1;
+  color: #ffd76a;
+  background: rgba(255,215,106,.18);
+  box-shadow: inset 0 0 0 1px #ffd76a;
+}
+[data-skin="future"] .player.monarch .crownBtn { box-shadow: inset 0 0 0 1px #ffd76a, 0 0 12px rgba(255,215,106,.7); }
+
+.crown-badge {
+  /* fica à esquerda do número da vida (o "+3" aparece à direita) */
+  display: none;
+  position: absolute;
+  right: 100%;
+  top: .03em;
+  width: .3em;
+  height: .3em;
+  margin-right: .06em;
+  color: #ffd76a;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.7));
+  pointer-events: none;
+}
+.crown-badge svg { display: block; width: 100%; height: 100%; }
+.player.monarch .crown-badge { display: block; animation: crownIn .35s cubic-bezier(.2,.9,.25,1.4) both; }
+[data-skin="future"] .player.monarch .crown-badge { filter: drop-shadow(0 0 8px #ffd76a); }
+@keyframes crownIn {
+  from { opacity: 0; transform: translateY(-8px) scale(.6); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 5 E 6 JOGADORES (células menores) ---------- */
+.player.dense .life { font-size: min(36cqh, 30cqw); }
+.player.dense .namebar { gap: 6px; }
+.player.dense .name,
+.player.dense .artBtn { min-height: 34px; }
+.player.dense .name { padding: 4px 10px; font-size: clamp(13px, 5cqmin, 20px); }
+.player.dense .artBtn { width: 34px; }
+.player.dense .artBtn svg { width: 19px; height: 19px; }
+.player.dense .zone { font-size: clamp(18px, 9cqmin, 40px); }
+html[data-players="5"], html[data-players="6"] { --menu-size: 72px; }
+html[data-players="5"] #menuButton svg, html[data-players="6"] #menuButton svg { width: 26px; height: 26px; }
+
+/* ---------- PARTNER (commander damage) ---------- */
+.cd-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.cd-label .chip { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+
+/* Disposição 1 · 2 · 1: menu menor, pois cai entre os dois jogadores do meio */
+html[data-shape="cross"] { --menu-size: 76px; }
+html[data-shape="cross"] #menuButton svg { width: 28px; height: 28px; }

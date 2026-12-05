@@ -21,12 +21,33 @@ function store(key, value) {
 }
 
 // ---------- ESTADO ----------
-const MAX = 4;
+const MAX = 6;
 
 function emptyCommander() {
-  const c = {};
-  for (let i = 0; i < MAX; i++) c[i] = Array(MAX).fill(0);
-  return c;
+  // commander[alvo][origem] = [comandante 1, comandante 2 (partner)]
+  return Array.from({ length: MAX }, () =>
+    Array.from({ length: MAX }, () => [0, 0]));
+}
+
+// Aceita o formato antigo (um número por origem) e converte para [n, 0]
+function normalizeCommander(old) {
+  const out = emptyCommander();
+  if (!old) return out;
+  for (let t = 0; t < MAX; t++) {
+    const row = old[t];
+    if (!row) continue;
+    for (let s = 0; s < MAX; s++) {
+      const v = row[s];
+      out[t][s] = Array.isArray(v)
+        ? [Math.max(0, +v[0] || 0), Math.max(0, +v[1] || 0)]
+        : [Math.max(0, +v || 0), 0];
+    }
+  }
+  return out;
+}
+
+function normalizePartner(old) {
+  return Array.from({ length: MAX }, (_, i) => !!(old && old[i]));
 }
 
 let game = load("game", null) || {
@@ -34,16 +55,18 @@ let game = load("game", null) || {
   startingLife: 40,
   lives: [40, 40, 40, 40],
   commander: emptyCommander(),
+  partner: normalizePartner(null),
+  monarch: null,
   poison: Array(MAX).fill(0),
   history: [],
   undoStack: []
 };
 
-// Ajustes para dados salvos pela versão antiga
-if (!game.commander) game.commander = emptyCommander();
-for (let i = 0; i < MAX; i++) {
-  if (!Array.isArray(game.commander[i])) game.commander[i] = Array(MAX).fill(0);
-}
+// Ajustes para dados salvos por versões antigas
+game.commander = normalizeCommander(game.commander);
+game.partner = normalizePartner(game.partner);
+if (game.layout4 !== "cross") game.layout4 = "grid";
+if (!Number.isInteger(game.monarch) || game.monarch < 0 || game.monarch >= game.players) game.monarch = null;
 if (!Array.isArray(game.poison)) game.poison = Array(MAX).fill(0);
 for (let i = 0; i < MAX; i++) {
   if (!(game.poison[i] >= 0)) game.poison[i] = 0;
@@ -53,7 +76,9 @@ game.history = game.history.filter(h => typeof h === "object" && h !== null);
 if (!Array.isArray(game.undoStack)) game.undoStack = [];
 while (game.lives.length < game.players) game.lives.push(game.startingLife);
 
-let arts = load("arts", [null, null, null, null]);
+let arts = load("arts", []);
+if (!Array.isArray(arts)) arts = [];
+while (arts.length < MAX) arts.push(null);
 let skin = load("skin", "rustic");
 let wakeLockEnabled = load("wakeLockEnabled", false);
 
@@ -93,14 +118,33 @@ function layoutSpec() {
   const portrait = window.innerHeight >= window.innerWidth;
   const n = game.players;
 
+  // 4 jogadores em cruz: 1 · 2 · 1
+  if (n === 4 && game.layout4 === "cross") {
+    return portrait
+      ? { cols: "1fr 1fr", rows: "1fr 1.5fr 1fr", rot: [180, 90, -90, 0],
+          place: ["1 / -1", "1 / 2", "2 / 3", "1 / -1"], rowPlace: ["1", "2", "2", "3"] }
+      : { cols: "1fr 2fr 1fr", rows: "1fr 1fr", rot: [90, 180, 0, -90],
+          place: ["1 / 2", "2 / 3", "2 / 3", "3 / 4"], rowPlace: ["1 / 3", "1 / 2", "2 / 3", "1 / 3"] };
+  }
+
+  // rot = rotação de cada jogador; span = jogador que ocupa a linha inteira;
+  // place = coluna de cada jogador (quando as linhas têm quantidades diferentes)
   if (portrait) {
     if (n === 2) return { cols: "1fr", rows: "1fr 1fr", rot: [180, 0] };
     if (n === 3) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [90, -90, 0], span: 2 };
-    return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [90, -90, 90, -90] };
+    if (n === 4) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [90, -90, 90, -90] };
+    if (n === 5) return { cols: "1fr 1fr", rows: "1fr 1fr 1fr", rot: [90, -90, 90, -90, 0], span: 4 };
+    return { cols: "1fr 1fr", rows: "1fr 1fr 1fr", rot: [90, -90, 90, -90, 90, -90] };
   }
   if (n === 2) return { cols: "1fr 1fr", rows: "1fr", rot: [90, -90] };
   if (n === 3) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0], span: 2 };
-  return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0, 0] };
+  if (n === 4) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0, 0] };
+  if (n === 5) return {
+    cols: "repeat(6, 1fr)", rows: "1fr 1fr",
+    rot: [180, 180, 180, 0, 0],
+    place: ["1 / 3", "3 / 5", "5 / 7", "1 / 4", "4 / 7"]
+  };
+  return { cols: "repeat(3, 1fr)", rows: "1fr 1fr", rot: [180, 180, 180, 0, 0, 0] };
 }
 
 function layout() {
@@ -108,13 +152,18 @@ function layout() {
   const spec = layoutSpec();
   lastOrientation = window.innerHeight >= window.innerWidth;
 
+  document.documentElement.dataset.players = game.players;
+  document.documentElement.dataset.shape =
+    game.players === 4 && game.layout4 === "cross" ? "cross" : "grid";
   board.style.gridTemplateColumns = spec.cols;
   board.style.gridTemplateRows = spec.rows;
   board.innerHTML = "";
 
   for (let id = 0; id < game.players; id++) {
     const cell = createPlayer(id, spec.rot[id]);
-    if (spec.span && id === 2) cell.style.gridColumn = "1 / 3";
+    if (spec.place) cell.style.gridColumn = spec.place[id];
+    if (spec.rowPlace) cell.style.gridRow = spec.rowPlace[id];
+    else if (spec.span === id) cell.style.gridColumn = "1 / -1";
     board.appendChild(cell);
     updatePlayer(id);
   }
@@ -138,6 +187,7 @@ function createPlayer(id, rot) {
   p.style.setProperty("--i", id);
   p.style.setProperty("--r", rot + "deg");
   if (Math.abs(rot) === 90) p.classList.add("side");
+  if (game.players >= 5) p.classList.add("dense");
 
   p.innerHTML = `
     <div class="pi">
@@ -145,11 +195,14 @@ function createPlayer(id, rot) {
       <div class="zone left" aria-label="Tirar vida">−</div>
       <div class="zone right" aria-label="Adicionar vida">+</div>
       <div class="content">
-        <div class="life"><span class="num"></span><span class="delta"></span></div>
+        <div class="life"><span class="crown-badge" aria-hidden="true"><svg><use href="#i-crown"/></svg></span><span class="num"></span><span class="delta"></span></div>
         <div class="namebar">
           <button type="button" class="name">Jogador ${id + 1}</button>
           <button type="button" class="artBtn" aria-label="Imagem de fundo do jogador ${id + 1}">
             <svg><use href="#i-img"/></svg>
+          </button>
+          <button type="button" class="artBtn crownBtn" aria-pressed="false" aria-label="Monarca: jogador ${id + 1}">
+            <svg><use href="#i-crown"/></svg>
           </button>
         </div>
         <div class="cmd"></div>
@@ -162,7 +215,8 @@ function createPlayer(id, rot) {
   bindLifeControl(p.querySelector(".left"), id, -1);
   bindLifeControl(p.querySelector(".right"), id, 1);
   p.querySelector(".name").addEventListener("click", () => openCommander(id));
-  p.querySelector(".artBtn").addEventListener("click", () => openArt(id));
+  p.querySelector(".artBtn:not(.crownBtn)").addEventListener("click", () => openArt(id));
+  p.querySelector(".crownBtn").addEventListener("click", () => setMonarch(id));
 
   paintArt(p, id);
   return p;
@@ -190,7 +244,13 @@ function paintArt(cell, id) {
 function isDead(id) {
   if (game.lives[id] <= 0) return true;
   if (game.poison[id] >= 10) return true;
-  return game.commander[id].some(v => v >= 21);
+  // 21 de um mesmo comandante; o 2º comandante (partner) só conta se ativado
+  for (let s = 0; s < game.players; s++) {
+    if (s === id) continue;
+    const [a, b] = game.commander[id][s];
+    if (a >= 21 || (game.partner[s] && b >= 21)) return true;
+  }
+  return false;
 }
 
 function updatePlayer(id, bump) {
@@ -199,9 +259,16 @@ function updatePlayer(id, bump) {
   cell.querySelector(".num").textContent = game.lives[id];
   cell.classList.toggle("dead", isDead(id));
 
+  const isMonarch = game.monarch === id;
+  cell.classList.toggle("monarch", isMonarch);
+  cell.querySelector(".crownBtn").setAttribute("aria-pressed", isMonarch);
+
   const cmd = [];
-  for (let i = 0; i < game.players; i++) {
-    if (i !== id && game.commander[id][i] > 0) cmd.push(`J${i + 1}: ${game.commander[id][i]}`);
+  for (let s = 0; s < game.players; s++) {
+    if (s === id) continue;
+    const [a, b] = game.commander[id][s];
+    const two = game.partner[s];
+    if (a > 0 || (two && b > 0)) cmd.push(`J${s + 1}: ${two ? a + "/" + b : a}`);
   }
   cell.querySelector(".cmd").textContent = cmd.length ? "Comandante · " + cmd.join("  ") : "";
   cell.querySelector(".poison").textContent = game.poison[id] > 0 ? `☠ Poison ${game.poison[id]}` : "";
@@ -263,6 +330,8 @@ function snapshot() {
   game.undoStack.push(JSON.stringify({
     lives: game.lives,
     commander: game.commander,
+    partner: game.partner,
+    monarch: game.monarch,
     poison: game.poison,
     history: game.history
   }));
@@ -276,7 +345,9 @@ function undo() {
   }
   const last = JSON.parse(game.undoStack.pop());
   game.lives = last.lives;
-  game.commander = last.commander;
+  game.commander = normalizeCommander(last.commander);
+  if (last.partner) game.partner = normalizePartner(last.partner);
+  game.monarch = Number.isInteger(last.monarch) ? last.monarch : null;
   game.poison = last.poison || Array(MAX).fill(0);
   game.history = last.history || [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
@@ -316,6 +387,15 @@ function setPlayers(n) {
   game.players = n;
   game.lives = game.lives.slice(0, n);
   while (game.lives.length < n) game.lives.push(game.startingLife);
+  if (game.monarch !== null && game.monarch >= n) game.monarch = null;
+  markSetup();
+  layout();
+  // com 4 jogadores o modal fica aberto para escolher a disposição
+  if (n !== 4) closeModal();
+}
+
+function setLayout4(v) {
+  game.layout4 = v === "cross" ? "cross" : "grid";
   markSetup();
   layout();
   closeModal();
@@ -336,6 +416,9 @@ function markSetup() {
     b.classList.toggle("on", +b.dataset.v === game.players));
   document.querySelectorAll("#lifeSeg button").forEach(b =>
     b.classList.toggle("on", +b.dataset.v === game.startingLife));
+  document.getElementById("layoutBox").hidden = game.players !== 4;
+  document.querySelectorAll("#layoutSeg button").forEach(b =>
+    b.classList.toggle("on", b.dataset.l === game.layout4));
 }
 
 function resetMatch() {
@@ -343,6 +426,7 @@ function resetMatch() {
   game.lives = Array(game.players).fill(game.startingLife);
   game.commander = emptyCommander();
   game.poison = Array(MAX).fill(0);
+  game.monarch = null;
   game.history = [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
@@ -422,8 +506,13 @@ function renderHistory() {
     const right = document.createElement("b");
     const time = new Date(h.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     if (h.type === "cmd") {
-      left.textContent = `${time} · J${h.p + 1} ← comandante J${h.from + 1}`;
+      const who = h.slot === 1 ? " (Cmdr 2)" : (game.partner[h.from] ? " (Cmdr 1)" : "");
+      left.textContent = `${time} · J${h.p + 1} ← comandante J${h.from + 1}${who}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
+    } else if (h.type === "monarch") {
+      left.textContent = h.p === null
+        ? `${time} · Monarca removido`
+        : `${time} · 👑 Jogador ${h.p + 1} vira Monarca`;
     } else {
       left.textContent = `${time} · Jogador ${h.p + 1}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} → ${h.life}`;
@@ -431,6 +520,19 @@ function renderHistory() {
     row.append(left, right);
     div.appendChild(row);
   });
+}
+
+// ---------- MONARCA ----------
+function setMonarch(id) {
+  const prev = game.monarch;
+  snapshot();
+  game.monarch = prev === id ? null : id;
+  game.history.unshift({ type: "monarch", p: game.monarch, from: prev, t: Date.now() });
+  if (game.history.length > 200) game.history.pop();
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  save();
+  toast(game.monarch === null ? "Ninguém é o Monarca" : `👑 Jogador ${id + 1} é o Monarca`);
 }
 
 // ---------- COMMANDER DAMAGE ----------
@@ -444,26 +546,55 @@ function openCommander(player) {
   openModal("commanderModal");
 }
 
+function partnerChip(src) {
+  const c = document.createElement("button");
+  c.type = "button";
+  c.className = "chip" + (game.partner[src] ? " on" : "");
+  c.textContent = "Partner";
+  c.setAttribute("aria-pressed", game.partner[src]);
+  c.addEventListener("click", () => togglePartner(src));
+  return c;
+}
+
+function cdRow(label, player, src, slot, chip) {
+  const v = game.commander[player][src][slot];
+  const row = document.createElement("div");
+  row.className = "cd-row" + (v >= 21 ? " lethal" : "");
+
+  const left = document.createElement("div");
+  left.className = "cd-label";
+  const text = document.createElement("span");
+  text.textContent = label;
+  left.appendChild(text);
+  if (chip) left.appendChild(chip);
+
+  const controls = document.createElement("div");
+  controls.className = "cd-controls";
+  controls.innerHTML = `
+    <button type="button" aria-label="Diminuir">−</button>
+    <b>${v}</b>
+    <button type="button" aria-label="Aumentar">+</button>`;
+  const [minus, plus] = controls.querySelectorAll("button");
+  minus.addEventListener("click", () => changeCommander(player, src, slot, -1));
+  plus.addEventListener("click", () => changeCommander(player, src, slot, 1));
+
+  row.append(left, controls);
+  return row;
+}
+
 function renderCommander() {
   const player = commanderPlayer;
   const box = document.getElementById("commanderContent");
   box.innerHTML = "";
-  for (let i = 0; i < game.players; i++) {
-    if (i === player) continue;
-    const v = game.commander[player][i];
-    const row = document.createElement("div");
-    row.className = "cd-row" + (v >= 21 ? " lethal" : "");
-    row.innerHTML = `
-      <span>Do Jogador ${i + 1}</span>
-      <div class="cd-controls">
-        <button type="button" aria-label="Diminuir">−</button>
-        <b>${v}</b>
-        <button type="button" aria-label="Aumentar">+</button>
-      </div>`;
-    const [minus, plus] = row.querySelectorAll("button");
-    minus.addEventListener("click", () => changeCommander(player, i, -1));
-    plus.addEventListener("click", () => changeCommander(player, i, 1));
-    box.appendChild(row);
+
+  for (let s = 0; s < game.players; s++) {
+    if (s === player) continue;
+    if (game.partner[s]) {
+      box.appendChild(cdRow(`Jogador ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
+      box.appendChild(cdRow(`Jogador ${s + 1} · Cmdr 2`, player, s, 1, null));
+    } else {
+      box.appendChild(cdRow(`Do Jogador ${s + 1}`, player, s, 0, partnerChip(s)));
+    }
   }
 
   const pv = game.poison[player];
@@ -486,6 +617,14 @@ function renderCommander() {
   box.appendChild(prow);
 }
 
+function togglePartner(src) {
+  snapshot();
+  game.partner[src] = !game.partner[src];
+  renderCommander();
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+  save();
+}
+
 function changePoison(player, val) {
   const cur = game.poison[player];
   if (cur + val < 0) return;
@@ -496,14 +635,16 @@ function changePoison(player, val) {
   save();
 }
 
-function changeCommander(player, from, val) {
-  const cur = game.commander[player][from];
+function changeCommander(player, from, slot, val) {
+  const pair = game.commander[player][from];
+  const cur = pair[slot];
   if (cur + val < 0) return;
   snapshot();
-  game.commander[player][from] = cur + val;
+  pair[slot] = cur + val;
   // dano de comandante também tira vida
   game.lives[player] -= val;
-  game.history.unshift({ type: "cmd", p: player, from, d: val, total: cur + val, t: Date.now() });
+  game.history.unshift({ type: "cmd", p: player, from, slot, d: val, total: cur + val, t: Date.now() });
+  if (game.history.length > 200) game.history.pop();
   renderCommander();
   updatePlayer(player, true);
   save();
@@ -811,6 +952,8 @@ function init() {
     b.addEventListener("click", () => applySkin(b.dataset.s)));
   document.querySelectorAll("#playersSeg button").forEach(b =>
     b.addEventListener("click", () => setPlayers(+b.dataset.v)));
+  document.querySelectorAll("#layoutSeg button").forEach(b =>
+    b.addEventListener("click", () => setLayout4(b.dataset.l)));
   document.querySelectorAll("#lifeSeg button").forEach(b =>
     b.addEventListener("click", () => setLife(+b.dataset.v)));
 
