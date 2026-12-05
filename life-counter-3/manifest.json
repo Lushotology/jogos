@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Life Counter 2.0",
+  "name": "Life Counter 3.0",
   "short_name": "LifeCounter",
-  "description": "Contador de vida para Magic: The Gathering (Commander) com temas rústico e futurista e artes de cartas.",
+  "description": "Contador de vida para Magic: The Gathering (Commander).",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
