@@ -1,78 +1,109 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rafael Carvalho (Lushotology)</title>
+
+    <meta
+        name="description"
+        content="Jogos, ferramentas e aplicativos web criados por Rafael Oak."
+    >
+
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <title>Jogos</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background-color: #0a1a3d; 
-            color: #f0f0f0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            text-align: center;
-        }
-
-        h1 {
-            color: #eec822;
-            margin-bottom: 30px;
-            animation: fadeInDown 1s ease-out;
-        }
-
-        .btn {
-            display: inline-block;
-            margin: 12px;
-            padding: 14px 28px;
-            background-color: #e04d41;
-            color: #fff;
-            text-decoration: none;
-            border-radius: 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
-            animation: fadeInUp 1s ease-out;
-        }
-
-        .btn:hover {
-            background-color: #10a551; /*MUDA COR AO PASSAR O MOUSE */
-            transform: scale(1.08);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.6);
-        }
-
-        /* Animações */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <h1>🎮 Jogos</h1>
+    <header class="hero">
+        <h1>Rafael Carvalho (Lushotology)</h1>
+        <p>
+            Jogos, calculadoras e ferramentas web desenvolvidos por mim.
+        </p>
+    </header>
 
-    <a href="https://lushotology.github.io/jogos/snake/" target="_blank" class="btn">Snake</a>
-    <a href="https://lushotology.github.io/jogos/pixel-art/" target="_blank" class="btn">Pixel Art</a>
-    <a href="https://lushotology.github.io/jogos/life-counter" target="_blank" class="btn">Life Counter MTG</a>
-    <a href="https://lushotology.github.io/jogos/HiperCalculadora" target="_blank" class="btn">Calculadora Hiper Geométrica</a>
-    <a href="https://lushotology.github.io/jogos/life-counter-2" target="_blank" class="btn">Life Counter 2.0</a>
-    <a href="https://lushotology.github.io/jogos/life-counter-3" target=" _blank" class="btn">Life Counter 3.0</a>
+    <main>
+
+        <section class="featured">
+
+            <div class="badge">⭐ Projeto Principal</div>
+
+            <h2>Life Counter 3.0</h2>
+
+            <p>
+                Contador de vida completo para Commander com suporte a
+                Commander Damage, Monarca, Poison, temas personalizados,
+                histórico, sorteios e imagens de comandantes.
+            </p>
+
+            <a
+                href="https://lushotology.github.io/jogos/life-counter-3"
+                target="_blank"
+                class="featured-btn"
+            >
+                Abrir Life Counter 3.0
+            </a>
+
+        </section>
 
 
-    
+        <section class="projects">
 
-    
+            <a
+                href="https://lushotology.github.io/jogos/life-counter-3"
+                target="_blank"
+                class="card"
+            >
+                <span class="status new">NOVO</span>
+                <h3>❤️ Life Counter 3.0</h3>
+                <p>Versão mais avançada do contador de vida para MTG Commander.</p>
+            </a>
+
+            <a
+                href="https://lushotology.github.io/jogos/life-counter-2"
+                target="_blank"
+                class="card"
+            >
+                <span class="status stable">ESTÁVEL</span>
+                <h3>❤️ Life Counter 2.0</h3>
+                <p>Versão anterior do contador de vida.</p>
+            </a>
+
+            <a
+                href="https://lushotology.github.io/jogos/HiperCalculadora"
+                target="_blank"
+                class="card"
+            >
+                <h3>📊 Hiper Calculadora</h3>
+                <p>Calculadora hipergeométrica para MTG e jogos de cartas.</p>
+            </a>
+
+            <a
+                href="https://lushotology.github.io/jogos/pixel-art/"
+                target="_blank"
+                class="card"
+            >
+                <h3>🎨 Pixel Art</h3>
+                <p>Ferramenta para criação de pixel art no navegador.</p>
+            </a>
+
+            <a
+                href="https://lushotology.github.io/jogos/snake/"
+                target="_blank"
+                class="card"
+            >
+                <h3>🐍 Snake</h3>
+                <p>O clássico Snake recriado para web.</p>
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Desenvolvido por Rafael Carvalho (Lushotology) • GitHub Pages
+    </footer>
 
 </body>
 </html>
