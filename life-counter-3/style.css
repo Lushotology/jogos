@@ -1677,3 +1677,26 @@ html[data-skin] #winModal .modal {
 }
 
 .modal button[hidden] { display: none !important; }
+
+/* ---------- BOTÃO X PARA FECHAR ---------- */
+html[data-skin] .modal button.modal-x:not(.chip):not(.thumb) {
+  position: sticky;
+  top: -16px;       /* o sticky conta a partir do padding do menu */
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: -14px -8px -30px auto;   /* fica no canto sem empurrar o título */
+  padding: 0;
+  background: transparent;
+  color: var(--modal-ink);
+  border: 1px solid var(--modal-line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  text-shadow: none;
+  clip-path: none;
+}
+.modal-x svg { width: 20px; height: 20px; }
+.modal h2 { padding-inline: 34px; }   /* título nunca encosta no X */

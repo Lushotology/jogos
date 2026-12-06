@@ -21,6 +21,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-img" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5zM5 21h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-d20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2l8.7 5v10L12 22l-8.7-5V7zM12 2L7 10h10zM7 10l5 12 5-12M3.3 7L7 10M20.7 7L17 10M3.3 17L7 10M20.7 17L17 10"/></symbol>
 </svg>
 
@@ -33,10 +34,11 @@
 <!-- MENU -->
 <div class="overlay" id="menuModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="menuTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="menuTitle">Menu</h2>
 
     <button type="button" id="skinBtn" data-open="skinModal">Estilo</button>
-    <button type="button" data-open="setupModal">Configurações</button>
+    <button type="button" data-open="setupModal">Mesa</button>
     <button type="button" id="drawBtn">Sortear jogador</button>
     <button type="button" data-open="diceModal">Jogar dados</button>
     <button type="button" data-open="historyModal" id="historyBtn">Histórico</button>
@@ -44,23 +46,23 @@
     <button type="button" id="wakeLockButton">Tela sempre ligada: OFF</button>
     <button type="button" id="fullscreenBtn">Tela cheia: OFF</button>
     <button type="button" id="resetBtn">Reiniciar partida</button>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- ESTILO -->
 <div class="overlay" id="skinModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="skinTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="skinTitle">Estilo</h2>
     <div class="skin-grid" id="skinGrid"></div>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- CONFIGURAÇÕES -->
 <div class="overlay" id="setupModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Configurações</h2>
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <h2 id="setupTitle">Mesa</h2>
     <div class="label">Jogadores</div>
     <div class="seg" id="playersSeg">
       <button type="button" data-v="2">2</button>
@@ -83,22 +85,22 @@
       <button type="button" data-v="40">40</button>
     </div>
     <p class="hint">Mudar a vida inicial reinicia as vidas de todos.</p>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- HISTÓRICO -->
 <div class="overlay" id="historyModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="historyTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="historyTitle">Histórico</h2>
     <div id="historyContent"></div>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- DADOS -->
 <div class="overlay" id="diceModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="diceTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="diceTitle">Dados</h2>
     <div class="dice-result" id="diceResult" aria-live="polite">—</div>
     <p class="hint" id="diceInfo">Escolha um dado para rolar.</p>
@@ -114,23 +116,23 @@
       </div>
       <button type="button" id="diceCustomBtn">Rolar</button>
     </div>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- COMMANDER DAMAGE -->
 <div class="overlay" id="commanderModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="commanderTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="commanderTitle">Commander Damage</h2>
     <p class="hint">Dano recebido de cada comandante. 21 ou mais elimina. Ative <b>Partner</b> para rastrear dois comandantes separados.</p>
     <div id="commanderContent"></div>
-    <button type="button" class="ghost" data-close>Fechar</button>
   </div>
 </div>
 
 <!-- IMAGEM DO JOGADOR -->
 <div class="overlay" id="artModal" data-modal>
   <div class="modal wide" role="dialog" aria-labelledby="artTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
     <h2 id="artTitle">Imagem e cor do Jogador</h2>
 
     <div class="label">Cor do jogador <span class="opt">(opcional)</span></div>
@@ -165,8 +167,7 @@
 
     <div class="row">
       <button type="button" id="artRemove" class="ghost">Remover imagem</button>
-      <button type="button" class="ghost" data-close>Fechar</button>
-    </div>
+      </div>
     <p class="credit">Imagens de cartas via Scryfall. Arte © Wizards of the Coast e respectivos artistas.</p>
   </div>
 </div>
