@@ -1703,16 +1703,16 @@ html[data-skin] .modal button.modal-x:not(.chip):not(.thumb) {
 
 /* ---------- INTERRUPTORES (Tela sempre ligada / Tela cheia) ---------- */
 html[data-skin] .modal button.toggle:not(.chip):not(.thumb) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  text-align: left;
+  position: relative;
+  text-align: center;
 }
 .toggle[hidden] { display: none !important; }
-.toggle .t-label { flex: 1; }
+.toggle .t-label { display: block; padding: 0 56px; }   /* mesmo espaço dos dois lados: texto centralizado */
 .switch {
-  position: relative;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: -14px;
   flex: none;
   width: 48px;
   height: 28px;
