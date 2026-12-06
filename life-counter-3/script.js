@@ -865,6 +865,65 @@ async function toggleWakeLock() {
   if (wakeLockEnabled && !("wakeLock" in navigator)) toast("Este aparelho não suporta essa função");
 }
 
+// ---------- TELA CHEIA ----------
+// O navegador só deixa entrar em tela cheia depois de um toque da pessoa.
+// Por isso: botão no menu + lembrar da escolha e entrar de novo no primeiro toque da próxima visita.
+const fsRoot = document.documentElement;
+const fsSupported = !!(fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen);
+const jaEmAppInstalado = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+let fullscreenWanted = load("fullscreenWanted", false);
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+async function enterFullscreen() {
+  try {
+    if (fsRoot.requestFullscreen) await fsRoot.requestFullscreen({ navigationUI: "hide" });
+    else fsRoot.webkitRequestFullscreen();
+  } catch (e) {}
+}
+
+async function exitFullscreen() {
+  try {
+    if (document.exitFullscreen) await document.exitFullscreen();
+    else document.webkitExitFullscreen?.();
+  } catch (e) {}
+}
+
+function updateFullscreenButton() {
+  const btn = document.getElementById("fullscreenBtn");
+  if (!btn) return;
+  btn.hidden = !fsSupported || jaEmAppInstalado;   // iPhone não permite; app instalado já é tela cheia
+  btn.textContent = `Tela cheia: ${isFullscreen() ? "ON" : "OFF"}`;
+  btn.classList.toggle("on", isFullscreen());
+}
+
+function onFullscreenChange() {
+  fullscreenWanted = isFullscreen();
+  store("fullscreenWanted", fullscreenWanted);
+  updateFullscreenButton();
+}
+
+function bindFullscreen() {
+  document.getElementById("fullscreenBtn")?.addEventListener("click", () =>
+    isFullscreen() ? exitFullscreen() : enterFullscreen());
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+  // se na última vez a pessoa estava em tela cheia, volta no primeiro toque
+  if (fullscreenWanted && fsSupported && !jaEmAppInstalado) {
+    const tentar = () => {
+      document.removeEventListener("pointerup", tentar, true);
+      document.removeEventListener("pointerdown", tentar, true);
+      if (!isFullscreen()) enterFullscreen();
+    };
+    document.addEventListener("pointerup", tentar, true);
+    document.addEventListener("pointerdown", tentar, true);
+  }
+  updateFullscreenButton();
+}
+
 // ---------- COR DO JOGADOR ----------
 function applyColors() {
   const root = document.documentElement.style;
@@ -1150,6 +1209,7 @@ function init() {
 
   markSetup();
   updateWakeLockButton();
+  bindFullscreen();
   layout();
   if (wakeLockEnabled) applyWakeLock(true);
 }

@@ -1675,3 +1675,5 @@ html[data-skin] #winModal .modal {
   box-shadow: inset 0 0 0 1px currentColor;
   opacity: .7;
 }
+
+.modal button[hidden] { display: none !important; }
