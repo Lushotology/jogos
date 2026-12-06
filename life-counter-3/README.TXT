@@ -12,10 +12,10 @@ Feito por **Lushotology**.
 - Toque na metade esquerda (−) ou direita (+) da área do jogador; segurar repete
 - Commander Damage com suporte a Partner (21 ou mais elimina)
 - Poison (10 elimina) e marcador de Monarca
-- Tela de vitória quando só resta um jogador
+- Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
-- 8 estilos: Rústico, Futurista, 8-bit, Art Déco, Steampunk, Synthwave, Simples e Ukiyo-e
+- 10 estilos, em páginas: Rústico, Futurista, 8-bit, Art Déco, Steampunk, Synthwave, Simples, Ukiyo-e, Blueprint e Cosmos
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
 - Tela sempre ligada (quando o aparelho permite)
 - Aviso quando há uma versão nova do app
@@ -25,7 +25,7 @@ Feito por **Lushotology**.
 | Arquivo | Para que serve |
 | --- | --- |
 | `index.html` | Estrutura da página e menus |
-| `style.css` | Visual e os 8 estilos |
+| `style.css` | Visual e os 10 estilos |
 | `script.js` | Toda a lógica do jogo |
 | `manifest.json` | Dados para instalar o app (nome, ícones, cores) |
 | `service-worker.js` | Cache e uso offline, atualizações |

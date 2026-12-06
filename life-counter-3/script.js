@@ -126,7 +126,9 @@ const SKINS = [
   { id: "steam",  name: "Steampunk", color: "#17100a", fonts: "family=Rye&family=Special+Elite" },
   { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" },
   { id: "clean",  name: "Simples",   color: "#101114", fonts: null },
-  { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" }
+  { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" },
+  { id: "blueprint", name: "Blueprint", color: "#0a2a4f", fonts: "family=IBM+Plex+Mono:wght@500;600" },
+  { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" }
 ];
 
 // As fontes dos estilos novos só são baixadas quando necessárias
@@ -158,6 +160,35 @@ function applySkin(name) {
 }
 
 // Cada cartão de pré-visualização usa as variáveis do próprio estilo
+// Os estilos ficam em páginas (SKINS_PER_PAGE por vez) para a lista não precisar rolar
+const SKINS_PER_PAGE = 6;
+let skinPage = 0;
+
+function skinPages() {
+  return Math.ceil(SKINS.length / SKINS_PER_PAGE);
+}
+
+function showSkinPage(p) {
+  skinPage = Math.min(Math.max(0, p), skinPages() - 1);
+  document.querySelectorAll("#skinGrid .skin-card").forEach((card, i) => {
+    card.hidden = Math.floor(i / SKINS_PER_PAGE) !== skinPage;
+  });
+  document.querySelectorAll("#skinPager [data-page]").forEach(d => {
+    const on = +d.dataset.page === skinPage;
+    d.classList.toggle("on", on);
+    d.setAttribute("aria-current", on ? "page" : "false");
+  });
+  const prev = document.getElementById("skinPrev");
+  const next = document.getElementById("skinNext");
+  if (prev) prev.disabled = skinPage === 0;
+  if (next) next.disabled = skinPage === skinPages() - 1;
+}
+
+function showSkinPageOf(id) {
+  const i = SKINS.findIndex(x => x.id === id);
+  showSkinPage(Math.floor(Math.max(0, i) / SKINS_PER_PAGE));
+}
+
 function buildSkinGrid() {
   const grid = document.getElementById("skinGrid");
   grid.innerHTML = "";
@@ -175,6 +206,45 @@ function buildSkinGrid() {
     b.addEventListener("click", () => applySkin(s.id));
     grid.appendChild(b);
   });
+
+  // setas e bolinhas das páginas
+  const pager = document.getElementById("skinPager");
+  pager.innerHTML = "";
+  pager.hidden = skinPages() < 2;
+  const mk = (cls, label, text) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip " + cls;
+    b.setAttribute("aria-label", label);
+    b.textContent = text;
+    return b;
+  };
+  const prev = mk("pg-arrow", "Página anterior", "‹");
+  prev.id = "skinPrev";
+  prev.addEventListener("click", () => showSkinPage(skinPage - 1));
+  pager.appendChild(prev);
+  for (let i = 0; i < skinPages(); i++) {
+    const d = mk("pg-dot", `Página ${i + 1}`, "");
+    d.dataset.page = i;
+    d.addEventListener("click", () => showSkinPage(i));
+    pager.appendChild(d);
+  }
+  const next = mk("pg-arrow", "Próxima página", "›");
+  next.id = "skinNext";
+  next.addEventListener("click", () => showSkinPage(skinPage + 1));
+  pager.appendChild(next);
+
+  // deslizar para o lado também troca de página
+  let x0 = null;
+  grid.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  grid.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 50) showSkinPage(skinPage + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  showSkinPageOf(skin);
 }
 
 // ---------- LAYOUT (gira cada jogador conforme a tela) ----------
@@ -276,6 +346,7 @@ function createPlayer(id, rot) {
         <div class="poison"></div>
       </div>
       <div class="credit-mini"></div>
+      <div class="win-tag"><svg><use href="#i-crown"/></svg><span>VENCEU</span></div>
       ${"" /* DESATIVADO: aviso "ELIMINADO" (atrapalhava com muitos jogadores). Para reativar, troque este trecho por: <div class="rip"><span>ELIMINADO</span></div> */}
     </div>`;
 
@@ -333,7 +404,6 @@ function currentWinner() {
   return alive;
 }
 
-let lastWinner = null;
 let winnerTimer = null;
 
 function queueWinnerCheck() {
@@ -341,27 +411,12 @@ function queueWinnerCheck() {
   winnerTimer = setTimeout(checkWinner, 400);
 }
 
+// Quem for o último vivo ganha a marca "VENCEU" na própria área (igual ao antigo ELIMINADO)
 function checkWinner() {
   const w = currentWinner();
-  if (w === null) {
-    lastWinner = null;
-    // se a ação foi desfeita, a tela de vitória não faz mais sentido
-    if (modalStack[modalStack.length - 1] === "winModal") closeModal();
-    return;
-  }
-  if (w === lastWinner) return;
-  lastWinner = w;
-  showWinner(w);
-}
-
-function showWinner(id) {
-  const modal = document.querySelector("#winModal .modal");
-  modal.style.setProperty("--wc", `var(--p${id})`);
-  document.getElementById("winName").textContent = `Jogador ${id + 1}`;
-  // vira o texto para o lado de quem está na ponta de cima da mesa
-  const rot = +(cellOf(id)?.dataset.rot || 0);
-  document.getElementById("winCard").style.setProperty("--wr", Math.abs(rot) === 180 ? "180deg" : "0deg");
-  openModal("winModal");
+  document.querySelectorAll(".player").forEach(p => {
+    p.classList.toggle("winner", w !== null && +p.dataset.id === w);
+  });
 }
 
 function updatePlayer(id, bump) {
@@ -1170,16 +1225,13 @@ function init() {
   buildSwatches();
   bindModals();
   bindArt();
-  lastWinner = currentWinner();   // não mostra a tela de vitória ao abrir o app
-
-  // a tela de vitória fecha com um toque em qualquer lugar
-  document.getElementById("winModal").addEventListener("click", e => {
-    if (e.target !== e.currentTarget) closeModal();
-  });
 
   document.getElementById("menuButton").addEventListener("click", () => openModal("menuModal"));
   // ao abrir a tela de estilos, carrega as fontes de todos para a pré-visualização
-  document.getElementById("skinBtn").addEventListener("click", () => SKINS.forEach(loadSkinFonts));
+  document.getElementById("skinBtn").addEventListener("click", () => {
+    SKINS.forEach(loadSkinFonts);
+    showSkinPageOf(skin);   // abre na página do estilo atual
+  });
   document.querySelectorAll("#playersSeg button").forEach(b =>
     b.addEventListener("click", () => setPlayers(+b.dataset.v)));
   document.querySelectorAll("#layoutSeg button").forEach(b =>
