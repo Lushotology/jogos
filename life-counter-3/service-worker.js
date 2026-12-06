@@ -1,5 +1,5 @@
 // A CADA PUBLICAÇÃO, aumente este número (v5, v6...). É isso que faz o aviso de atualização aparecer.
-const CACHE_NAME = "life-counter-v10";
+const CACHE_NAME = "life-counter-v11";
 const RUNTIME = "life-counter-runtime-v1";
 
 const FILES_TO_CACHE = [

@@ -1874,7 +1874,7 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
 [data-skin="blueprint"] .search input { background: rgba(255,255,255,.08); }
 [data-skin="blueprint"] .cd-row { background: rgba(255,255,255,.07); }
 [data-skin="blueprint"] .cd-row.lethal b { color: #ffd0d0; }
-[data-skin="blueprint"] .sc-tile {
+.sc-tile[data-skin="blueprint"] {
   background:
     linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px) 0 0 / 14px 14px,
     linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px) 0 0 / 14px 14px,
@@ -1982,7 +1982,7 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
 [data-skin="cosmos"] .search input { background: rgba(255,255,255,.07); }
 [data-skin="cosmos"] .cd-row { background: rgba(255,255,255,.06); }
 [data-skin="cosmos"] .cd-row.lethal b { color: #ff9aa8; }
-[data-skin="cosmos"] .sc-tile {
+.sc-tile[data-skin="cosmos"] {
   background:
     radial-gradient(1.4px 1.4px at 20% 25%, #fff 50%, transparent 52%),
     radial-gradient(1px 1px at 75% 60%, #fff 50%, transparent 52%),
