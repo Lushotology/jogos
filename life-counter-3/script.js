@@ -853,8 +853,8 @@ document.addEventListener("visibilitychange", () => {
 
 function updateWakeLockButton() {
   const btn = document.getElementById("wakeLockButton");
-  if (btn) btn.textContent = `Tela sempre ligada: ${wakeLockEnabled ? "ON" : "OFF"}`;
   btn?.classList.toggle("on", wakeLockEnabled);
+  btn?.setAttribute("aria-checked", wakeLockEnabled);
 }
 
 async function toggleWakeLock() {
@@ -895,8 +895,8 @@ function updateFullscreenButton() {
   const btn = document.getElementById("fullscreenBtn");
   if (!btn) return;
   btn.hidden = !fsSupported || jaEmAppInstalado;   // iPhone não permite; app instalado já é tela cheia
-  btn.textContent = `Tela cheia: ${isFullscreen() ? "ON" : "OFF"}`;
   btn.classList.toggle("on", isFullscreen());
+  btn.setAttribute("aria-checked", isFullscreen());
 }
 
 function onFullscreenChange() {
