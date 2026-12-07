@@ -15,9 +15,9 @@ Feito por **Lushotology**.
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
-- 10 estilos, em páginas: Rústico, Futurista, 8-bit, Art Déco, Steampunk, Synthwave, Simples, Ukiyo-e, Blueprint e Cosmos
+- 10 estilos, em páginas: Rústico, Futurista, 8-bit, Art Déco, Steampunk, Simples, Ukiyo-e, Blueprint, Cosmos e Fallout
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
-- Tela sempre ligada (quando o aparelho permite)
+- Ajustes: tela sempre ligada, tela cheia (quando o aparelho permite) e idioma (Português ou English)
 - Aviso quando há uma versão nova do app
 
 ## Arquivos

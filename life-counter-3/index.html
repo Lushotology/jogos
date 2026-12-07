@@ -27,34 +27,48 @@
 
 <main id="board"></main>
 
-<button id="menuButton" type="button" aria-label="Abrir menu">
+<button id="menuButton" type="button" aria-label="Abrir menu" data-i18n-aria="openMenu">
   <svg><use href="#i-d20"/></svg>
 </button>
 
 <!-- MENU -->
 <div class="overlay" id="menuModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="menuTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
-    <h2 id="menuTitle">Menu</h2>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="menuTitle" data-i18n="menu">Menu</h2>
 
     
-    <button type="button" data-open="setupModal">Mesa</button>
-    <button type="button" id="drawBtn">Sortear jogador</button>
-    <button type="button" data-open="diceModal">Jogar dados</button>
+    <button type="button" data-open="setupModal" data-i18n="table">Mesa</button>
+    <button type="button" id="drawBtn" data-i18n="drawPlayer">Sortear jogador</button>
+    <button type="button" data-open="diceModal" data-i18n="rollDice">Jogar dados</button>
     <button type="button" id="skinBtn" data-open="skinModal">Estilo</button>
-    <button type="button" data-open="historyModal" id="historyBtn">Histórico</button>
-    <button type="button" id="undoBtn">Desfazer última ação</button>
-    <button type="button" id="wakeLockButton" class="toggle" role="switch" aria-checked="false"><span class="t-label">Tela sempre ligada</span><span class="switch" aria-hidden="true"></span></button>
-    <button type="button" id="fullscreenBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label">Tela cheia</span><span class="switch" aria-hidden="true"></span></button>
-    <button type="button" id="resetBtn">Reiniciar partida</button>
+    <button type="button" data-open="historyModal" id="historyBtn" data-i18n="history">Histórico</button>
+    <button type="button" id="undoBtn" data-i18n="undo">Desfazer última ação</button>
+    <button type="button" data-open="settingsModal" data-i18n="settings">Ajustes</button>
+    <button type="button" id="resetBtn" data-i18n="resetGame">Reiniciar partida</button>
+  </div>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settingsModal" data-modal>
+  <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="settingsTitle" data-i18n="settings">Ajustes</h2>
+    <button type="button" id="wakeLockButton" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="keepAwake">Tela sempre ligada</span><span class="switch" aria-hidden="true"></span></button>
+    <button type="button" id="fullscreenBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="fullscreen">Tela cheia</span><span class="switch" aria-hidden="true"></span></button>
+    <div class="label" data-i18n="language">Idioma</div>
+    <div class="seg" id="langSeg">
+      <button type="button" data-lang="pt">Português</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
   </div>
 </div>
 
 <!-- ESTILO -->
 <div class="overlay" id="skinModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="skinTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
-    <h2 id="skinTitle">Estilo</h2>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="skinTitle" data-i18n="style">Estilo</h2>
     <div class="skin-grid" id="skinGrid"></div>
     <div class="skin-pager" id="skinPager"></div>
   </div>
@@ -63,9 +77,9 @@
 <!-- CONFIGURAÇÕES -->
 <div class="overlay" id="setupModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="setupTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
-    <h2 id="setupTitle">Mesa</h2>
-    <div class="label">Jogadores</div>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="setupTitle" data-i18n="table">Mesa</h2>
+    <div class="label" data-i18n="players">Jogadores</div>
     <div class="seg" id="playersSeg">
       <button type="button" data-v="2">2</button>
       <button type="button" data-v="3">3</button>
@@ -74,27 +88,27 @@
       <button type="button" data-v="6">6</button>
     </div>
     <div id="layoutBox" hidden>
-      <div class="label">Disposição (4 jogadores)</div>
+      <div class="label" data-i18n="layout4">Disposição (4 jogadores)</div>
       <div class="seg" id="layoutSeg">
         <button type="button" data-l="grid">2 × 2</button>
         <button type="button" data-l="cross">1 · 2 · 1</button>
       </div>
     </div>
-    <div class="label">Vida inicial</div>
+    <div class="label" data-i18n="startLife">Vida inicial</div>
     <div class="seg" id="lifeSeg">
       <button type="button" data-v="20">20</button>
       <button type="button" data-v="30">30</button>
       <button type="button" data-v="40">40</button>
     </div>
-    <p class="hint">Mudar a vida inicial reinicia as vidas de todos.</p>
+    <p class="hint" data-i18n="startLifeHint">Mudar a vida inicial reinicia as vidas de todos.</p>
   </div>
 </div>
 
 <!-- HISTÓRICO -->
 <div class="overlay" id="historyModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="historyTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
-    <h2 id="historyTitle">Histórico</h2>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="historyTitle" data-i18n="history">Histórico</h2>
     <div id="historyContent"></div>
   </div>
 </div>
@@ -102,21 +116,21 @@
 <!-- DADOS -->
 <div class="overlay" id="diceModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="diceTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
-    <h2 id="diceTitle">Dados</h2>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h2 id="diceTitle" data-i18n="dice">Dados</h2>
     <div class="dice-result" id="diceResult" aria-live="polite">—</div>
-    <p class="hint" id="diceInfo">Escolha um dado para rolar.</p>
+    <p class="hint" id="diceInfo" data-i18n="diceHint">Escolha um dado para rolar.</p>
     <div class="seg" id="diceSeg">
       <button type="button" data-d="4">d4</button>
       <button type="button" data-d="6">d6</button>
       <button type="button" data-d="20">d20</button>
     </div>
-    <div class="label">Dado personalizado (dX)</div>
+    <div class="label" data-i18n="customDie">Dado personalizado (dX)</div>
     <div class="row dice-row">
       <div class="search">
-        <input id="diceCustom" type="number" inputmode="numeric" min="2" max="1000" value="10" aria-label="Número de lados">
+        <input id="diceCustom" type="number" inputmode="numeric" min="2" max="1000" value="10" aria-label="Número de lados" data-i18n-aria="sides">
       </div>
-      <button type="button" id="diceCustomBtn">Rolar</button>
+      <button type="button" id="diceCustomBtn" data-i18n="roll">Rolar</button>
     </div>
   </div>
 </div>
@@ -124,9 +138,11 @@
 <!-- COMMANDER DAMAGE -->
 <div class="overlay" id="commanderModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="commanderTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
     <h2 id="commanderTitle">Commander Damage</h2>
+    <!-- TEXTO DESATIVADO (explicação desnecessária por enquanto). Para voltar a mostrar, remova as marcas de comentário:
     <p class="hint">Dano recebido de cada comandante. 21 ou mais elimina. Ative <b>Partner</b> para rastrear dois comandantes separados.</p>
+    -->
     <div id="commanderContent"></div>
   </div>
 </div>
@@ -134,62 +150,62 @@
 <!-- IMAGEM DO JOGADOR -->
 <div class="overlay" id="artModal" data-modal>
   <div class="modal wide" role="dialog" aria-labelledby="artTitle">
-    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
     <h2 id="artTitle">Imagem e cor do Jogador</h2>
 
-    <div class="label">Cor do jogador <span class="opt">(opcional)</span></div>
+    <div class="label"><span data-i18n="playerColor">Cor do jogador</span> <span class="opt" data-i18n="optional">(opcional)</span></div>
     <div class="swatches" id="colorSwatches"></div>
 
     <div class="seg" id="artTabs">
-      <button type="button" data-tab="search" class="on">Buscar carta</button>
-      <button type="button" data-tab="upload">Da galeria</button>
+      <button type="button" data-tab="search" class="on" data-i18n="searchCard">Buscar carta</button>
+      <button type="button" data-tab="upload" data-i18n="fromGallery">Da galeria</button>
     </div>
 
     <section id="tab-search" class="tab">
       <div class="search">
         <input id="artQuery" type="search" inputmode="search" autocomplete="off"
-               placeholder="Ex.: Sliver Overlord, The First Sliver, sliver...">
+               placeholder="Ex.: Sliver Overlord, The First Sliver, sliver..." data-i18n-ph="searchPh">
       </div>
       <div class="chips">
-        <button type="button" id="onlyCmd" class="chip on">Só comandantes</button>
-        <button type="button" id="randomCmd" class="chip">Aleatório</button>
+        <button type="button" id="onlyCmd" class="chip on" data-i18n="onlyCommanders">Só comandantes</button>
+        <button type="button" id="randomCmd" class="chip" data-i18n="random">Aleatório</button>
       </div>
-      <p class="hint" id="artStatus">Digite o nome de uma carta ou personagem (em inglês funciona melhor).</p>
+      <p class="hint" id="artStatus" data-i18n="artHint">Digite o nome de uma carta ou personagem (em inglês funciona melhor).</p>
       <div id="artResults" class="grid"></div>
-      <button type="button" id="artMore" class="ghost" hidden>Carregar mais</button>
+      <button type="button" id="artMore" class="ghost" hidden data-i18n="loadMore">Carregar mais</button>
     </section>
 
     <section id="tab-upload" class="tab" hidden>
       <label class="upload">
         <input type="file" id="artFile" accept="image/*">
         <svg><use href="#i-img"/></svg>
-        <span>Escolher imagem do celular</span>
+        <span data-i18n="pickImage">Escolher imagem do celular</span>
       </label>
     </section>
 
     <div class="row">
-      <button type="button" id="artRemove" class="ghost">Remover imagem</button>
+      <button type="button" id="artRemove" class="ghost" data-i18n="removeImage">Remover imagem</button>
       </div>
-    <p class="credit">Imagens de cartas via Scryfall. Arte © Wizards of the Coast e respectivos artistas.</p>
+    <p class="credit" data-i18n="credit">Imagens de cartas via Scryfall. Arte © Wizards of the Coast e respectivos artistas.</p>
   </div>
 </div>
 
 <!-- CONFIRMAÇÃO -->
 <div class="overlay" id="confirmModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="confirmText">
-    <h2 id="confirmText">Tem certeza?</h2>
+    <h2 id="confirmText" data-i18n="sure">Tem certeza?</h2>
     <div class="row">
-      <button type="button" class="ghost" data-close>Cancelar</button>
-      <button type="button" id="confirmYes">Confirmar</button>
+      <button type="button" class="ghost" data-close data-i18n="cancel">Cancelar</button>
+      <button type="button" id="confirmYes" data-i18n="confirm">Confirmar</button>
     </div>
   </div>
 </div>
 
 <!-- AVISO DE ATUALIZAÇÃO -->
 <div id="updateBar" role="status" hidden>
-  <span>Nova versão instalada.</span>
-  <button type="button" id="updateReload">Atualizar</button>
-  <button type="button" id="updateLater" aria-label="Dispensar aviso">✕</button>
+  <span data-i18n="updateMsg">Nova versão instalada.</span>
+  <button type="button" id="updateReload" data-i18n="updateBtn">Atualizar</button>
+  <button type="button" id="updateLater" aria-label="Dispensar aviso" data-i18n-aria="dismiss">✕</button>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>

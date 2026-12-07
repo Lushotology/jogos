@@ -16,8 +16,131 @@ function store(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (e) {
-    toast("Não foi possível salvar (memória cheia?)");
+    toast(t("saveFail"));
   }
+}
+
+
+// ---------- IDIOMA ----------
+// Português é o padrão. Para traduzir algo novo: adicione a chave nos dois idiomas e use t("chave").
+const I18N = {
+  pt: {
+    openMenu: "Abrir menu", close: "Fechar", menu: "Menu", table: "Mesa",
+    drawPlayer: "Sortear jogador", rollDice: "Jogar dados", style: "Estilo",
+    styleBtn: "Estilo: {name}", history: "Histórico", undo: "Desfazer última ação",
+    settings: "Ajustes", resetGame: "Reiniciar partida",
+    keepAwake: "Tela sempre ligada", fullscreen: "Tela cheia", language: "Idioma",
+    players: "Jogadores", layout4: "Disposição (4 jogadores)", startLife: "Vida inicial",
+    startLifeHint: "Mudar a vida inicial reinicia as vidas de todos.",
+    dice: "Dados", diceHint: "Escolha um dado para rolar.", customDie: "Dado personalizado (dX)",
+    roll: "Rolar", sides: "Número de lados",
+    playerColor: "Cor do jogador", optional: "(opcional)",
+    searchCard: "Buscar carta", fromGallery: "Da galeria",
+    searchPh: "Ex.: Sliver Overlord, The First Sliver, sliver...",
+    onlyCommanders: "Só comandantes", random: "Aleatório",
+    artHint: "Digite o nome de uma carta ou personagem (em inglês funciona melhor).",
+    loadMore: "Carregar mais", pickImage: "Escolher imagem do celular", removeImage: "Remover imagem",
+    credit: "Imagens de cartas via Scryfall. Arte © Wizards of the Coast e respectivos artistas.",
+    sure: "Tem certeza?", cancel: "Cancelar", confirm: "Confirmar",
+    updateMsg: "Nova versão instalada.", updateBtn: "Atualizar", dismiss: "Dispensar aviso",
+    saveFail: "Não foi possível salvar (memória cheia?)",
+    prevPage: "Página anterior", nextPage: "Próxima página", page: "Página {n}",
+    player: "Jogador", playerShort: "J", removeLife: "Tirar vida", addLife: "Adicionar vida",
+    bgImageFor: "Imagem de fundo do jogador {n}", monarchPlayer: "Monarca: jogador {n}",
+    art: "Arte", commander: "Comandante", commanderLower: "comandante",
+    nothingUndo: "Nada para desfazer", undone: "Ação desfeita",
+    startLifeToast: "Vida inicial: {v}", gameReset: "Partida reiniciada", resetAsk: "Reiniciar a partida?", resetLabel: "Reiniciar",
+    noChanges: "Nenhuma alteração ainda.", monarchRemoved: "Monarca removido",
+    becomesMonarch: "Jogador {n} vira Monarca", noMonarch: "Ninguém é o Monarca", isMonarch: "Jogador {n} é o Monarca",
+    cmdTitle: "Dano de comandante — Jogador {n}", fromPlayer: "Do Jogador {n}",
+    decrease: "Diminuir", increase: "Aumentar", decreasePoison: "Diminuir poison", increasePoison: "Aumentar poison",
+    pickDie: "Escolha um dado de 2 a 1000 lados", rolling: "Rolando d{s}…", goesFirst: "Jogador {n} começa!",
+    noWake: "Este aparelho não suporta essa função",
+    default: "Padrão", artTitle: "Imagem e cor — Jogador {n}",
+    applied: "{name} aplicada ao Jogador {n}", imageApplied: "Imagem aplicada ao Jogador {n}",
+    imageRemoved: "Imagem removida", imageFail: "Não consegui abrir essa imagem",
+    notFound: "Nada encontrado. Tente outro nome (em inglês costuma funcionar melhor).",
+    offline: "Sem internet. A busca precisa de conexão; imagens já escolhidas continuam salvas.",
+    scryFail: "Não consegui acessar o Scryfall daqui. No app instalado ou no site a busca funciona; você ainda pode usar uma imagem da galeria.",
+    searching: "Buscando…", results: "{n} resultado(s). Toque numa arte para aplicar.",
+    drawing: "Sorteando um comandante…", randomDone: "{name} — toque para aplicar, ou sorteie de novo."
+  },
+  en: {
+    openMenu: "Open menu", close: "Close", menu: "Menu", table: "Table",
+    drawPlayer: "Pick a player", rollDice: "Roll dice", style: "Style",
+    styleBtn: "Style: {name}", history: "History", undo: "Undo last action",
+    settings: "Settings", resetGame: "Reset game",
+    keepAwake: "Keep screen on", fullscreen: "Fullscreen", language: "Language",
+    players: "Players", layout4: "Layout (4 players)", startLife: "Starting life",
+    startLifeHint: "Changing the starting life resets everyone's life.",
+    dice: "Dice", diceHint: "Pick a die to roll.", customDie: "Custom die (dX)",
+    roll: "Roll", sides: "Number of sides",
+    playerColor: "Player color", optional: "(optional)",
+    searchCard: "Search card", fromGallery: "From gallery",
+    searchPh: "E.g.: Sliver Overlord, The First Sliver, sliver...",
+    onlyCommanders: "Commanders only", random: "Random",
+    artHint: "Type the name of a card or character.",
+    loadMore: "Load more", pickImage: "Choose an image from your phone", removeImage: "Remove image",
+    credit: "Card images via Scryfall. Art © Wizards of the Coast and the respective artists.",
+    sure: "Are you sure?", cancel: "Cancel", confirm: "Confirm",
+    updateMsg: "New version installed.", updateBtn: "Update", dismiss: "Dismiss",
+    saveFail: "Couldn't save (storage full?)",
+    prevPage: "Previous page", nextPage: "Next page", page: "Page {n}",
+    player: "Player", playerShort: "P", removeLife: "Remove life", addLife: "Add life",
+    bgImageFor: "Background image for player {n}", monarchPlayer: "Monarch: player {n}",
+    art: "Art", commander: "Commander", commanderLower: "commander",
+    nothingUndo: "Nothing to undo", undone: "Action undone",
+    startLifeToast: "Starting life: {v}", gameReset: "Game reset", resetAsk: "Reset the game?", resetLabel: "Reset",
+    noChanges: "No changes yet.", monarchRemoved: "Monarch removed",
+    becomesMonarch: "Player {n} becomes Monarch", noMonarch: "Nobody is the Monarch", isMonarch: "Player {n} is the Monarch",
+    cmdTitle: "Commander damage — Player {n}", fromPlayer: "From Player {n}",
+    decrease: "Decrease", increase: "Increase", decreasePoison: "Decrease poison", increasePoison: "Increase poison",
+    pickDie: "Pick a die with 2 to 1000 sides", rolling: "Rolling d{s}…", goesFirst: "Player {n} goes first!",
+    noWake: "This device doesn't support this feature",
+    default: "Default", artTitle: "Image and color — Player {n}",
+    applied: "{name} applied to Player {n}", imageApplied: "Image applied to Player {n}",
+    imageRemoved: "Image removed", imageFail: "Couldn't open that image",
+    notFound: "Nothing found. Try another name.",
+    offline: "No internet. Search needs a connection; images you already chose stay saved.",
+    scryFail: "Couldn't reach Scryfall from here. Search works in the installed app or on the site; you can still use an image from your gallery.",
+    searching: "Searching…", results: "{n} result(s). Tap an art to apply it.",
+    drawing: "Picking a commander…", randomDone: "{name} — tap to apply, or draw again."
+  }
+};
+
+let lang = load("lang", "pt");
+if (!I18N[lang]) lang = "pt";
+
+function t(key, vars) {
+  let text = (I18N[lang] && I18N[lang][key]) ?? I18N.pt[key] ?? key;
+  if (vars) for (const k in vars) text = text.split("{" + k + "}").join(vars[k]);
+  return text;
+}
+
+// Troca os textos que já estão escritos no HTML (data-i18n, data-i18n-ph, data-i18n-aria)
+function applyLanguage() {
+  document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  document.querySelectorAll("#langSeg button").forEach(b => {
+    const on = b.dataset.lang === lang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+}
+
+function setLanguage(l) {
+  if (!I18N[l] || l === lang) return;
+  lang = l;
+  store("lang", lang);
+  applyLanguage();
+  buildSkinGrid();      // nomes dos estilos
+  applySkin(skin);
+  buildSwatches();      // nomes das cores
+  markColors();
+  layout();             // refaz as áreas dos jogadores com os novos textos
+  if (document.getElementById("historyModal").classList.contains("open")) renderHistory();
 }
 
 // ---------- ESTADO ----------
@@ -81,18 +204,18 @@ if (!Array.isArray(arts)) arts = [];
 while (arts.length < MAX) arts.push(null);
 // Cor personalizada de cada jogador (null = cor padrão do estilo)
 const PLAYER_COLORS = [
-  { n: "Vermelho",     c: "#c93b3b" },
-  { n: "Laranja",      c: "#d9772b" },
-  { n: "Mostarda",     c: "#c49a1a" },
-  { n: "Verde",        c: "#3a9a5b" },
-  { n: "Verde-água",   c: "#1f9a96" },
-  { n: "Azul",         c: "#3b82d6" },
-  { n: "Azul-marinho", c: "#2f4fa8" },
-  { n: "Roxo",         c: "#8450c4" },
-  { n: "Rosa",         c: "#d1508f" },
-  { n: "Vinho",        c: "#8e2a44" },
-  { n: "Marrom",       c: "#8a5a34" },
-  { n: "Cinza",        c: "#6b7683" }
+  { n: "Vermelho", en: "Red",     c: "#c93b3b" },
+  { n: "Laranja", en: "Orange",      c: "#d9772b" },
+  { n: "Mostarda", en: "Mustard",     c: "#c49a1a" },
+  { n: "Verde", en: "Green",        c: "#3a9a5b" },
+  { n: "Verde-água", en: "Teal",   c: "#1f9a96" },
+  { n: "Azul", en: "Blue",         c: "#3b82d6" },
+  { n: "Azul-marinho", en: "Navy", c: "#2f4fa8" },
+  { n: "Roxo", en: "Purple",         c: "#8450c4" },
+  { n: "Rosa", en: "Pink",         c: "#d1508f" },
+  { n: "Vinho", en: "Wine",        c: "#8e2a44" },
+  { n: "Marrom", en: "Brown",       c: "#8a5a34" },
+  { n: "Cinza", en: "Gray",        c: "#6b7683" }
 ];
 let colors = load("colors", []);
 if (!Array.isArray(colors)) colors = [];
@@ -119,17 +242,24 @@ function toast(msg) {
 
 // ---------- TEMA ----------
 const SKINS = [
-  { id: "rustic", name: "Rústico",   color: "#1c130c", fonts: null },
-  { id: "future", name: "Futurista", color: "#04060c", fonts: null },
+  { id: "rustic", name: "Rústico",   en: "Rustic",     color: "#1c130c", fonts: null },
+  { id: "future", name: "Futurista", en: "Futuristic", color: "#04060c", fonts: null },
   { id: "pixel",  name: "8-bit",     color: "#0b0b1e", fonts: "family=Press+Start+2P&family=VT323" },
-  { id: "deco",   name: "Art Déco",  color: "#0c0c10", fonts: "family=Limelight&family=Josefin+Sans:wght@400;700" },
+  { id: "deco",   name: "Art Déco",  en: "Art Deco",   color: "#0c0c10", fonts: "family=Limelight&family=Josefin+Sans:wght@400;700" },
   { id: "steam",  name: "Steampunk", color: "#17100a", fonts: "family=Rye&family=Special+Elite" },
-  { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" },
-  { id: "clean",  name: "Simples",   color: "#101114", fonts: null },
+  // DESATIVADO: tema Synthwave (fora da lista por enquanto). O CSS continua no style.css; para voltar, descomente a linha:
+  // { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" },
+  { id: "clean",  name: "Simples",   en: "Simple",     color: "#101114", fonts: null },
   { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" },
   { id: "blueprint", name: "Blueprint", color: "#0a2a4f", fonts: "family=IBM+Plex+Mono:wght@500;600" },
-  { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" }
+  { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" },
+  { id: "fallout", name: "Fallout",     color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" }
 ];
+
+// nome do estilo no idioma atual
+function skinName(s) {
+  return lang === "en" && s.en ? s.en : s.name;
+}
 
 // As fontes dos estilos novos só são baixadas quando necessárias
 const fontsLoaded = new Set();
@@ -155,7 +285,7 @@ function applySkin(name) {
     b.setAttribute("aria-pressed", on);
   });
   const btn = document.getElementById("skinBtn");
-  if (btn) btn.textContent = `Estilo: ${s.name}`;
+  if (btn) btn.textContent = t("styleBtn", { name: skinName(s) });
   store("skin", skin);
 }
 
@@ -202,7 +332,7 @@ function buildSkinGrid() {
         <b>40</b>
         <span class="sc-dots"><i></i><i></i><i></i><i></i></span>
       </span>
-      <span class="sc-name">${s.name}</span>`;
+      <span class="sc-name">${skinName(s)}</span>`;
     b.addEventListener("click", () => applySkin(s.id));
     grid.appendChild(b);
   });
@@ -219,17 +349,17 @@ function buildSkinGrid() {
     b.textContent = text;
     return b;
   };
-  const prev = mk("pg-arrow", "Página anterior", "‹");
+  const prev = mk("pg-arrow", t("prevPage"), "‹");
   prev.id = "skinPrev";
   prev.addEventListener("click", () => showSkinPage(skinPage - 1));
   pager.appendChild(prev);
   for (let i = 0; i < skinPages(); i++) {
-    const d = mk("pg-dot", `Página ${i + 1}`, "");
+    const d = mk("pg-dot", t("page", { n: i + 1 }), "");
     d.dataset.page = i;
     d.addEventListener("click", () => showSkinPage(i));
     pager.appendChild(d);
   }
-  const next = mk("pg-arrow", "Próxima página", "›");
+  const next = mk("pg-arrow", t("nextPage"), "›");
   next.id = "skinNext";
   next.addEventListener("click", () => showSkinPage(skinPage + 1));
   pager.appendChild(next);
@@ -329,16 +459,16 @@ function createPlayer(id, rot) {
   p.innerHTML = `
     <div class="pi">
       <div class="art"></div>
-      <div class="zone left" aria-label="Tirar vida">−</div>
-      <div class="zone right" aria-label="Adicionar vida">+</div>
+      <div class="zone left" aria-label="${t("removeLife")}">−</div>
+      <div class="zone right" aria-label="${t("addLife")}">+</div>
       <div class="content">
         <div class="life"><span class="crown-badge" aria-hidden="true"><svg><use href="#i-crown"/></svg></span><span class="num"></span><span class="delta"></span></div>
         <div class="namebar">
-          <button type="button" class="name" aria-label="Jogador ${id + 1}">${game.players >= 4 ? "J" + (id + 1) : "Jogador " + (id + 1)}</button>
-          <button type="button" class="artBtn" aria-label="Imagem de fundo do jogador ${id + 1}">
+          <button type="button" class="name" aria-label="${t("player")} ${id + 1}">${game.players >= 4 ? t("playerShort") + (id + 1) : t("player") + " " + (id + 1)}</button>
+          <button type="button" class="artBtn" aria-label="${t("bgImageFor", { n: id + 1 })}">
             <svg><use href="#i-img"/></svg>
           </button>
-          <button type="button" class="artBtn crownBtn" aria-pressed="false" aria-label="Monarca: jogador ${id + 1}">
+          <button type="button" class="artBtn crownBtn" aria-pressed="false" aria-label="${t("monarchPlayer", { n: id + 1 })}">
             <svg><use href="#i-crown"/></svg>
           </button>
         </div>
@@ -371,7 +501,7 @@ function paintArt(cell, id) {
   if (a && a.src) {
     art.style.backgroundImage = `url("${a.src.replace(/"/g, "%22")}")`;
     art.classList.add("has");
-    credit.textContent = a.artist ? `${a.name} · Arte: ${a.artist}` : (a.name || "");
+    credit.textContent = a.artist ? `${a.name} · ${t("art")}: ${a.artist}` : (a.name || "");
   } else {
     art.style.backgroundImage = "";
     art.classList.remove("has");
@@ -436,7 +566,7 @@ function updatePlayer(id, bump) {
     const two = game.partner[s];
     if (a > 0 || (two && b > 0)) cmd.push(`J${s + 1}: ${two ? a + "/" + b : a}`);
   }
-  cell.querySelector(".cmd").textContent = cmd.length ? "Comandante · " + cmd.join("  ") : "";
+  cell.querySelector(".cmd").textContent = cmd.length ? t("commander") + " · " + cmd.join("  ") : "";
   cell.querySelector(".poison").textContent = game.poison[id] > 0 ? `☠ Poison ${game.poison[id]}` : "";
 
   queueWinnerCheck();
@@ -508,7 +638,7 @@ function snapshot() {
 
 function undo() {
   if (!game.undoStack.length) {
-    toast("Nada para desfazer");
+    toast(t("nothingUndo"));
     return;
   }
   const last = JSON.parse(game.undoStack.pop());
@@ -520,7 +650,7 @@ function undo() {
   game.history = last.history || [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
-  toast("Ação desfeita");
+  toast(t("undone"));
 }
 
 // ---------- VIDA ----------
@@ -576,7 +706,7 @@ function setLife(value) {
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   markSetup();
   save();
-  toast(`Vida inicial: ${value}`);
+  toast(t("startLifeToast", { v: value }));
 }
 
 function markSetup() {
@@ -598,7 +728,7 @@ function resetMatch() {
   game.history = [];
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
-  toast("Partida reiniciada");
+  toast(t("gameReset"));
 }
 
 // ---------- MODAIS (com animação e botão voltar do Android) ----------
@@ -663,7 +793,7 @@ function askConfirm(text, label, fn) {
 function renderHistory() {
   const div = document.getElementById("historyContent");
   if (!game.history.length) {
-    div.innerHTML = `<div class="history-empty">Nenhuma alteração ainda.</div>`;
+    div.innerHTML = `<div class="history-empty">${t("noChanges")}</div>`;
     return;
   }
   div.innerHTML = "";
@@ -672,17 +802,17 @@ function renderHistory() {
     row.className = "history-item";
     const left = document.createElement("span");
     const right = document.createElement("b");
-    const time = new Date(h.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const time = new Date(h.t).toLocaleTimeString(lang === "en" ? "en-US" : "pt-BR", { hour: "2-digit", minute: "2-digit" });
     if (h.type === "cmd") {
       const who = h.slot === 1 ? " (Cmdr 2)" : (game.partner[h.from] ? " (Cmdr 1)" : "");
-      left.textContent = `${time} · J${h.p + 1} ← comandante J${h.from + 1}${who}`;
+      left.textContent = `${time} · ${t("playerShort")}${h.p + 1} ← ${t("commanderLower")} ${t("playerShort")}${h.from + 1}${who}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
     } else if (h.type === "monarch") {
       left.textContent = h.p === null
-        ? `${time} · Monarca removido`
-        : `${time} · 👑 Jogador ${h.p + 1} vira Monarca`;
+        ? `${time} · ${t("monarchRemoved")}`
+        : `${time} · 👑 ${t("becomesMonarch", { n: h.p + 1 })}`;
     } else {
-      left.textContent = `${time} · Jogador ${h.p + 1}`;
+      left.textContent = `${time} · ${t("player")} ${h.p + 1}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} → ${h.life}`;
     }
     row.append(left, right);
@@ -700,7 +830,7 @@ function setMonarch(id) {
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
   save();
-  toast(game.monarch === null ? "Ninguém é o Monarca" : `👑 Jogador ${id + 1} é o Monarca`);
+  toast(game.monarch === null ? t("noMonarch") : `👑 ${t("isMonarch", { n: id + 1 })}`);
 }
 
 // ---------- COMMANDER DAMAGE ----------
@@ -709,7 +839,7 @@ let commanderPlayer = 0;
 function openCommander(player) {
   commanderPlayer = player;
   document.getElementById("commanderTitle").textContent =
-    `Dano de comandante — Jogador ${player + 1}`;
+    t("cmdTitle", { n: player + 1 });
   renderCommander();
   openModal("commanderModal");
 }
@@ -740,9 +870,9 @@ function cdRow(label, player, src, slot, chip) {
   const controls = document.createElement("div");
   controls.className = "cd-controls";
   controls.innerHTML = `
-    <button type="button" aria-label="Diminuir">−</button>
+    <button type="button" aria-label="${t("decrease")}">−</button>
     <b>${v}</b>
-    <button type="button" aria-label="Aumentar">+</button>`;
+    <button type="button" aria-label="${t("increase")}">+</button>`;
   const [minus, plus] = controls.querySelectorAll("button");
   minus.addEventListener("click", () => changeCommander(player, src, slot, -1));
   plus.addEventListener("click", () => changeCommander(player, src, slot, 1));
@@ -759,10 +889,10 @@ function renderCommander() {
   for (let s = 0; s < game.players; s++) {
     if (s === player) continue;
     if (game.partner[s]) {
-      box.appendChild(cdRow(`Jogador ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
-      box.appendChild(cdRow(`Jogador ${s + 1} · Cmdr 2`, player, s, 1, null));
+      box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
+      box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 2`, player, s, 1, null));
     } else {
-      box.appendChild(cdRow(`Do Jogador ${s + 1}`, player, s, 0, partnerChip(s)));
+      box.appendChild(cdRow(t("fromPlayer", { n: s + 1 }), player, s, 0, partnerChip(s)));
     }
   }
 
@@ -776,9 +906,9 @@ function renderCommander() {
   prow.innerHTML = `
     <span>☠ Poison</span>
     <div class="cd-controls">
-      <button type="button" aria-label="Diminuir poison">−</button>
+      <button type="button" aria-label="${t("decreasePoison")}">−</button>
       <b>${pv}</b>
-      <button type="button" aria-label="Aumentar poison">+</button>
+      <button type="button" aria-label="${t("increasePoison")}">+</button>
     </div>`;
   const [pMinus, pPlus] = prow.querySelectorAll("button");
   pMinus.addEventListener("click", () => changePoison(player, -1));
@@ -826,14 +956,14 @@ function rollDie(sides) {
   if (rolling) return;
   sides = Math.floor(sides);
   if (!(sides >= 2 && sides <= 1000)) {
-    toast("Escolha um dado de 2 a 1000 lados");
+    toast(t("pickDie"));
     return;
   }
   rolling = true;
   const out = document.getElementById("diceResult");
   const info = document.getElementById("diceInfo");
   const result = 1 + Math.floor(Math.random() * sides);
-  info.textContent = `Rolando d${sides}…`;
+  info.textContent = t("rolling", { s: sides });
   out.classList.add("roll");
 
   let n = 0;
@@ -873,7 +1003,7 @@ function drawFirstPlayer() {
       setTimeout(tick, delay);
     } else {
       cells[chosen].classList.add("chosen");
-      toast(`Jogador ${chosen + 1} começa!`);
+      toast(t("goesFirst", { n: chosen + 1 }));
       setTimeout(() => {
         cells[chosen].classList.remove("pick", "chosen");
         drawing = false;
@@ -917,7 +1047,7 @@ async function toggleWakeLock() {
   store("wakeLockEnabled", wakeLockEnabled);
   updateWakeLockButton();
   await applyWakeLock(wakeLockEnabled);
-  if (wakeLockEnabled && !("wakeLock" in navigator)) toast("Este aparelho não suporta essa função");
+  if (wakeLockEnabled && !("wakeLock" in navigator)) toast(t("noWake"));
 }
 
 // ---------- TELA CHEIA ----------
@@ -1006,14 +1136,15 @@ function setPlayerColor(id, hex) {
 function buildSwatches() {
   const box = document.getElementById("colorSwatches");
   box.innerHTML = "";
-  PLAYER_COLORS.forEach(({ n, c }) => {
+  PLAYER_COLORS.forEach(({ n, en, c }) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip swatch";
     b.dataset.c = c;
     b.style.setProperty("--sw", c);
-    b.setAttribute("aria-label", n);
-    b.title = n;
+    const nome = lang === "en" ? en : n;
+    b.setAttribute("aria-label", nome);
+    b.title = nome;
     b.addEventListener("click", () => setPlayerColor(artPlayer, c));
     box.appendChild(b);
   });
@@ -1021,7 +1152,7 @@ function buildSwatches() {
   reset.type = "button";
   reset.className = "chip";
   reset.dataset.c = "";
-  reset.textContent = "Padrão";
+  reset.textContent = t("default");
   reset.addEventListener("click", () => setPlayerColor(artPlayer, null));
   box.appendChild(reset);
 }
@@ -1035,7 +1166,7 @@ let searchSeq = 0;
 
 function openArt(id) {
   artPlayer = id;
-  document.getElementById("artTitle").textContent = `Imagem e cor — Jogador ${id + 1}`;
+  document.getElementById("artTitle").textContent = t("artTitle", { n: id + 1 });
   document.getElementById("artRemove").hidden = !arts[id];
   markColors();
   openModal("artModal");
@@ -1090,7 +1221,7 @@ function addResults(cards, replace) {
     b.addEventListener("click", () => {
       setArt(artPlayer, face);
       closeModal();
-      toast(`${face.name} aplicada ao Jogador ${artPlayer + 1}`);
+      toast(t("applied", { name: face.name, n: artPlayer + 1 }));
     });
     grid.appendChild(b);
   });
@@ -1108,9 +1239,9 @@ async function scryfall(url) {
 }
 
 function failMessage(err) {
-  if (err && err.status === 404) return "Nada encontrado. Tente outro nome (em inglês costuma funcionar melhor).";
-  if (!navigator.onLine) return "Sem internet. A busca precisa de conexão; imagens já escolhidas continuam salvas.";
-  return "Não consegui acessar o Scryfall daqui. No app instalado ou no site a busca funciona; você ainda pode usar uma imagem da galeria.";
+  if (err && err.status === 404) return t("notFound");
+  if (!navigator.onLine) return t("offline");
+  return t("scryFail");
 }
 
 async function searchArt(more) {
@@ -1119,7 +1250,7 @@ async function searchArt(more) {
   if (!more && q.length < 2) {
     document.getElementById("artResults").innerHTML = "";
     moreBtn.hidden = true;
-    artStatus("Digite o nome de uma carta ou personagem (em inglês funciona melhor).");
+    artStatus(t("artHint"));
     return;
   }
   const seq = ++searchSeq;
@@ -1128,14 +1259,14 @@ async function searchArt(more) {
     ? nextPage
     : `https://api.scryfall.com/cards/search?unique=art&order=edhrec&q=${encodeURIComponent(query)}`;
 
-  artStatus("Buscando…");
+  artStatus(t("searching"));
   try {
     const json = await scryfall(url);
     if (seq !== searchSeq) return;
     addResults(json.data || [], !more);
     nextPage = json.has_more ? json.next_page : null;
     moreBtn.hidden = !nextPage;
-    artStatus(`${json.total_cards} resultado(s). Toque numa arte para aplicar.`);
+    artStatus(t("results", { n: json.total_cards }));
   } catch (err) {
     if (seq !== searchSeq) return;
     if (!more) document.getElementById("artResults").innerHTML = "";
@@ -1145,12 +1276,12 @@ async function searchArt(more) {
 }
 
 async function randomCommander() {
-  artStatus("Sorteando um comandante…");
+  artStatus(t("drawing"));
   try {
     const card = await scryfall("https://api.scryfall.com/cards/random?q=" + encodeURIComponent("is:commander"));
     addResults([card], true);
     document.getElementById("artMore").hidden = true;
-    artStatus(`${card.name} — toque para aplicar, ou sorteie de novo.`);
+    artStatus(t("randomDone", { name: card.name }));
   } catch (err) {
     artStatus(failMessage(err));
   }
@@ -1199,7 +1330,7 @@ function bindArt() {
   document.getElementById("artRemove").addEventListener("click", () => {
     setArt(artPlayer, null);
     closeModal();
-    toast("Imagem removida");
+    toast(t("imageRemoved"));
   });
 
   document.getElementById("artFile").addEventListener("change", async e => {
@@ -1210,9 +1341,9 @@ function bindArt() {
       const src = await readImage(file);
       setArt(artPlayer, { src, name: "", artist: "" });
       closeModal();
-      toast(`Imagem aplicada ao Jogador ${artPlayer + 1}`);
+      toast(t("imageApplied", { n: artPlayer + 1 }));
     } catch (err) {
-      toast("Não consegui abrir essa imagem");
+      toast(t("imageFail"));
     }
   });
 }
@@ -1250,7 +1381,7 @@ function init() {
   document.getElementById("undoBtn").addEventListener("click", undo);
   document.getElementById("wakeLockButton").addEventListener("click", toggleWakeLock);
   document.getElementById("resetBtn").addEventListener("click", () =>
-    askConfirm("Reiniciar a partida?", "Reiniciar", resetMatch));
+    askConfirm(t("resetAsk"), t("resetLabel"), resetMatch));
   document.getElementById("confirmYes").addEventListener("click", () => {
     const fn = confirmAction;
     confirmAction = null;
@@ -1258,6 +1389,10 @@ function init() {
     closeModal();            // fecha o menu por trás
     if (fn) fn();
   });
+
+  document.querySelectorAll("#langSeg button").forEach(b =>
+    b.addEventListener("click", () => setLanguage(b.dataset.lang)));
+  applyLanguage();
 
   markSetup();
   updateWakeLockButton();
