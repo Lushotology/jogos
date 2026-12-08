@@ -1,7 +1,6 @@
 /* =========================================================
    Life Counter 3.0 — dois visuais:
-   [data-skin="rustic"]  pergaminho, couro e ouro (D&D)
-   [data-skin="future"]  vidro escuro, grade e neon
+   
    ========================================================= */
 
 /* ---------- RÚSTICO (padrão) ---------- */
@@ -1786,11 +1785,11 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
   --frame: rgba(223,241,255,.7);
 
   --p0: #1c5fae;   /* azul de projeto */
-  --p1: #1f7aa8;   /* ciano técnico */
-  --p2: #1d6a78;   /* verde-azulado */
-  --p3: #3a58ad;   /* anil */
-  --p4: #5a50a6;   /* violeta */
-  --p5: #2b83b8;   /* céu */
+  --p1: #c4572a;   /* laranja de marcação */
+  --p2: #1b8a7e;   /* verde-água */
+  --p3: #7b52b8;   /* violeta */
+  --p4: #b8921c;   /* amarelo de giz */
+  --p5: #bf4560;   /* vermelho de revisão */
 
   --modal-bg: #0e3566;
   --modal-ink: #eaf6ff;
@@ -1826,8 +1825,11 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
 }
 [data-skin="blueprint"] .player.pick .pi::before { border-color: #ffd76a; border-width: 3px; }
 
-[data-skin="blueprint"] .art { filter: grayscale(1) brightness(1.25) contrast(1.1); }
-[data-skin="blueprint"] .art::after { background: var(--acc); mix-blend-mode: multiply; }
+[data-skin="blueprint"] .art { filter: saturate(1.05) contrast(1.05); }
+[data-skin="blueprint"] .art::after {
+  mix-blend-mode: normal;
+  background: linear-gradient(color-mix(in srgb, var(--acc) 30%, transparent), color-mix(in srgb, var(--acc) 55%, transparent));
+}
 [data-skin="blueprint"] .life { font-weight: 600; letter-spacing: -0.03em; }
 [data-skin="blueprint"] .name,
 [data-skin="blueprint"] .artBtn {
@@ -2052,8 +2054,11 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
 }
 [data-skin="fallout"] .player.pick .pi::before { border-color: #ffe14d; box-shadow: 0 0 18px #ffe14d, inset 0 0 24px rgba(255,225,77,.45); }
 
-[data-skin="fallout"] .art { filter: grayscale(1) contrast(1.25) brightness(1.15); }
-[data-skin="fallout"] .art::after { background: var(--acc); mix-blend-mode: multiply; }
+[data-skin="fallout"] .art { filter: saturate(1.1) contrast(1.1); }
+[data-skin="fallout"] .art::after {
+  mix-blend-mode: normal;
+  background: linear-gradient(color-mix(in srgb, var(--acc) 22%, transparent), rgba(2,10,5,.55));
+}
 [data-skin="fallout"] .life {
   font-weight: 400;
   color: color-mix(in srgb, var(--acc) 80%, #fff);

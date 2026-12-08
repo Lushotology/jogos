@@ -26,8 +26,8 @@ function store(key, value) {
 const I18N = {
   pt: {
     openMenu: "Abrir menu", close: "Fechar", menu: "Menu", table: "Mesa",
-    drawPlayer: "Sortear jogador", rollDice: "Jogar dados", style: "Estilo",
-    styleBtn: "Estilo: {name}", history: "Histórico", undo: "Desfazer última ação",
+    drawPlayer: "Sortear jogador", rollDice: "Jogar dados", style: "Tema",
+    styleBtn: "Tema: {name}", history: "Histórico", undo: "Desfazer última ação",
     settings: "Ajustes", resetGame: "Reiniciar partida",
     keepAwake: "Tela sempre ligada", fullscreen: "Tela cheia", language: "Idioma",
     players: "Jogadores", layout4: "Disposição (4 jogadores)", startLife: "Vida inicial",
@@ -67,8 +67,8 @@ const I18N = {
   },
   en: {
     openMenu: "Open menu", close: "Close", menu: "Menu", table: "Table",
-    drawPlayer: "Pick a player", rollDice: "Roll dice", style: "Style",
-    styleBtn: "Style: {name}", history: "History", undo: "Undo last action",
+    drawPlayer: "Pick a player", rollDice: "Roll dice", style: "Theme",
+    styleBtn: "Theme: {name}", history: "History", undo: "Undo last action",
     settings: "Settings", resetGame: "Reset game",
     keepAwake: "Keep screen on", fullscreen: "Fullscreen", language: "Language",
     players: "Players", layout4: "Layout (4 players)", startLife: "Starting life",
@@ -222,7 +222,7 @@ if (!Array.isArray(colors)) colors = [];
 colors = Array.from({ length: MAX }, (_, i) =>
   PLAYER_COLORS.some(x => x.c === colors[i]) ? colors[i] : null);
 
-let skin = load("skin", "rustic");
+let skin = load("skin", "clean");
 let wakeLockEnabled = load("wakeLockEnabled", false);
 
 function save() {
@@ -242,6 +242,7 @@ function toast(msg) {
 
 // ---------- TEMA ----------
 const SKINS = [
+  { id: "clean",  name: "Simples",   en: "Simple",     color: "#101114", fonts: null },
   { id: "rustic", name: "Rústico",   en: "Rustic",     color: "#1c130c", fonts: null },
   { id: "future", name: "Futurista", en: "Futuristic", color: "#04060c", fonts: null },
   { id: "pixel",  name: "8-bit",     color: "#0b0b1e", fonts: "family=Press+Start+2P&family=VT323" },
@@ -249,11 +250,10 @@ const SKINS = [
   { id: "steam",  name: "Steampunk", color: "#17100a", fonts: "family=Rye&family=Special+Elite" },
   // DESATIVADO: tema Synthwave (fora da lista por enquanto). O CSS continua no style.css; para voltar, descomente a linha:
   // { id: "synth",  name: "Synthwave", color: "#0d0221", fonts: "family=Audiowide&family=Exo+2:wght@600;700" },
-  { id: "clean",  name: "Simples",   en: "Simple",     color: "#101114", fonts: null },
   { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" },
   { id: "blueprint", name: "Blueprint", color: "#0a2a4f", fonts: "family=IBM+Plex+Mono:wght@500;600" },
   { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" },
-  { id: "fallout", name: "Fallout",     color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" }
+  { id: "fallout", name: "Nuclear",      color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" }
 ];
 
 // nome do estilo no idioma atual

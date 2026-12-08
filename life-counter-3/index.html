@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-skin="rustic">
+<html lang="pt-BR" data-skin="clean">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2a1d14">
+<meta name="theme-color" content="#101114">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -41,7 +41,7 @@
     <button type="button" data-open="setupModal" data-i18n="table">Mesa</button>
     <button type="button" id="drawBtn" data-i18n="drawPlayer">Sortear jogador</button>
     <button type="button" data-open="diceModal" data-i18n="rollDice">Jogar dados</button>
-    <button type="button" id="skinBtn" data-open="skinModal">Estilo</button>
+    <button type="button" id="skinBtn" data-open="skinModal">Tema</button>
     <button type="button" data-open="historyModal" id="historyBtn" data-i18n="history">Histórico</button>
     <button type="button" id="undoBtn" data-i18n="undo">Desfazer última ação</button>
     <button type="button" data-open="settingsModal" data-i18n="settings">Ajustes</button>
@@ -64,11 +64,11 @@
   </div>
 </div>
 
-<!-- ESTILO -->
+<!-- TEMA -->
 <div class="overlay" id="skinModal" data-modal>
   <div class="modal" role="dialog" aria-labelledby="skinTitle">
     <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
-    <h2 id="skinTitle" data-i18n="style">Estilo</h2>
+    <h2 id="skinTitle" data-i18n="style">Tema</h2>
     <div class="skin-grid" id="skinGrid"></div>
     <div class="skin-pager" id="skinPager"></div>
   </div>

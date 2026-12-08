@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
-  "background_color": "#1c130c",
-  "theme_color": "#1c130c",
+  "background_color": "#101114",
+  "theme_color": "#101114",
   "orientation": "any",
   "categories": ["games", "entertainment"],
   "icons": [

@@ -15,7 +15,7 @@ Feito por **Lushotology**.
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
-- 10 estilos, em páginas: Rústico, Futurista, 8-bit, Art Déco, Steampunk, Simples, Ukiyo-e, Blueprint, Cosmos e Fallout
+- 10 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos e Nuclear
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
 - Ajustes: tela sempre ligada, tela cheia (quando o aparelho permite) e idioma (Português ou English)
 - Aviso quando há uma versão nova do app
@@ -25,7 +25,7 @@ Feito por **Lushotology**.
 | Arquivo | Para que serve |
 | --- | --- |
 | `index.html` | Estrutura da página e menus |
-| `style.css` | Visual e os 10 estilos |
+| `style.css` | Visual e os 10 temas |
 | `script.js` | Toda a lógica do jogo |
 | `manifest.json` | Dados para instalar o app (nome, ícones, cores) |
 | `service-worker.js` | Cache e uso offline, atualizações |
@@ -41,7 +41,7 @@ Feito por **Lushotology**.
 
 ## Observações
 
-- Fontes dos estilos e imagens de cartas ficam guardadas depois da primeira vez que são
-  carregadas; para usar um estilo offline, abra-o uma vez com internet.
+- Fontes dos temas e imagens de cartas ficam guardadas depois da primeira vez que são
+  carregadas; para usar um tema offline, abra-o uma vez com internet.
 - Imagens de cartas via [Scryfall](https://scryfall.com). Arte © Wizards of the Coast e
   respectivos artistas. Projeto de fã, sem vínculo com a Wizards of the Coast.
