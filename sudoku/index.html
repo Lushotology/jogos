@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f3eee3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 20H9L3.6 14.6a2 2 0 010-2.8l8.2-8.2a2 2 0 012.8 0l5.8 5.8a2 2 0 010 2.8L13 20M7 11l6 6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19.5 8.5a2.8 2.8 0 00-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 00-4 11.6c.8.7 1 1.4 1 2.4h6c0-1 .2-1.7 1-2.4A6.5 6.5 0 0012 2.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5l11 7-11 7z"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="menuBtn" aria-label="Abrir menu"><svg><use href="#i-menu"/></svg></button>
+    <div class="heading">
+      <h1 id="levelName">Médio</h1>
+      <span class="sub" id="mistakes">Erros: 0</span>
+    </div>
+    <button type="button" class="timer-btn" id="timerBtn" aria-label="Pausar">
+      <span id="timer">00:00</span>
+      <svg><use href="#i-pause" id="timerIcon"/></svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <div id="board" role="grid" aria-label="Tabuleiro de Sudoku"></div>
+      <button type="button" id="pausedCover" class="paused-cover" hidden>
+        <svg><use href="#i-play"/></svg>
+        <span>Pausado — toque para continuar</span>
+      </button>
+    </div>
+
+    <section class="controls">
+      <div class="tools">
+        <button type="button" id="undoBtn"><svg><use href="#i-undo"/></svg><span>Desfazer</span></button>
+        <button type="button" id="eraseBtn"><svg><use href="#i-erase"/></svg><span>Apagar</span></button>
+        <button type="button" id="notesBtn" aria-pressed="false"><svg><use href="#i-pencil"/></svg><span>Notas</span></button>
+        <button type="button" id="hintBtn"><svg><use href="#i-bulb"/></svg><span>Dica</span></button>
+      </div>
+      <div class="pad" id="pad"></div>
+    </section>
+  </main>
+</div>
+
+<!-- MENU -->
+<div class="overlay" id="menuModal" data-modal>
+  <div class="sheet" role="dialog" aria-labelledby="menuTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <h2 id="menuTitle">Menu</h2>
+
+    <div class="row2">
+      <button type="button" class="primary" id="newBtn">Novo jogo</button>
+      <button type="button" id="restartBtn">Reiniciar</button>
+    </div>
+    <button type="button" id="recordsBtn">Recordes</button>
+
+    <h3>Ajustes</h3>
+    <button type="button" id="wakeBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label">Tela sempre ligada</span><span class="switch" aria-hidden="true"></span></button>
+    <button type="button" id="fsBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label">Tela cheia</span><span class="switch" aria-hidden="true"></span></button>
+    <p class="note" id="fsNote" hidden>No iPhone, a tela cheia vem ao instalar o app: Compartilhar → Adicionar à Tela de Início.</p>
+    <button type="button" id="checkBtn" class="toggle" role="switch" aria-checked="true"><span class="t-label">Mostrar erros</span><span class="switch" aria-hidden="true"></span></button>
+    <button type="button" id="sameBtn" class="toggle" role="switch" aria-checked="true"><span class="t-label">Destacar números iguais</span><span class="switch" aria-hidden="true"></span></button>
+    <button type="button" id="clockBtn" class="toggle" role="switch" aria-checked="true"><span class="t-label">Mostrar cronômetro</span><span class="switch" aria-hidden="true"></span></button>
+
+    <div class="label">Tema</div>
+    <div class="seg" id="themeSeg">
+      <button type="button" data-theme="auto">Automático</button>
+      <button type="button" data-theme="light">Claro</button>
+      <button type="button" data-theme="dark">Escuro</button>
+    </div>
+  </div>
+</div>
+
+<!-- NÍVEL -->
+<div class="overlay" id="levelModal" data-modal>
+  <div class="sheet" role="dialog" aria-labelledby="levelTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <h2 id="levelTitle">Novo jogo</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+</div>
+
+<!-- RECORDES -->
+<div class="overlay" id="recordsModal" data-modal>
+  <div class="sheet" role="dialog" aria-labelledby="recordsTitle">
+    <button type="button" class="modal-x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    <h2 id="recordsTitle">Recordes</h2>
+    <div id="recordsList"></div>
+  </div>
+</div>
+
+<!-- CONFIRMAÇÃO -->
+<div class="overlay" id="confirmModal" data-modal>
+  <div class="sheet" role="dialog" aria-labelledby="confirmText">
+    <h2 id="confirmText">Tem certeza?</h2>
+    <div class="row2">
+      <button type="button" data-close>Cancelar</button>
+      <button type="button" class="primary" id="confirmYes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- VITÓRIA -->
+<div class="overlay" id="winModal" data-modal>
+  <div class="sheet win" role="dialog" aria-labelledby="winTitle">
+    <h2 id="winTitle">Resolvido!</h2>
+    <p class="win-level" id="winLevel"></p>
+    <dl class="win-stats">
+      <div><dt>Tempo</dt><dd id="winTime">—</dd></div>
+      <div><dt>Erros</dt><dd id="winMistakes">0</dd></div>
+      <div><dt>Dicas</dt><dd id="winHints">0</dd></div>
+    </dl>
+    <p class="record" id="winRecord" hidden>Novo recorde neste nível!</p>
+    <div class="row2">
+      <button type="button" id="winLevels">Mudar nível</button>
+      <button type="button" class="primary" id="winAgain">Jogar de novo</button>
+    </div>
+  </div>
+</div>
+
+<div class="busy" id="busy" hidden><span>Preparando o tabuleiro…</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
