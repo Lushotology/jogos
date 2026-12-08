@@ -5,6 +5,8 @@
     <a href="https://lushotology.github.io/jogos/HiperCalculadora" target="_blank" class="btn">Calculadora Hiper Geométrica<br></a>
     <a href="https://lushotology.github.io/jogos/life-counter-2" target=" _blank" class="btn">Life Counter 2.0</a>
     <a href="https://lushotology.github.io/jogos/life-counter-3" target=" _blank" class="btn">Life Counter 3.0</a>
+    <a href="https://lushotology.github.io/jogos/sudoku" target=" _blank" class="btn">Life Counter 3.0</a>
+
     
     
 
