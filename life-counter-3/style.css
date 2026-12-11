@@ -2120,3 +2120,158 @@ html[data-skin] .chip.pg-dot.on { background: var(--btn-on); border-color: var(-
     radial-gradient(ellipse 80% 70% at 50% 50%, rgba(40,255,100,.28), transparent 75%),
     #021008;
 }
+
+/* =========================================================
+   VENENO — ícone em cada jogador (liga/desliga em Mesa)
+   ========================================================= */
+.poisonBtn { display: none; position: relative; opacity: .55; }
+html[data-poison="on"] .poisonBtn { display: grid; }
+.poisonBtn.has {
+  opacity: 1;
+  color: #a6ef6a;
+  background: rgba(140,230,90,.16);
+  box-shadow: inset 0 0 0 1px #a6ef6a;
+}
+.poisonBtn.lethal { color: #ff7b7b; background: rgba(255,90,90,.18); box-shadow: inset 0 0 0 1px #ff7b7b; }
+.pcount {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: none;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: #a6ef6a;
+  color: #10200a;
+  font: 800 12px/1 system-ui, sans-serif;
+}
+.poisonBtn.has .pcount { display: grid; }
+.poisonBtn.lethal .pcount { background: #ff7b7b; color: #2a0a0a; }
+.player.dense .pcount { top: -5px; right: -5px; min-width: 17px; height: 17px; font-size: 11px; }
+
+/* =========================================================
+   DANO DE COMANDANTE — mesa em miniatura (3 a 6 jogadores)
+   ========================================================= */
+.cd-table {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  height: var(--cd-h, min(58dvh, 460px));
+  margin-top: 4px;
+}
+.cd-seat {
+  position: relative;
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+/* o conteúdo gira como o jogador na mesa de verdade */
+.cd-in {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 4cqmin, 8px);
+  padding: 4px 6px;
+  text-align: center;
+}
+.cd-seat.side .cd-in { width: 100cqh; height: 100cqw; }
+
+.cd-head { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.cd-name { font-family: var(--font-num); font-size: clamp(15px, 16cqmin, 22px); font-weight: 800; }
+.cd-seat .chip { min-height: 26px; padding: 2px 10px; font-size: 12px; }
+.cd-line { display: flex; align-items: center; gap: 8px; }
+.cd-slot {
+  display: grid; place-items: center;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.3);
+  font-size: 12px; font-weight: 800;
+}
+.cd-seat .cd-controls { gap: 8px; }
+.cd-seat .cd-controls b { min-width: 2ch; font-size: clamp(20px, 22cqmin, 34px); }
+.cd-seat .cd-controls button {
+  width: clamp(34px, 30cqmin, 46px) !important;
+  height: clamp(34px, 30cqmin, 46px);
+  min-height: 0 !important;
+  font-size: 22px !important;
+}
+.cd-seat.two .cd-controls button { width: clamp(30px, 22cqmin, 38px) !important; height: clamp(30px, 22cqmin, 38px); }
+.cd-seat.two .cd-controls b { font-size: clamp(18px, 17cqmin, 26px); }
+
+html[data-skin] .cd-seat.has-color {
+  background: var(--cc);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+html[data-skin] .cd-seat.has-color .chip {
+  text-shadow: none;
+  background: rgba(0,0,0,.35);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.6);
+}
+html[data-skin] .cd-seat.has-color .chip.on { background: #fff; color: #1a1a1a; border-color: #fff; }
+html[data-skin] .cd-seat.has-color.lethal { box-shadow: inset 0 0 0 3px #ff4d4d; }
+html[data-skin] .cd-seat.me {
+  color: var(--modal-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cc);
+}
+.cd-seat.me .cd-sub { font-size: 12px; font-weight: 600; opacity: .75; }
+.cd-seat.me .cd-life { font-size: clamp(16px, 14cqmin, 22px); font-weight: 700; }
+
+/* =========================================================
+   MENUS NA HORIZONTAL (3 a 6 jogadores) — sem barra de rolagem
+   Com 2 jogadores tudo continua como era.
+   ========================================================= */
+.menu-grid { display: block; }
+.cols2 { display: block; }
+
+@media (orientation: landscape) and (max-height: 640px) {
+  html:not([data-players="2"]) .overlay { padding: 8px 12px; }
+  html:not([data-players="2"]) .modal { padding: 12px 18px 14px; }
+  html:not([data-players="2"]) .modal h2 { font-size: 20px; margin-bottom: 12px; }
+  html:not([data-players="2"]) .modal button.modal-x:not(.chip):not(.thumb) {
+    top: -8px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin: -6px -8px -30px auto;
+  }
+  html:not([data-players="2"]) :is(#menuModal, #setupModal, #settingsModal, #skinModal, #diceModal) .modal { width: min(720px, 100%); }
+  html:not([data-players="2"]) #commanderModal .modal { width: min(700px, 100%); --cd-h: clamp(190px, 64dvh, 340px); }
+
+  /* menu principal: grade de 4 colunas */
+  html:not([data-players="2"]) .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  html:not([data-players="2"]) .modal .menu-grid button:not(.chip):not(.thumb) {
+    margin-top: 0;
+    min-height: clamp(56px, 20dvh, 84px);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  /* Mesa, Ajustes e Dados: duas colunas lado a lado */
+  html:not([data-players="2"]) .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start; }
+  html:not([data-players="2"]) .cols2 .label:first-child { margin-top: 4px; }
+  html:not([data-players="2"]) .dice-result { font-size: 56px; margin: 2px 0 0; }
+
+  /* Tema: 3 colunas, 2 linhas */
+  html:not([data-players="2"]) .skin-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  html:not([data-players="2"]) .skin-card { padding: 4px; gap: 4px; }
+  html:not([data-players="2"]) .sc-tile { aspect-ratio: auto; height: clamp(54px, 17dvh, 92px); }
+  html:not([data-players="2"]) .sc-tile b { font-size: 20px; margin-bottom: 6px; }
+  html:not([data-players="2"]) .sc-name { font-size: 14px; }
+  html:not([data-players="2"]) .skin-pager { margin-top: 6px; }
+}

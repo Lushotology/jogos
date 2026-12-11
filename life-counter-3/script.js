@@ -56,6 +56,8 @@ const I18N = {
     decrease: "Diminuir", increase: "Aumentar", decreasePoison: "Diminuir poison", increasePoison: "Aumentar poison",
     pickDie: "Escolha um dado de 2 a 1000 lados", rolling: "Rolando d{s}…", goesFirst: "Jogador {n} começa!",
     noWake: "Este aparelho não suporta essa função",
+    poison: "Veneno", poisonHint: "Toque no ícone: +1 · segure: −1", poisonToast: "Veneno {p}: {v}", poisonAria: "Veneno: jogador {n}",
+    takingDamage: "Recebendo dano", lifeWord: "Vida",
     default: "Padrão", artTitle: "Imagem e cor — Jogador {n}",
     applied: "{name} aplicada ao Jogador {n}", imageApplied: "Imagem aplicada ao Jogador {n}",
     imageRemoved: "Imagem removida", imageFail: "Não consegui abrir essa imagem",
@@ -97,6 +99,8 @@ const I18N = {
     decrease: "Decrease", increase: "Increase", decreasePoison: "Decrease poison", increasePoison: "Increase poison",
     pickDie: "Pick a die with 2 to 1000 sides", rolling: "Rolling d{s}…", goesFirst: "Player {n} goes first!",
     noWake: "This device doesn't support this feature",
+    poison: "Poison", poisonHint: "Tap the icon: +1 · hold: −1", poisonToast: "Poison {p}: {v}", poisonAria: "Poison: player {n}",
+    takingDamage: "Taking damage", lifeWord: "Life",
     default: "Default", artTitle: "Image and color — Player {n}",
     applied: "{name} applied to Player {n}", imageApplied: "Image applied to Player {n}",
     imageRemoved: "Image removed", imageFail: "Couldn't open that image",
@@ -223,6 +227,7 @@ colors = Array.from({ length: MAX }, (_, i) =>
   PLAYER_COLORS.some(x => x.c === colors[i]) ? colors[i] : null);
 
 let skin = load("skin", "clean");
+let poisonOn = load("poisonOn", false);   // ícone de veneno em cada jogador (liga/desliga em Mesa)
 let wakeLockEnabled = load("wakeLockEnabled", false);
 
 function save() {
@@ -404,7 +409,13 @@ function layoutSpec() {
   }
   if (n === 2) return { cols: "1fr 1fr", rows: "1fr", rot: [90, -90] };
   if (n === 3) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0], span: 2 };
-  if (n === 4) return { cols: "1fr 1fr", rows: "1fr 1fr", rot: [180, 180, 0, 0] };
+  // 4 jogadores: J1 e J3 embaixo, J2 e J4 em cima
+  if (n === 4) return {
+    cols: "1fr 1fr", rows: "1fr 1fr",
+    rot: [0, 180, 0, 180],
+    place: ["1", "1", "2", "2"],
+    rowPlace: ["2", "1", "2", "1"]
+  };
   if (n === 5) return {
     cols: "repeat(6, 1fr)", rows: "1fr 1fr",
     rot: [180, 180, 180, 0, 0],
@@ -468,12 +479,14 @@ function createPlayer(id, rot) {
           <button type="button" class="artBtn" aria-label="${t("bgImageFor", { n: id + 1 })}">
             <svg><use href="#i-img"/></svg>
           </button>
+          <button type="button" class="artBtn poisonBtn" aria-label="${t("poisonAria", { n: id + 1 })}">
+            <svg><use href="#i-skull"/></svg><span class="pcount"></span>
+          </button>
           <button type="button" class="artBtn crownBtn" aria-pressed="false" aria-label="${t("monarchPlayer", { n: id + 1 })}">
             <svg><use href="#i-crown"/></svg>
           </button>
         </div>
         <div class="cmd"></div>
-        <div class="poison"></div>
       </div>
       <div class="credit-mini"></div>
       <div class="win-tag"><svg><use href="#i-crown"/></svg><span>VENCEU</span></div>
@@ -483,7 +496,8 @@ function createPlayer(id, rot) {
   bindLifeControl(p.querySelector(".left"), id, -1);
   bindLifeControl(p.querySelector(".right"), id, 1);
   p.querySelector(".name").addEventListener("click", () => openCommander(id));
-  p.querySelector(".artBtn:not(.crownBtn)").addEventListener("click", () => openArt(id));
+  p.querySelector(".artBtn:not(.crownBtn):not(.poisonBtn)").addEventListener("click", () => openArt(id));
+  bindPoisonBtn(p.querySelector(".poisonBtn"), id);
   p.querySelector(".crownBtn").addEventListener("click", () => setMonarch(id));
 
   paintArt(p, id);
@@ -511,7 +525,7 @@ function paintArt(cell, id) {
 
 function isDead(id) {
   if (game.lives[id] <= 0) return true;
-  if (game.poison[id] >= 10) return true;
+  if (poisonOn && game.poison[id] >= 10) return true;
   // 21 de um mesmo comandante; o 2º comandante (partner) só conta se ativado
   for (let s = 0; s < game.players; s++) {
     if (s === id) continue;
@@ -567,7 +581,11 @@ function updatePlayer(id, bump) {
     if (a > 0 || (two && b > 0)) cmd.push(`J${s + 1}: ${two ? a + "/" + b : a}`);
   }
   cell.querySelector(".cmd").textContent = cmd.length ? t("commander") + " · " + cmd.join("  ") : "";
-  cell.querySelector(".poison").textContent = game.poison[id] > 0 ? `☠ Poison ${game.poison[id]}` : "";
+  const pv = game.poison[id];
+  const pb = cell.querySelector(".poisonBtn");
+  pb.classList.toggle("has", pv > 0);
+  pb.classList.toggle("lethal", pv >= 10);
+  pb.querySelector(".pcount").textContent = pv > 0 ? pv : "";
 
   queueWinnerCheck();
 
@@ -807,6 +825,9 @@ function renderHistory() {
       const who = h.slot === 1 ? " (Cmdr 2)" : (game.partner[h.from] ? " (Cmdr 1)" : "");
       left.textContent = `${time} · ${t("playerShort")}${h.p + 1} ← ${t("commanderLower")} ${t("playerShort")}${h.from + 1}${who}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
+    } else if (h.type === "poison") {
+      left.textContent = `${time} · ☠ ${t("poison")} ${t("playerShort")}${h.p + 1}`;
+      right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
     } else if (h.type === "monarch") {
       left.textContent = h.p === null
         ? `${time} · ${t("monarchRemoved")}`
@@ -886,34 +907,87 @@ function renderCommander() {
   const box = document.getElementById("commanderContent");
   box.innerHTML = "";
 
-  for (let s = 0; s < game.players; s++) {
-    if (s === player) continue;
-    if (game.partner[s]) {
-      box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
-      box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 2`, player, s, 1, null));
-    } else {
-      box.appendChild(cdRow(t("fromPlayer", { n: s + 1 }), player, s, 0, partnerChip(s)));
+  // 2 jogadores: lista simples, como sempre foi
+  if (game.players <= 2) {
+    for (let s = 0; s < game.players; s++) {
+      if (s === player) continue;
+      if (game.partner[s]) {
+        box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
+        box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 2`, player, s, 1, null));
+      } else {
+        box.appendChild(cdRow(t("fromPlayer", { n: s + 1 }), player, s, 0, partnerChip(s)));
+      }
     }
+    return;
   }
 
-  const pv = game.poison[player];
-  const label = document.createElement("div");
-  label.className = "label";
-  label.textContent = "Poison Counters";
-  box.appendChild(label);
-  const prow = document.createElement("div");
-  prow.className = "cd-row" + (pv >= 10 ? " lethal" : "");
-  prow.innerHTML = `
-    <span>☠ Poison</span>
-    <div class="cd-controls">
-      <button type="button" aria-label="${t("decreasePoison")}">−</button>
-      <b>${pv}</b>
-      <button type="button" aria-label="${t("increasePoison")}">+</button>
-    </div>`;
-  const [pMinus, pPlus] = prow.querySelectorAll("button");
-  pMinus.addEventListener("click", () => changePoison(player, -1));
-  pPlus.addEventListener("click", () => changePoison(player, 1));
-  box.appendChild(prow);
+  // 3 a 6 jogadores: uma "mesa" em miniatura, com cada jogador no lugar em que está sentado
+  const spec = layoutSpec();
+  const table = document.createElement("div");
+  table.className = "cd-table";
+  table.style.gridTemplateColumns = spec.cols;
+  table.style.gridTemplateRows = spec.rows;
+
+  for (let s = 0; s < game.players; s++) {
+    const seat = document.createElement("div");
+    const rot = spec.rot[s];
+    seat.className = "cd-seat" + (Math.abs(rot) === 90 ? " side" : "");
+    seat.style.setProperty("--r", rot + "deg");
+    seat.style.setProperty("--cc", `var(--p${s})`);
+    if (spec.place) seat.style.gridColumn = spec.place[s];
+    if (spec.rowPlace) seat.style.gridRow = spec.rowPlace[s];
+    else if (spec.span === s) seat.style.gridColumn = "1 / -1";
+
+    const inner = document.createElement("div");
+    inner.className = "cd-in";
+    const short = t("playerShort") + (s + 1);
+
+    if (s === player) {
+      // quem está recebendo o dano
+      seat.classList.add("me");
+      inner.innerHTML = `<b class="cd-name">${short}</b>
+        <span class="cd-sub">${t("takingDamage")}</span>
+        <span class="cd-life">${t("lifeWord")} ${game.lives[s]}</span>`;
+    } else {
+      seat.classList.add("has-color");
+      const head = document.createElement("div");
+      head.className = "cd-head";
+      const nm = document.createElement("b");
+      nm.className = "cd-name";
+      nm.textContent = short;
+      head.append(nm, partnerChip(s));
+      inner.appendChild(head);
+
+      const slots = game.partner[s] ? [0, 1] : [0];
+      if (slots.length > 1) seat.classList.add("two");
+      slots.forEach(slot => {
+        const v = game.commander[player][s][slot];
+        if (v >= 21) seat.classList.add("lethal");
+        const line = document.createElement("div");
+        line.className = "cd-line";
+        if (slots.length > 1) {
+          const tag = document.createElement("span");
+          tag.className = "cd-slot";
+          tag.textContent = slot + 1;
+          line.appendChild(tag);
+        }
+        const controls = document.createElement("div");
+        controls.className = "cd-controls";
+        controls.innerHTML = `
+          <button type="button" aria-label="${t("decrease")}">−</button>
+          <b>${v}</b>
+          <button type="button" aria-label="${t("increase")}">+</button>`;
+        const [minus, plus] = controls.querySelectorAll("button");
+        minus.addEventListener("click", () => changeCommander(player, s, slot, -1));
+        plus.addEventListener("click", () => changeCommander(player, s, slot, 1));
+        line.appendChild(controls);
+        inner.appendChild(line);
+      });
+    }
+    seat.appendChild(inner);
+    table.appendChild(seat);
+  }
+  box.appendChild(table);
 }
 
 function togglePartner(src) {
@@ -929,9 +1003,46 @@ function changePoison(player, val) {
   if (cur + val < 0) return;
   snapshot();
   game.poison[player] = cur + val;
-  renderCommander();
-  updatePlayer(player);
+  game.history.unshift({ type: "poison", p: player, d: val, total: cur + val, t: Date.now() });
+  if (game.history.length > 200) game.history.pop();
+  updatePlayer(player, true);
+  if (navigator.vibrate) { try { navigator.vibrate(cur + val >= 10 ? [30, 40, 30] : 12); } catch (e) {} }
   save();
+  toast("☠ " + t("poisonToast", { p: t("playerShort") + (player + 1), v: cur + val }));
+}
+
+// Toque = +1 · segurar = −1 (o "Desfazer" do menu também vale)
+function bindPoisonBtn(btn, id) {
+  let timer = null;
+  let long = false;
+  const clear = () => clearTimeout(timer);
+  btn.addEventListener("pointerdown", () => {
+    long = false;
+    clear();
+    timer = setTimeout(() => { long = true; changePoison(id, -1); }, 500);
+  });
+  btn.addEventListener("pointerup", () => {
+    clear();
+    if (!long) changePoison(id, 1);
+  });
+  btn.addEventListener("pointerleave", clear);
+  btn.addEventListener("pointercancel", clear);
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+function setPoisonOn(on) {
+  poisonOn = !!on;
+  store("poisonOn", poisonOn);
+  syncPoisonToggle();
+  for (let i = 0; i < game.players; i++) updatePlayer(i);
+}
+
+function syncPoisonToggle() {
+  document.documentElement.dataset.poison = poisonOn ? "on" : "off";
+  const b = document.getElementById("poisonToggle");
+  if (!b) return;
+  b.classList.toggle("on", poisonOn);
+  b.setAttribute("aria-checked", poisonOn);
 }
 
 function changeCommander(player, from, slot, val) {
@@ -1379,6 +1490,8 @@ function init() {
     if (e.key === "Enter") { rollDie(+diceCustom.value); e.target.blur(); }
   });
   document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("poisonToggle").addEventListener("click", () => setPoisonOn(!poisonOn));
+  syncPoisonToggle();
   document.getElementById("wakeLockButton").addEventListener("click", toggleWakeLock);
   document.getElementById("resetBtn").addEventListener("click", () =>
     askConfirm(t("resetAsk"), t("resetLabel"), resetMatch));

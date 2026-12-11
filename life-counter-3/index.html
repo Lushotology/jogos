@@ -22,6 +22,7 @@
   <symbol id="i-img" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5zM5 21h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3C7.6 3 4.5 6.1 4.5 10.2c0 2.3 1 3.9 2.5 4.9V19a1 1 0 001 1h8a1 1 0 001-1v-3.9c1.5-1 2.5-2.600 2.5-4.900C19.500 6.100 16.400 3 12 3z"/><circle cx="9" cy="11" r="1.7" fill="currentColor"/><circle cx="15" cy="11" r="1.7" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M10.200 20v-2.200M12 20v-2.200M13.800 20v-2.200"/></symbol>
   <symbol id="i-d20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2l8.7 5v10L12 22l-8.7-5V7zM12 2L7 10h10zM7 10l5 12 5-12M3.3 7L7 10M20.7 7L17 10M3.3 17L7 10M20.7 17L17 10"/></symbol>
 </svg>
 
@@ -38,14 +39,16 @@
     <h2 id="menuTitle" data-i18n="menu">Menu</h2>
 
     
-    <button type="button" data-open="setupModal" data-i18n="table">Mesa</button>
-    <button type="button" id="drawBtn" data-i18n="drawPlayer">Sortear jogador</button>
-    <button type="button" data-open="diceModal" data-i18n="rollDice">Jogar dados</button>
-    <button type="button" id="skinBtn" data-open="skinModal">Tema</button>
-    <button type="button" data-open="historyModal" id="historyBtn" data-i18n="history">Histórico</button>
-    <button type="button" id="undoBtn" data-i18n="undo">Desfazer última ação</button>
-    <button type="button" data-open="settingsModal" data-i18n="settings">Ajustes</button>
-    <button type="button" id="resetBtn" data-i18n="resetGame">Reiniciar partida</button>
+    <div class="menu-grid">
+      <button type="button" data-open="setupModal" data-i18n="table">Mesa</button>
+      <button type="button" id="drawBtn" data-i18n="drawPlayer">Sortear jogador</button>
+      <button type="button" data-open="diceModal" data-i18n="rollDice">Jogar dados</button>
+      <button type="button" id="skinBtn" data-open="skinModal">Tema</button>
+      <button type="button" data-open="historyModal" id="historyBtn" data-i18n="history">Histórico</button>
+      <button type="button" id="undoBtn" data-i18n="undo">Desfazer última ação</button>
+      <button type="button" data-open="settingsModal" data-i18n="settings">Ajustes</button>
+      <button type="button" id="resetBtn" data-i18n="resetGame">Reiniciar partida</button>
+    </div>
   </div>
 </div>
 
@@ -54,12 +57,18 @@
   <div class="modal" role="dialog" aria-labelledby="settingsTitle">
     <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
     <h2 id="settingsTitle" data-i18n="settings">Ajustes</h2>
-    <button type="button" id="wakeLockButton" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="keepAwake">Tela sempre ligada</span><span class="switch" aria-hidden="true"></span></button>
-    <button type="button" id="fullscreenBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="fullscreen">Tela cheia</span><span class="switch" aria-hidden="true"></span></button>
-    <div class="label" data-i18n="language">Idioma</div>
-    <div class="seg" id="langSeg">
-      <button type="button" data-lang="pt">Português</button>
-      <button type="button" data-lang="en">English</button>
+    <div class="cols2">
+      <div class="col">
+      <button type="button" id="wakeLockButton" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="keepAwake">Tela sempre ligada</span><span class="switch" aria-hidden="true"></span></button>
+      <button type="button" id="fullscreenBtn" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="fullscreen">Tela cheia</span><span class="switch" aria-hidden="true"></span></button>
+      </div>
+      <div class="col">
+      <div class="label" data-i18n="language">Idioma</div>
+      <div class="seg" id="langSeg">
+        <button type="button" data-lang="pt">Português</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -79,28 +88,36 @@
   <div class="modal" role="dialog" aria-labelledby="setupTitle">
     <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
     <h2 id="setupTitle" data-i18n="table">Mesa</h2>
-    <div class="label" data-i18n="players">Jogadores</div>
-    <div class="seg" id="playersSeg">
-      <button type="button" data-v="2">2</button>
-      <button type="button" data-v="3">3</button>
-      <button type="button" data-v="4">4</button>
-      <button type="button" data-v="5">5</button>
-      <button type="button" data-v="6">6</button>
-    </div>
-    <div id="layoutBox" hidden>
-      <div class="label" data-i18n="layout4">Disposição (4 jogadores)</div>
-      <div class="seg" id="layoutSeg">
-        <button type="button" data-l="grid">2 × 2</button>
-        <button type="button" data-l="cross">1 · 2 · 1</button>
+    <div class="cols2">
+      <div class="col">
+      <div class="label" data-i18n="players">Jogadores</div>
+      <div class="seg" id="playersSeg">
+        <button type="button" data-v="2">2</button>
+        <button type="button" data-v="3">3</button>
+        <button type="button" data-v="4">4</button>
+        <button type="button" data-v="5">5</button>
+        <button type="button" data-v="6">6</button>
+      </div>
+      <div id="layoutBox" hidden>
+        <div class="label" data-i18n="layout4">Disposição (4 jogadores)</div>
+        <div class="seg" id="layoutSeg">
+          <button type="button" data-l="grid">2 × 2</button>
+          <button type="button" data-l="cross">1 · 2 · 1</button>
+        </div>
+      </div>
+      </div>
+      <div class="col">
+      <div class="label" data-i18n="startLife">Vida inicial</div>
+      <div class="seg" id="lifeSeg">
+        <button type="button" data-v="20">20</button>
+        <button type="button" data-v="30">30</button>
+        <button type="button" data-v="40">40</button>
+      </div>
+      <p class="hint" data-i18n="startLifeHint">Mudar a vida inicial reinicia as vidas de todos.</p>
+      <button type="button" id="poisonToggle" class="toggle" role="switch" aria-checked="false"><span class="t-label" data-i18n="poison">Veneno</span><span class="switch" aria-hidden="true"></span></button>
+      <p class="hint" data-i18n="poisonHint">Toque no ícone: +1 · segure: −1</p>
       </div>
     </div>
-    <div class="label" data-i18n="startLife">Vida inicial</div>
-    <div class="seg" id="lifeSeg">
-      <button type="button" data-v="20">20</button>
-      <button type="button" data-v="30">30</button>
-      <button type="button" data-v="40">40</button>
-    </div>
-    <p class="hint" data-i18n="startLifeHint">Mudar a vida inicial reinicia as vidas de todos.</p>
   </div>
 </div>
 
@@ -118,19 +135,25 @@
   <div class="modal" role="dialog" aria-labelledby="diceTitle">
     <button type="button" class="modal-x" data-close aria-label="Fechar" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
     <h2 id="diceTitle" data-i18n="dice">Dados</h2>
-    <div class="dice-result" id="diceResult" aria-live="polite">—</div>
-    <p class="hint" id="diceInfo" data-i18n="diceHint">Escolha um dado para rolar.</p>
-    <div class="seg" id="diceSeg">
-      <button type="button" data-d="4">d4</button>
-      <button type="button" data-d="6">d6</button>
-      <button type="button" data-d="20">d20</button>
-    </div>
-    <div class="label" data-i18n="customDie">Dado personalizado (dX)</div>
-    <div class="row dice-row">
-      <div class="search">
-        <input id="diceCustom" type="number" inputmode="numeric" min="2" max="1000" value="10" aria-label="Número de lados" data-i18n-aria="sides">
+    <div class="cols2">
+      <div class="col">
+      <div class="dice-result" id="diceResult" aria-live="polite">—</div>
+      <p class="hint" id="diceInfo" data-i18n="diceHint">Escolha um dado para rolar.</p>
       </div>
-      <button type="button" id="diceCustomBtn" data-i18n="roll">Rolar</button>
+      <div class="col">
+      <div class="seg" id="diceSeg">
+        <button type="button" data-d="4">d4</button>
+        <button type="button" data-d="6">d6</button>
+        <button type="button" data-d="20">d20</button>
+      </div>
+      <div class="label" data-i18n="customDie">Dado personalizado (dX)</div>
+      <div class="row dice-row">
+        <div class="search">
+          <input id="diceCustom" type="number" inputmode="numeric" min="2" max="1000" value="10" aria-label="Número de lados" data-i18n-aria="sides">
+        </div>
+        <button type="button" id="diceCustomBtn" data-i18n="roll">Rolar</button>
+      </div>
+      </div>
     </div>
   </div>
 </div>

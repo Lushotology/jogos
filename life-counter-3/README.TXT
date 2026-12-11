@@ -8,16 +8,17 @@ Feito por **Lushotology**.
 ## Recursos
 
 - De 2 a 6 jogadores, com vida inicial de 20, 30 ou 40
-- Disposição 2 × 2 ou 1 · 2 · 1 com 4 jogadores; cada jogador fica virado para o seu lado da mesa
+- Disposição 2 × 2 (J1 e J3 embaixo, J2 e J4 em cima) ou 1 · 2 · 1 com 4 jogadores; cada jogador fica virado para o seu lado da mesa
 - Toque na metade esquerda (−) ou direita (+) da área do jogador; segurar repete
-- Commander Damage com suporte a Partner (21 ou mais elimina)
-- Poison (10 elimina) e marcador de Monarca
+- Commander Damage com suporte a Partner (21 ou mais elimina); de 3 a 6 jogadores aparece como uma mesa em miniatura, com cada jogador no seu lugar
+- Veneno opcional (liga em Mesa): ícone em cada jogador, toque +1 e segurar −1 (10 elimina); marcador de Monarca
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
 - 10 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos e Nuclear
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
 - Ajustes: tela sempre ligada, tela cheia (quando o aparelho permite) e idioma (Português ou English)
+- Menus em formato horizontal (sem rolagem) de 3 a 6 jogadores
 - Aviso quando há uma versão nova do app
 
 ## Arquivos
@@ -36,7 +37,7 @@ Feito por **Lushotology**.
 ## Como instalar no celular
 
 - **Android (Chrome):** menu ⋮ → **Instalar app** ou **Adicionar à tela inicial**.
-- **iPhone (Safari):** botão de compartilhar → **Adicionar à Tela de Início**.
+- **iPhone (Safari):** botão de compartilhar → **Adicionar à Tela de Início**.-->Iphone é uma tristeza, nem testar
 
 
 ## Observações
