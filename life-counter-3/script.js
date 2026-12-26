@@ -1514,4 +1514,4 @@ function init() {
   if (wakeLockEnabled) applyWakeLock(true);
 }
 
-init();
+init();                                             
