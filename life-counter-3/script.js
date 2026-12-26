@@ -1092,7 +1092,7 @@ function rollDie(sides) {
   }, 60);
 }
 
-// ---------- SORTEIO ----------
+// ---------- SORTEIO ---------- *preciso ajustar*
 let drawing = false;
 function drawFirstPlayer() {
   if (drawing) return;
