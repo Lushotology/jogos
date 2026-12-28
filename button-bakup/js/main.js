@@ -14,8 +14,9 @@ function updateHud() {
   let txt = "", side = -1;
   if (g.state === "turn" || g.state === "penAim") {
     side = g.state === "penAim" ? g.pen.sh : g.turn; const t = g.teams[side], me = g.ctrl[side] === "human";
-    txt = g.state === "penAim" ? (me ? "Pênalti: bata! " : "Pênalti: ") + t.name : me ? (humans > 1 ? "Vez de " + t.name : "Sua vez") : t.name + " está pensando…";
+    txt = g.state === "penAim" ? (me ? "Pênalti: bata! " : "Pênalti: ") + t.name : g.online ? (side === g.local ? "Sua vez" : "Vez do adversário") : me ? (humans > 1 ? "Vez de " + t.name : "Sua vez") : t.name + " está pensando…";
   } else if (g.state === "moving" || g.state === "penMove") txt = "Bola em jogo…";
+  if (g.online && g.waiting) { txt = g.waiting; side = -1; }
   const tkey = side + "|" + txt;
   if (hudLast.turn !== tkey) { hudLast.turn = tkey; $("turnTxt").innerHTML = txt ? (side >= 0 ? kitHTML(g.teams[side], side === 1, "xs") : "") + esc(txt) : ""; $("turn").classList.toggle("hide", !txt); }
   // pênaltis
@@ -41,7 +42,7 @@ cv.addEventListener("pointerdown", e => {
   }
   // goleiro controlável (qualquer hora)
   let kb = null, kd = 1e9;
-  for (const k of game.W.bodies) if (k.type === "k" && !k.auto) { const d = Math.max(Math.abs(p.x - k.x) - 40, 0) + Math.max(Math.abs(p.y - k.y) - k.L, 0); if (d < 60 && d < kd) { kb = k; kd = d; } }
+  for (const k of game.W.bodies) if (k.type === "k" && !k.auto && (game.local == null || k.team === game.local)) { const d = Math.max(Math.abs(p.x - k.x) - 40, 0) + Math.max(Math.abs(p.y - k.y) - k.L, 0); if (d < 60 && d < kd) { kb = k; kd = d; } }
   if (kb) { ptrs.set(e.pointerId, kb); kb.ty = p.y; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
 });
 cv.addEventListener("pointermove", e => {
@@ -69,7 +70,15 @@ function frame(t) {
   const upright = !!game && !game.ended && window.innerHeight > window.innerWidth;
   $("rotate").classList.toggle("hide", !upright);
   if (upright && game.aim) { game.aim = null; ptrs.clear(); }
-  if (game) { if (!upright) game.update(dt); updateHud(); }
+  if (game) {
+    if (game.online && net.role === "guest") net.guestTick(dt, upright);
+    else {
+      const hold = upright || !!(game.online && net.guestHold);
+      if (!hold) game.update(dt);
+      if (game.online) net.hostTick(dt, hold);
+    }
+    if (game) updateHud();
+  }
   render(game, null, t / 1000);
   requestAnimationFrame(frame);
 }

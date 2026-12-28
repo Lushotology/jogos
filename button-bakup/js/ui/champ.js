@@ -19,12 +19,28 @@ function renderComps() {
 }
 $("compTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; compTab = b.dataset.g; sfx.click(); renderComps(); };
 
-let pendingComp = null, dbl = false, fmt = 32;
-const cgrid = TeamGrid($("cteamGrid"), $("cteamQ"), id => {
+let pendingComp = null, fmt = 32;
+let pendingTeam = null, copts = null, editing = false;
+const matchOpts = () => ({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch });
+function openChampOpts(edit) {
+  editing = edit;
+  const id = edit ? champ.user : pendingTeam, comp = edit ? COMP_BY_ID[champ.comp] : pendingComp;
+  copts = Object.assign(matchOpts(), { dbl: 0 }, edit ? champ.opts : null);
+  $("coptsTeam").innerHTML = `${kitHTML(TEAMS[id])}<span><b>${esc(TEAMS[id].name)}</b><small>${esc(comp.name)}</small></span>`;
+  renderOpts($("coptsBody"), copts, (!edit && comp.type === "league" ? ["dbl"] : []).concat("qty", "dur", "diff", "keeper", "pitch"));
+  $("coptsGo").textContent = edit ? "Salvar opções" : "▶ Iniciar torneio";
+  go("s-copts");
+}
+$("coptsGo").onclick = () => {
+  sfx.click();
+  const { dbl, ...opts } = copts;
+  if (editing) { champ.opts = opts; save("fb_champ", champ); openHub(); return; }
   if (canContinue() && Champ.status(champ) === "playing" && !confirm("Começar um novo torneio apaga o torneio salvo. Continuar?")) return;
-  champ = Champ.create(pendingComp.id, id, { dbl, fmt }); save("fb_champ", champ);
+  champ = Champ.create(pendingComp.id, pendingTeam, { dbl: !!dbl, fmt });
+  champ.opts = opts; save("fb_champ", champ);
   stack.length = 0; stack.push("s-menu"); openHub();
-});
+};
+const cgrid = TeamGrid($("cteamGrid"), $("cteamQ"), id => { pendingTeam = id; openChampOpts(false); });
 const teamsOfComp = () => pendingComp.formats ? pendingComp.formats[fmt].teams : pendingComp.teams;
 function setCompGrid() {
   const ids = teamsOfComp(), groups = groupsOf(ids);
@@ -33,14 +49,13 @@ function setCompGrid() {
 }
 $("compList").onclick = e => {
   const b = e.target.closest(".ccard"); if (!b) return; sfx.click();
-  pendingComp = COMP_BY_ID[b.dataset.id]; dbl = false; fmt = 32;
+  pendingComp = COMP_BY_ID[b.dataset.id]; fmt = 32;
   $("cteamTitle").textContent = pendingComp.name.replace("Campeonato ", "");
   const X = cgrid.extra;
-  X.innerHTML = pendingComp.type === "league" ? `<button class="gopt">Ida e volta: não</button>` : pendingComp.formats ? `<button data-f="32" class="gopt on">32</button><button data-f="48" class="gopt">48</button>` : "";
+  X.innerHTML = pendingComp.formats ? `<button data-f="32" class="gopt on">32</button><button data-f="48" class="gopt">48</button>` : "";
   X.onclick = ev => {
     const o = ev.target.closest(".gopt"); if (!o) return; sfx.click();
-    if (o.dataset.f) { fmt = +o.dataset.f; X.querySelectorAll(".gopt").forEach(x => x.classList.toggle("on", x === o)); setCompGrid(); }
-    else { dbl = !dbl; o.classList.toggle("on", dbl); o.textContent = "Ida e volta: " + (dbl ? "sim" : "não"); }
+    fmt = +o.dataset.f; X.querySelectorAll(".gopt").forEach(x => x.classList.toggle("on", x === o)); setCompGrid();
   };
   go("s-cteam"); setCompGrid();
 };
@@ -56,6 +71,7 @@ function openHub() {
     const a = TEAMS[n.f.a], b = TEAMS[n.f.b];
     html += `<p class="sub" style="margin:12px 0 8px">${esc(n.label)}</p><div class="row" style="text-align:center"><div>${kitHTML(a)}<br><b>${esc(a.name)}</b></div><div class="big" style="font-size:1.6rem;flex:none">×</div><div>${kitHTML(b, true)}<br><b>${esc(b.name)}</b></div></div>`;
     add("▶ Jogar partida", "pri", () => playChamp(n));
+    add("⚙️ Opções das partidas", "", () => openChampOpts(true));
     add("⏩ Simular partida", "", () => { Champ.simUser(champ); save("fb_champ", champ); afterChampMatch(); });
   } else if (st === "champion") html += `<p style="margin-top:12px;font-weight:800;color:var(--gold)">🏆 Seu time foi campeão!</p>`;
   else html += `<p style="margin-top:12px;font-weight:700">${st === "out" ? "Seu time foi eliminado." : "Campeonato encerrado."}</p>` + (champ.champion ? `<div class="champline">${kitHTML(TEAMS[champ.champion])}<span>Campeão: <b>${esc(TEAMS[champ.champion].name)}</b></span></div>` : "");
@@ -67,7 +83,7 @@ function openHub() {
 }
 function playChamp(n) {
   const u = champ.user, f = n.f;
-  startMatch({ t: [f.a, f.b], ctrl: [f.a === u ? "human" : "ai", f.b === u ? "human" : "ai"], needWinner: n.ko, kind: "champ", fix: f, label: n.label });
+  startMatch({ t: [f.a, f.b], ctrl: [f.a === u ? "human" : "ai", f.b === u ? "human" : "ai"], needWinner: n.ko, kind: "champ", opts: champ.opts, fix: f, label: n.label });
 }
 function afterChampMatch() {
   const st = Champ.status(champ);

@@ -1,0 +1,224 @@
+"use strict";
+/* Jogo online para 2 pessoas. O anfitrião roda a física e envia o estado;
+   o convidado só desenha e envia as jogadas. */
+const net = (() => {
+  const LIB = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+  const PREFIX = "fbotao27-";
+  let peers = [], conn = null, role = null, code = "", name = "", pass = "";
+  let room = null, sendT = 0, events = [], lastState = 0, attempt = 0;
+  const api = { get role() { return role; }, guestHold: false };
+  const msg = t => { $("oMsg").textContent = t; };
+  const send = m => { if (conn && conn.open) conn.send(m); };
+  const slug = s => norm(s).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const validTeam = (id, f) => Object.prototype.hasOwnProperty.call(TEAMS, id) ? id : f;
+
+  function loadLib() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((ok, fail) => {
+      const s = document.createElement("script"); s.src = LIB; s.onload = ok;
+      s.onerror = () => { s.remove(); fail(); }; document.head.appendChild(s);
+    });
+  }
+  function reset() {
+    attempt++;
+    const c = conn, p = peers; conn = null; peers = []; role = null; room = null; api.guestHold = false;
+    try { c && c.close(); } catch (e) {}
+    p.forEach(x => { try { x.destroy(); } catch (e) {} });
+  }
+  api.leave = (text) => {
+    if (game && game.online) leaveGame();
+    reset(); hideOver("s-result"); hideOver("s-pause");
+    stack.length = 0; stack.push("s-menu"); go("s-online", false); msg(text || "");
+  };
+
+  /* ----- anfitrião ----- */
+  function listen(id) {
+    return new Promise((ok, fail) => {
+      const p = new Peer(id); peers.push(p);
+      p.on("open", ok);
+      p.on("error", e => fail(e));
+      p.on("connection", c => accept(c, id));
+      p.on("disconnected", () => { if (!p.destroyed) p.reconnect(); });
+    });
+  }
+  function accept(c, id) {
+    c.on("data", d => {
+      if (!d || role !== "host") return;
+      if (c === conn) return hostData(d);
+      if (d.t !== "hello") return;
+      const byName = !id.startsWith(PREFIX + "c-");
+      const refuse = why => { c.send({ t: "no", why }); setTimeout(() => c.close(), 500); };
+      if (conn) return refuse("A sala já está cheia.");
+      if (byName && d.pass !== pass) return refuse("Senha incorreta.");
+      conn = c; room.guest = validTeam(d.team, "SEL.arg"); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto";
+      renderLobby(); sendRoom();
+    });
+    c.on("close", () => {
+      if (c !== conn || role !== "host") return;
+      conn = null; room.guest = null; api.guestHold = false;
+      if (game && game.online) { leaveGame(); hideOver("s-result"); api.showLobby(); $("lInfo").insertAdjacentHTML("beforeend", "<p class='gold'>O adversário saiu.</p>"); }
+      else renderLobby();
+    });
+  }
+  async function create() {
+    name = $("oName").value.trim(); pass = $("oPass").value;
+    if (name && (!slug(name) || !pass)) return msg("Para usar um nome, use letras ou números e defina uma senha.");
+    reset(); const my = attempt; msg("Criando sala…");
+    try {
+      await loadLib(); if (my !== attempt) return;
+      const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      code = Array.from({ length: 5 }, () => pick(abc)).join("");
+      role = "host";
+      room = { host: setup.A, guest: null, guestKeeper: "auto", o: { qty: S.qty, dur: isPreset(S.dur) ? S.dur : 120, tie: 0, pitch: S.pitch, keeper: S.keeper } };
+      await listen(PREFIX + "c-" + code.toLowerCase());
+      if (name) await listen(PREFIX + "n-" + slug(name));
+      if (my !== attempt) return;
+      msg(""); api.showLobby();
+    } catch (e) {
+      if (my !== attempt) return;
+      reset(); msg(e && e.type === "unavailable-id" ? "Já existe uma sala com esse nome. Escolha outro." : "Não foi possível criar a sala. Verifique a internet.");
+    }
+  }
+  function sendRoom() { if (role === "host") send({ t: "room", host: room.host, o: room.o }); }
+  function hostData(d) {
+    if (d.t === "team") { room.guest = validTeam(d.team, room.guest); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; renderLobby(); }
+    else if (!game || !game.online) return;
+    else if (d.t === "hold") api.guestHold = !!d.on;
+    else if (d.t === "flick") {
+      const b = game.W.bodies[d.i];
+      const turn = game.state === "penAim" ? game.pen.sh : game.turn;
+      if (b && b.type === "b" && turn === 1 && (b.side === 1 || game.state === "penAim") && Number.isFinite(d.ang) && Number.isFinite(d.p) && !api.guestHold) game.flick(b, d.ang, clamp(d.p, 0, 1));
+    } else if (d.t === "keeper") {
+      const k = game.keeper(1); if (k && !k.auto && Number.isFinite(d.y)) k.ty = d.y;
+    }
+  }
+  function start() {
+    if (role !== "host" || !conn || !room.guest) return;
+    const o = room.o, m = { t: "start", a: room.host, b: room.guest, o, gk: room.guestKeeper };
+    send(m); api.guestHold = false;
+    launch(m, 0);
+    const events0 = game.processEvents.bind(game);      // copia os sons para o convidado
+    game.processEvents = () => { events.push(...game.W.ev.slice(0, 4).map(e => ({ t: e.t, imp: e.imp }))); events0(); };
+  }
+  api.hostTick = (dt, hold) => {
+    sendT += dt; if (sendT < 1 / 30) return; sendT = 0;
+    const g = game;
+    g.waiting = hold ? "Aguardando o adversário girar o celular…" : "";
+    send({ t: "s", bodies: g.W.bodies.map(b => ({ type: b.type, x: b.x, y: b.y, r: b.r, L: b.L, rot: b.rot, side: b.side, team: b.team, auto: b.auto, ty: b.ty })),
+      score: g.score, phase: g.phase, timeLeft: g.timeLeft, state: g.state, turn: g.turn, banner: g.banner, pen: g.pen, hold, ev: events.splice(0, 8) });
+  };
+  api.matchEnded = r => { if (role === "host") send({ t: "end", r }); };
+
+  /* ----- convidado ----- */
+  async function join() {
+    const q = $("jRoom").value.trim(), p = $("jPass").value;
+    if (!slug(q)) return msg("Digite o código ou o nome da sala.");
+    reset(); const my = attempt; msg("Procurando sala…");
+    try { await loadLib(); } catch (e) { return msg("Sem conexão com a internet."); }
+    if (my !== attempt) return;
+    role = "guest";
+    const peer = new Peer(); peers.push(peer);
+    const ids = [];
+    if (/^[a-z0-9]{5}$/i.test(q)) ids.push(PREFIX + "c-" + q.toLowerCase());
+    ids.push(PREFIX + "n-" + slug(q));
+    const fail = text => { if (my === attempt) { reset(); api.leave(text); } };
+    let next = 0;
+    const tryNext = () => {
+      if (my !== attempt) return;
+      if (next >= ids.length) return fail("Sala não encontrada.");
+      const c = peer.connect(ids[next++], { reliable: true });
+      c.on("open", () => { conn = c; c.send({ t: "hello", pass: p, team: setup.B, keeper: S.keeper }); });
+      c.on("data", d => { if (my === attempt && d) guestData(d); });
+      c.on("close", () => { if (my === attempt && c === conn) api.leave("A sala foi encerrada."); });
+    };
+    peer.on("open", tryNext);
+    peer.on("error", e => { if (e.type === "peer-unavailable") tryNext(); else fail("Falha na conexão. Tente outra rede ou o Wi-Fi."); });
+    setTimeout(() => { if (my === attempt && !room) fail("A sala não respondeu. Tente outra rede ou o Wi-Fi."); }, 15000);
+  }
+  function guestData(d) {
+    if (d.t === "no") return api.leave(d.why);
+    if (d.t === "room") {
+      const first = !room;
+      room = { host: validTeam(d.host, "SEL.bra"), guest: room ? room.guest : setup.B, o: d.o };
+      if (first) { msg(""); api.showLobby(); } else renderLobby();
+    } else if (d.t === "start") {
+      d.a = validTeam(d.a, "SEL.bra"); d.b = validTeam(d.b, "SEL.arg");
+      hideOver("s-result"); if (game) leaveGame();
+      launch(d, 1); lastState = performance.now();
+    } else if (!game || !game.online) return;
+    else if (d.t === "s") apply(d);
+    else if (d.t === "end" && !game.ended) { game.ended = true; finishMatch(d.r); }
+  }
+  function apply(d) {
+    const g = game, W = g.W, mine = g.keeper(1), myTy = mine && !mine.auto ? mine.ty : null;
+    lastState = performance.now();
+    if (W.bodies.length === d.bodies.length && d.bodies.every((b, i) => b.type === W.bodies[i].type)) d.bodies.forEach((b, i) => Object.assign(W.bodies[i], b));
+    else { W.bodies = d.bodies; g.aim = null; }
+    if (myTy != null && g.keeper(1)) g.keeper(1).ty = myTy;
+    if (d.score[0] + d.score[1] > g.score[0] + g.score[1]) {
+      const s = d.score[1] > g.score[1] ? 1 : 0;
+      g.spawnConfetti(s, 1 - s); sfx.goal(); vibrate([60, 40, 120]);
+    } else if (d.phase !== g.phase) sfx.whistle();
+    if (d.banner) { if (!g.banner || g.banner.text !== d.banner.text || g.banner.sub !== d.banner.sub) g.banner = d.banner; } else g.banner = null;
+    Object.assign(g, { score: d.score, phase: d.phase, timeLeft: d.timeLeft, state: d.state, turn: d.turn, pen: d.pen });
+    g.hold = d.hold;
+    if (g.aim && g.aimSide() < 0) g.aim = null;
+    d.ev.forEach(e => { if (e.t === "hit" && e.imp > 40) sfx.hit(e.imp); else if (e.t === "wall" && e.imp > 120) sfx.wall(e.imp); else if (e.t === "post") sfx.post(); });
+  }
+  api.guestTick = (dt, upright) => {
+    const g = game;
+    g.updateParticles(Math.min(dt, 0.5));
+    sendT += dt;
+    if (sendT >= 0.1 || upright !== g.wasUpright) {
+      sendT = 0; g.wasUpright = upright; send({ t: "hold", on: upright });
+    }
+    const k = g.keeper(1); if (k && !k.auto && k.ty !== g.sentY) { g.sentY = k.ty; send({ t: "keeper", y: k.ty }); }
+    g.waiting = performance.now() - lastState > 2000 ? "Aguardando o anfitrião…" : g.hold ? "Partida pausada: aguardando girar o celular…" : "";
+  };
+
+  /* ----- comum ----- */
+  function launch(m, local) {
+    events = []; sendT = 0;
+    const o = m.o;
+    startMatch({ kind: "online", local, t: [m.a, m.b], ctrl: ["human", "human"], needWinner: !!o.tie,
+      km: [o.keeper === "manual", m.gk === "manual"], opts: { qty: clamp(o.qty | 0, 1, 5), dur: clamp(+o.dur || 120, 20, 3600), pitch: o.pitch } });
+    if (local === 1) {
+      const g = game;
+      g.flick = (body, ang, p) => { send({ t: "flick", i: g.W.bodies.indexOf(body), ang, p }); g.aim = null; };
+    }
+  }
+  api.showLobby = () => { if (!role) return api.leave(); stack.length = 0; stack.push("s-menu", "s-online"); go("s-lobby", false); renderLobby(); };
+  function teamCard(id, away, label) {
+    if (!id) return `<span><b>Aguardando adversário…</b><small>${label}</small></span>`;
+    const t = TEAMS[id];
+    return `${kitHTML(t, away)}<span><small>${label}</small><b>${esc(t.name)}</b></span>`;
+  }
+  function renderLobby() {
+    if (!room) return;
+    const host = role === "host";
+    $("lInfo").innerHTML = host
+      ? `<p class="sub">Passe este código para o adversário</p><div class="code">${code}</div>${name ? `<p class="sub">Ou o nome “${esc(name)}” com a sua senha.</p>` : ""}`
+      : `<p>Você entrou na sala. Escolha seu time e espere o anfitrião começar.</p>`;
+    $("lMine").innerHTML = teamCard(host ? room.host : room.guest, !host, "Seu time (toque para trocar)");
+    $("lOther").innerHTML = teamCard(host ? room.guest : room.host, host, "Adversário");
+    if (host) renderOpts($("lOpts"), room.o, ["qty", "dur", "tie", "keeper", "pitch"], sendRoom);
+    else {
+      const o = room.o, pt = PITCH_OPTS.find(x => x.v === o.pitch);
+      $("lOpts").innerHTML = `<div class="card sub">${+o.qty}×${+o.qty}, ${fmtTime(+o.dur)} de jogo, ${o.tie ? "prorrogação e morte súbita" : "empate vale"}, gramado ${pt ? pt.t.toLowerCase() : ""}.</div><div class="lab">Seu goleiro</div><div class="seg" id="lKeep"></div>`;
+      segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", team: room.guest, keeper: v }); });
+    }
+    $("lStart").classList.toggle("hide", !host);
+    $("lStart").textContent = "▶ Começar partida"; $("lStart").disabled = !(conn && room.guest);
+  }
+  $("lMine").onclick = () => openPicker("Seu time", id => {
+    if (!room) return;
+    if (role === "host") { room.host = id; sendRoom(); } else { room.guest = id; send({ t: "team", team: id, keeper: S.keeper }); }
+    renderLobby();
+  });
+  $("mOnline").onclick = () => { sfx.unlock(); sfx.click(); msg(""); go("s-online"); };
+  $("oCreate").onclick = () => { sfx.unlock(); create(); };
+  $("oJoin").onclick = () => { sfx.unlock(); join(); };
+  $("lStart").onclick = () => { sfx.unlock(); start(); };
+  $("lLeave").onclick = () => { sfx.click(); api.leave(); };
+  return api;
+})();

@@ -28,6 +28,17 @@ function segment(el, opts, cur, cb) {
 function bindSwitch(el, get, set) { const sync = () => el.classList.toggle("on", !!get()); el.onclick = () => { set(!get()); sync(); saveS(); sfx.click(); }; sync(); }
 const QTY_OPTS = [1, 2, 3, 4, 5].map(n => ({ v: n, t: n + "×" + n }));
 const DUR_OPTS = [{ v: 60, t: "1 min" }, { v: 120, t: "2 min" }, { v: 180, t: "3 min" }, { v: 300, t: "5 min" }, { v: 600, t: "10 min" }, { v: "c", t: "Outro" }];
+const KEEP_OPTS = [{ v: "auto", t: "Automático" }, { v: "manual", t: "Controlável" }];
+/* bloco de opções reutilizado pelo torneio e pela sala online; altera o objeto "o" */
+function renderOpts(el, o, rows, changed) {
+  const def = {
+    qty: ["Botões por time", QTY_OPTS], dur: ["Duração", DUR_OPTS.filter(d => d.v !== "c")], diff: ["Nível da IA", AI_OPTS],
+    keeper: ["Seu goleiro", KEEP_OPTS], tie: ["Se empatar", [{ v: "0", t: "Empate vale" }, { v: "1", t: "Prorrogação e morte súbita" }]],
+    pitch: ["Gramado", null], dbl: ["Turnos", [{ v: "0", t: "Só ida" }, { v: "1", t: "Ida e volta" }]]
+  };
+  el.innerHTML = rows.map(k => `<div class="lab">${def[k][0]}</div><div class="seg" data-k="${k}"></div>`).join("");
+  rows.forEach(k => segment(el.querySelector(`[data-k="${k}"]`), def[k][1] || PITCH_OPTS, o[k], v => { o[k] = k === "qty" || k === "dur" || k === "tie" || k === "dbl" ? +v : v; changed && changed(); }));
+}
 const AI_OPTS = [{ v: "easy", t: "Fácil" }, { v: "medium", t: "Médio" }, { v: "hard", t: "Difícil" }];
 const isPreset = d => [60, 120, 180, 300, 600].includes(d);
 

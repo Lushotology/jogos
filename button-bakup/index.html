@@ -39,6 +39,7 @@
   <button class="btn" id="mPvAI">Jogador × IA</button>
   <button class="btn" id="mPvP">Jogador × Jogador</button>
   <button class="btn" id="mChamp">🏆 Campeonatos</button>
+  <button class="btn" id="mOnline">🌐 Jogar online</button>
   <div class="row"><button class="btn" id="mSettings">⚙️ Configurações</button><button class="btn" id="mHelp">❓ Como jogar</button></div>
 </div></section>
 
@@ -52,6 +53,8 @@
   <div class="lab">Duração</div><div class="seg" id="durSeg"></div>
   <div class="row hide" id="durCustom"><input type="number" id="durIn" min="20" max="3600" inputmode="numeric" placeholder="segundos"><span class="sub">segundos (20 a 3600)</span></div>
   <div id="aiBox"><div class="lab">Nível da IA</div><div class="seg" id="aiSeg"></div></div>
+  <div class="lab">Seu goleiro</div><div class="seg" id="kpSeg"></div>
+  <div class="lab">Gramado</div><div class="seg" id="ptSeg"></div>
   <button class="btn pri" id="goMatch">▶ Jogar</button>
 </div></section>
 
@@ -77,6 +80,39 @@
   <div class="grid" id="cteamGrid"></div>
 </div></section>
 
+<section class="screen" id="s-copts"><div class="wrap">
+  <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Opções das partidas</h2></div>
+  <div class="teambtn" id="coptsTeam"></div>
+  <div id="coptsBody"></div>
+  <button class="btn pri" id="coptsGo"></button>
+</div></section>
+
+<section class="screen" id="s-online"><div class="wrap">
+  <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Jogar online</h2></div>
+  <div class="card stack">
+    <h3>Criar sala</h3>
+    <input type="text" id="oName" maxlength="20" placeholder="Nome da sala (opcional)" autocomplete="off">
+    <input type="text" id="oPass" maxlength="20" placeholder="Senha (obrigatória se der nome)" autocomplete="off">
+    <button class="btn pri" id="oCreate">Criar sala</button>
+  </div>
+  <div class="card stack">
+    <h3>Entrar em uma sala</h3>
+    <input type="text" id="jRoom" maxlength="20" placeholder="Código ou nome da sala" autocomplete="off">
+    <input type="text" id="jPass" maxlength="20" placeholder="Senha (só para entrar pelo nome)" autocomplete="off">
+    <button class="btn" id="oJoin">Entrar</button>
+  </div>
+  <p class="sub" id="oMsg" role="status"></p>
+</div></section>
+
+<section class="screen" id="s-lobby"><div class="wrap">
+  <div class="top"><button class="back" id="lLeave" aria-label="Sair da sala">←</button><h2>Sala</h2></div>
+  <div class="card" id="lInfo"></div>
+  <button class="teambtn" id="lMine"></button>
+  <div class="teambtn" id="lOther"></div>
+  <div id="lOpts"></div>
+  <button class="btn pri" id="lStart"></button>
+</div></section>
+
 <section class="screen" id="s-hub"><div class="wrap">
   <div class="top"><button class="back" id="hubBack">←</button><h2 id="hubTitle"></h2></div>
   <div class="card" id="hubNext"></div>
@@ -95,6 +131,7 @@
     <div class="lab">Botões por time</div><div class="seg" id="sQty"></div>
     <div class="lab">Duração da partida</div><div class="seg" id="sDur"></div>
     <div class="row hide" id="sDurC"><input type="number" id="sDurIn" min="20" max="3600" inputmode="numeric" placeholder="segundos"><span class="sub">segundos</span></div>
+    <div class="lab">Gramado</div><div class="seg" id="sPitch"></div>
     <div class="lab">Dificuldade da IA</div><div class="seg" id="sAi"></div>
     <div class="lab">Goleiro</div><div class="seg" id="sKeeper"><button data-v="auto">Automático</button><button data-v="manual">Controlável</button></div>
   </div>
@@ -122,6 +159,7 @@
     <h3>Tempo</h3><p>O relógio corre enquanto a bola está em jogo. Se acabar com a bola em movimento, a jogada termina primeiro.</p>
     <h3>Mata-mata</h3><p>Empate vai para a prorrogação de 1 minuto. Se continuar empatado, começa a morte súbita: sem limite de tempo, o próximo gol decide.</p>
     <h3>Uniformes</h3><p>O time da casa (esquerda) usa o botão tradicional; o visitante joga de listrado.</p>
+    <h3>Online</h3><p>Uma pessoa cria a sala e passa o código (ou o nome e a senha). Quem cria joga na esquerda. Os dois precisam de internet e devem manter o jogo aberto.</p>
     <h3>Campeonatos</h3><p>Você joga as partidas do seu time; as demais são simuladas. Seu progresso é salvo automaticamente.</p>
   </div>
 </div></section>
@@ -170,6 +208,7 @@
 <script src="js/ui/match.js"></script>
 <script src="js/ui/bracket.js"></script>
 <script src="js/ui/champ.js"></script>
+<script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 "use strict";
 /* Configurações e regras */
 /* ---------- Configurações (salvas sozinhas) ---------- */
-const DEF = { qty: 5, dur: 120, ai: "medium", sfx: 0.7, music: false, vib: true, speed: 1, power: 1, keeper: "auto", extra: false, ctrl: "ha", fs: false };
+const DEF = { qty: 5, dur: 120, ai: "medium", sfx: 0.7, music: false, vib: true, speed: 1, power: 1, keeper: "auto", extra: false, ctrl: "ha", fs: false, pitch: "listras" };
 const S = Object.assign({}, DEF, load("fb_settings", {}));
 const saveS = () => save("fb_settings", S);
 

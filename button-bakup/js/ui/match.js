@@ -19,6 +19,8 @@ function renderSetup() {
   segment($("durSeg"), DUR_OPTS, isPreset(S.dur) ? S.dur : "c", v => { if (v === "c") { $("durCustom").classList.remove("hide"); $("durIn").value = S.dur; } else { S.dur = +v; $("durCustom").classList.add("hide"); saveS(); } });
   $("durCustom").classList.toggle("hide", isPreset(S.dur)); $("durIn").value = S.dur;
   segment($("aiSeg"), AI_OPTS, S.ai, v => { S.ai = v; saveS(); });
+  segment($("kpSeg"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); });
+  segment($("ptSeg"), PITCH_OPTS, S.pitch, v => { S.pitch = v; saveS(); });
   $("aiBox").classList.toggle("hide", setup.ctrl === "hh");
 }
 $("durIn").onchange = () => { S.dur = clamp(Math.round(+$("durIn").value) || 120, 20, 3600); $("durIn").value = S.dur; saveS(); };
@@ -34,8 +36,12 @@ $("goMatch").onclick = () => {
 function startMatch(o) {
   sfx.unlock();
   curMatch = o;
-  const km = o.ctrl.map(c => c === "human" && S.keeper === "manual");
-  game = new Match({ t: o.t, ctrl: o.ctrl, qty: S.qty, dur: S.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: S.ai, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
+  const m = Object.assign({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch }, o.opts);
+  const km = o.km || o.ctrl.map(c => c === "human" && m.keeper === "manual");
+  view.pitch = m.pitch;
+  game = new Match({ t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
+  game.online = o.kind === "online"; game.local = game.online ? o.local : null;
+  $("pRestart").classList.toggle("hide", game.online); $("pSettings").classList.toggle("hide", game.online);
   hideAllScreens(); hideOver("s-pause"); hideOver("s-result");
   $("hud").classList.remove("hide"); hudLast = {};
   const T = game.teams;
@@ -59,7 +65,8 @@ function finishMatch(r) {
   $("resMsg").textContent = w < 0 ? "Empate" : "Vitória!";
   const B = $("resBtns"); B.innerHTML = "";
   const add = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = txt; b.onclick = fn; B.appendChild(b); };
-  if (o.kind === "champ") add("Continuar", "pri", () => { hideOver("s-result"); leaveGame(); afterChampMatch(); });
+  if (o.kind === "online") { net.matchEnded(r); add("Voltar à sala", "pri", () => { hideOver("s-result"); leaveGame(); net.showLobby(); }); add("Sair da sala", "", () => { hideOver("s-result"); leaveGame(); net.leave(); }); }
+  else if (o.kind === "champ") add("Continuar", "pri", () => { hideOver("s-result"); leaveGame(); afterChampMatch(); });
   else { add("Revanche", "pri", () => { hideOver("s-result"); leaveGame(); startMatch(o); }); add("Mudar times", "", () => { hideOver("s-result"); leaveGame(); stack.length = 0; go("s-setup", false); renderSetup(); }); add("Menu principal", "", () => { hideOver("s-result"); leaveGame(); stack.length = 0; refreshMenu(); go("s-menu", false); }); }
   showOver("s-result");
 }
@@ -67,14 +74,14 @@ function finishMatch(r) {
 /* ---------- pausa ---------- */
 function pause(on) {
   if (!game || game.ended) return;
-  game.setPaused(on); if (on) showOver("s-pause"); else hideOver("s-pause");
+  if (!game.online) game.setPaused(on); if (on) showOver("s-pause"); else hideOver("s-pause");
   if (on) game.aim = null;
 }
 $("bPause").onclick = () => { sfx.click(); pause(true); };
 $("pResume").onclick = () => pause(false);
 $("pRestart").onclick = () => { const o = curMatch; hideOver("s-pause"); leaveGame(); startMatch(o); };
 $("pSettings").onclick = () => { renderSettings(); hideOver("s-pause"); $("s-settings").classList.add("over"); showOver("s-settings"); $("s-settings").dataset.fromPause = "1"; };
-$("pQuit").onclick = () => { const o = curMatch; leaveGame(); stack.length = 0; if (o && o.kind === "champ") openHub(); else { refreshMenu(); go("s-menu", false); } };
+$("pQuit").onclick = () => { const o = curMatch; leaveGame(); stack.length = 0; if (o && o.kind === "online") return net.leave(); if (o && o.kind === "champ") openHub(); else { refreshMenu(); go("s-menu", false); } };
 $("bFs").onclick = toggleFS;
 $("swFs").onclick = () => { sfx.click(); toggleFS(); };
 const syncFS = () => $("swFs").classList.toggle("on", fsOn());
@@ -88,6 +95,7 @@ function renderSettings() {
   segment($("sQty"), QTY_OPTS, S.qty, v => { S.qty = +v; saveS(); });
   segment($("sDur"), DUR_OPTS, isPreset(S.dur) ? S.dur : "c", v => { if (v === "c") { $("sDurC").classList.remove("hide"); $("sDurIn").value = S.dur; } else { S.dur = +v; $("sDurC").classList.add("hide"); saveS(); } });
   $("sDurC").classList.toggle("hide", isPreset(S.dur)); $("sDurIn").value = S.dur;
+  segment($("sPitch"), PITCH_OPTS, S.pitch, v => { S.pitch = v; view.pitch = v; saveS(); });
   segment($("sAi"), AI_OPTS, S.ai, v => { S.ai = v; saveS(); });
   segment($("sKeeper"), [{ v: "auto", t: "Automático" }, { v: "manual", t: "Controlável" }], S.keeper === "manual" ? "manual" : "auto", v => { S.keeper = v; saveS(); });
   const sv = () => { $("sfxV").textContent = Math.round(S.sfx * 100) + "%"; $("spdV").textContent = S.speed.toFixed(2) + "×"; $("powV").textContent = S.power.toFixed(2) + "×"; };

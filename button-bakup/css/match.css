@@ -40,22 +40,15 @@
 #turn span{padding:3px 12px;font-size:.8rem;opacity:.9}
 #sudden{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.75);border:1px solid var(--gold);border-radius:12px;padding:3px 10px;font-size:.72rem;text-align:center}
 #sudden b{color:var(--gold)}
-/* placar nas laterais: o campo usa toda a altura */
-#hud.side #top{right:auto;bottom:0;height:auto;width:calc(var(--g) + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:8px;background:none;padding:max(6px,env(safe-area-inset-top)) 4px 6px max(4px,env(safe-area-inset-left))}
-#hud.side #score{flex-direction:column;width:100%;flex:1}
-#hud.side .tm{flex:none;flex-direction:column;width:100%;gap:2px;padding:4px 2px;text-align:center}
-#hud.side .tm .nm{font-size:.72rem;max-width:100%;white-space:normal;line-height:1.1}
-#hud.side #mid{padding:3px 6px;gap:6px}
-#hud.side #mid b{font-size:1.3rem}
-#hud.side #clock{font-size:.9rem}
-#hud.side #per{font-size:.5rem}
-#hud.side #bFs{position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}
-#hud.side #turn{left:auto;right:env(safe-area-inset-right);width:var(--g);height:auto;bottom:8px}
-#hud.side #turn span{flex-direction:column;border-radius:12px;padding:6px;font-size:.72rem;text-align:center;margin:0 3px;gap:4px}
-#hud.side #sudden{width:calc(var(--g) - 8px);right:calc(env(safe-area-inset-right) + 4px);bottom:42%}
 #pens{top:48px}
 /* aviso para girar */
 #rotate{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
 .phone{font-size:4.5rem;animation:spin90 2s ease-in-out infinite}
 @keyframes spin90{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.phone{animation:none}}
+/* placar centralizado na barra de cima */
+#top{height:auto;min-height:42px;justify-content:space-between}
+#score{max-width:620px;margin:0 auto;gap:6px}
+.tm{justify-content:flex-end;flex-direction:row-reverse;text-align:right;padding:3px 8px}
+.tm.r{flex-direction:row;justify-content:flex-start;text-align:left}
+#mid{flex:none}

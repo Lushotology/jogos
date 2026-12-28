@@ -62,8 +62,8 @@ class Match {
   /* quem pode mexer agora (para a entrada de toque) */
   aimSide() {
     if (this.paused || this.ended) return -1;
-    if (this.state === "turn" && this.ctrl[this.turn] === "human") return this.turn;
-    if (this.state === "penAim" && this.ctrl[this.pen.sh] === "human") return this.pen.sh;
+    if (this.state === "turn" && this.ctrl[this.turn] === "human" && (this.local == null || this.local === this.turn)) return this.turn;
+    if (this.state === "penAim" && this.ctrl[this.pen.sh] === "human" && (this.local == null || this.local === this.pen.sh)) return this.pen.sh;
     return -1;
   }
   aimables() {

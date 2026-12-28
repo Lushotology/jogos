@@ -32,6 +32,13 @@ Para reativar os pênaltis, em `js/config.js` use `const TIE_RULE = "penalties";
 ## Orientação
 O campo é sempre horizontal. Com o celular em pé, a partida pausa e pede para girar. No app instalado o manifest pede `landscape`, então os menus também abrem deitados; no navegador os menus funcionam em pé.
 
+## Online
+Conexão direta entre os dois celulares (WebRTC) usando a biblioteca PeerJS 1.5.4, carregada da internet, e o servidor público gratuito do PeerJS para os jogadores se encontrarem.
+- O código da sala basta para entrar; pelo nome, é preciso a senha.
+- O celular de quem cria a sala calcula o jogo: se ele sair do app, a partida congela.
+- Algumas redes móveis ou corporativas bloqueiam conexão direta; nesse caso tente Wi-Fi.
+- O servidor público não tem garantia de disponibilidade. Para algo estável, hospede um PeerServer e ajuste `new Peer()` em `js/online.js`.
+
 ## Times em 2027
 - Séries A e B atualizadas com acessos e rebaixamentos de 2026 (consulta em 27/12/2026). Confira se houver mudança por decisão da CBF ou da Justiça antes do início do torneio.
 - Clubes fora das duas divisões ficam em "Brasil · Outros".

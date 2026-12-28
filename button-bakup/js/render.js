@@ -4,15 +4,14 @@
    DESENHO — campo, botões, seta de mira, efeitos
    ========================================================= */
 const cv = $("cv"), cx = cv.getContext("2d");
-const view = { w: 0, h: 0, dpr: 1, rot: 0, scale: 1, top: 0, bottom: 0 };
+const view = { pitch: "listras", w: 0, h: 0, dpr: 1, rot: 0, scale: 1, top: 0, bottom: 0 };
 
 /* margens de segurança (recortes de câmera) lidas do CSS */
 function safeInsets() {
   const s = getComputedStyle($("safe"));
   return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
 }
-/* O campo é sempre desenhado na horizontal. Se sobrar espaço nas laterais, o placar vai para
-   elas e o campo usa a altura toda; senão fica uma barra fina em cima. */
+/* O campo é sempre horizontal, com o placar na barra de cima. */
 function resizeView() {
   view.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   view.w = window.innerWidth; view.h = window.innerHeight;
@@ -21,14 +20,10 @@ function resizeView() {
   view.rot = 0;
   const ins = safeInsets(), aw = view.w - ins.l - ins.r, ah = view.h - ins.t - ins.b;
   const pw = FW + 2 * GD + 10, ph = FH + 30;                 // campo + redes + bordas
-  const sideScale = Math.min((aw - 4) / pw, (ah - 4) / ph), gutter = (aw - pw * sideScale) / 2;
-  const side = gutter >= 92;
-  view.top = side ? 2 : 44; view.bottom = 2;
+  view.top = 42; view.bottom = 2;
   const fh = ah - view.top - view.bottom;
-  view.scale = side ? sideScale : Math.min((aw - 4) / pw, fh / ph);
+  view.scale = Math.min((aw - 4) / pw, fh / ph);
   view.cx = ins.l + aw / 2; view.cy = ins.t + view.top + fh / 2;
-  const hud = $("hud"); hud.classList.toggle("side", side);
-  hud.style.setProperty("--g", Math.floor(Math.min(gutter, 150)) + "px");
 }
 /* tela → campo */
 function toWorld(px, py) {
@@ -39,10 +34,28 @@ function toWorld(px, py) {
 }
 
 const NET = "rgba(255,255,255,.35)";
+const PITCH_OPTS = [{ v: "listras", t: "Listrado" }, { v: "xadrez", t: "Xadrez" }, { v: "noite", t: "Noturno" }];
+/* só muda o visual: a física é a mesma nos três */
+function paintGrass(c, kind) {
+  if (kind === "xadrez") {
+    const sw = FW / 10, sh = FH / 8;
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? "#2f9446" : "#247d3a"; c.fillRect(i * sw, j * sh, sw + 0.5, sh + 0.5); }
+  } else if (kind === "noite") {
+    c.fillStyle = "#12452f"; c.fillRect(0, 0, FW, FH);
+    c.save(); c.beginPath(); c.rect(0, 0, FW, FH); c.clip();
+    c.strokeStyle = "#165238"; c.lineWidth = 55;
+    for (let r = 120; r < 640; r += 110) { c.beginPath(); c.arc(FW / 2, CY, r, 0, Math.PI * 2); c.stroke(); }
+    const g = c.createRadialGradient(FW / 2, CY, 80, FW / 2, CY, 600);
+    g.addColorStop(0, "rgba(190,255,220,.14)"); g.addColorStop(1, "rgba(0,0,0,.3)");
+    c.fillStyle = g; c.fillRect(0, 0, FW, FH); c.restore();
+  } else {
+    const n = 10, sw = FW / n;
+    for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? "#238a40" : "#1f7a3a"; c.fillRect(i * sw, 0, sw, FH); }
+  }
+}
 function drawPitch(c) {
   // fundo da mesa + gramado com faixas
-  const n = 10, sw = FW / n;
-  for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? "#238a40" : "#1f7a3a"; c.fillRect(i * sw, 0, sw, FH); }
+  paintGrass(c, view.pitch);
   // bordas de madeira (com abertura nos gols)
   const rail = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
   c.lineCap = "butt";

@@ -41,7 +41,7 @@
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;padding:8px 12px;border-radius:999px;background:#0f2b19;border:1px solid var(--line);font-weight:700;font-size:.85rem;white-space:nowrap}
 .tabs button.on{background:var(--gold);color:#1b1500;border-color:var(--gold)}
-input[type=search],input[type=number]{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b2013;color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+input[type=search],input[type=number],input[type=text]{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b2013;color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
 input[type=range]{width:100%;accent-color:var(--gold);height:34px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
 .sw .t{width:52px;height:30px;border-radius:99px;background:#0b2013;border:1px solid var(--line);position:relative;flex:none;transition:background .2s}
@@ -143,3 +143,5 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
   .brnav{margin-bottom:4px}
   .br{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}
 }
+.stack{display:flex;flex-direction:column;gap:8px}
+.code{font-size:2.4rem;font-weight:900;letter-spacing:.2em;text-align:center;-webkit-user-select:text;user-select:text}
