@@ -1,0 +1,6 @@
+:root{--bg:#0b1a10;--bg2:#12301c;--card:#173a24;--line:#2c5a3a;--gold:#ffd24a;--ink:#eef7ee;--mut:#9fc3aa;--red:#ff6b5e;--grn:#5be08a;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas#cv{position:fixed;inset:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hide{display:none!important}

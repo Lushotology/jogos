@@ -1,0 +1,60 @@
+"use strict";
+/* Service Worker: guarda o jogo inteiro para funcionar offline.
+   Ao alterar qualquer arquivo, aumente o número em CACHE. */
+const CACHE = "futebol-botao-v1";
+const FILES = [
+  "./",
+  "css/base.css",
+  "css/match.css",
+  "css/menus.css",
+  "icons/favicon-32.png",
+  "icons/favicon.ico",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-192.png",
+  "icons/maskable-512.png",
+  "img/comps/arg.png",
+  "img/comps/bra.png",
+  "img/comps/bra_a.png",
+  "img/comps/bra_b.png",
+  "img/comps/ca.png",
+  "img/comps/cdb.png",
+  "img/comps/eng.png",
+  "img/comps/esp.png",
+  "img/comps/eur.png",
+  "img/comps/euro.png",
+  "img/comps/fra.png",
+  "img/comps/ger.png",
+  "img/comps/globe.png",
+  "img/comps/ita.png",
+  "img/comps/lib.png",
+  "img/comps/sam.png",
+  "img/comps/sula.png",
+  "img/comps/ucl.png",
+  "img/comps/uel.png",
+  "img/comps/wc.png",
+  "index.html",
+  "js/ai.js",
+  "js/audio.js",
+  "js/champ.js",
+  "js/config.js",
+  "js/data/competitions.js",
+  "js/data/teams.js",
+  "js/main.js",
+  "js/match.js",
+  "js/physics.js",
+  "js/render.js",
+  "js/ui/bracket.js",
+  "js/ui/champ.js",
+  "js/ui/core.js",
+  "js/ui/match.js",
+  "js/ui/picker.js",
+  "js/utils.js",
+  "manifest.webmanifest"
+];
+self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("futebol-botao-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).catch(() => e.request.mode === "navigate" ? caches.match("index.html") : Response.error())));
+});
