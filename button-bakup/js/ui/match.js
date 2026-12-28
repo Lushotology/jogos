@@ -17,6 +17,7 @@ function renderSetup() {
   segment($("durSeg"), DUR_OPTS, isPreset(S.dur) ? S.dur : "c", v => { if (v === "c") { $("durCustom").classList.remove("hide"); $("durIn").value = S.dur; } else { S.dur = +v; $("durCustom").classList.add("hide"); saveS(); } });
   $("durCustom").classList.toggle("hide", isPreset(S.dur)); $("durIn").value = S.dur;
   segment($("aiSeg"), AI_OPTS, S.ai, v => { S.ai = v; saveS(); });
+  segment($("gkSeg"), GK_OPTS, S.gk, v => { S.gk = +v; saveS(); });
   segment($("kpSeg"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); });
   segment($("ptSeg"), PITCH_OPTS, S.pitch, v => { S.pitch = v; saveS(); });
   $("aiBox").classList.toggle("hide", setup.ctrl === "hh");
@@ -41,10 +42,10 @@ $("goMatch").onclick = () => {
 function startMatch(o) {
   sfx.unlock();
   curMatch = o;
-  const m = Object.assign({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch }, o.opts);
+  const m = Object.assign({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch, gk: o.opts ? 1 : S.gk }, o.opts);
   const km = o.km || o.ctrl.map(c => c === "human" && m.keeper === "manual");
   view.pitch = m.pitch;
-  game = new Match({ agg: o.agg, kits: o.kits, t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
+  game = new Match({ gk: m.gk, agg: o.agg, kits: o.kits, t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
   game.online = o.kind === "online"; game.local = game.online ? o.local : null;
   $("pRestart").classList.toggle("hide", game.online); $("pSettings").classList.toggle("hide", game.online);
   hideAllScreens(); hideOver("s-pause"); hideOver("s-result");

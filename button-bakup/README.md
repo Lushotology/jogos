@@ -63,3 +63,7 @@ Os saves usam `localStorage` do endereço onde o jogo está. Um torneio salvo na
 - **Criar torneio, Meus times e Modo carreira:** salvos no aparelho.
 - **Carreira:** 4 sobem e 4 caem entre A, B e C. Os 6 primeiros da A vão à Libertadores e do 7º ao 12º à Sul-Americana. Quem vence a Libertadores joga o Mundial no ano seguinte. Não há Série D.
 - Cores de clubes menores são aproximadas.
+
+## Versão 8
+- **Sem goleiro:** opção antes da exibição, nas opções do torneio e da carreira, e na sala online. Não aparece nas configurações durante a partida.
+- **Terceira cor:** no editor de uniforme, usada na borda e no centro do botão e numa faixa do goleiro.

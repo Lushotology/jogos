@@ -122,6 +122,7 @@ function drawButton(c, b, team, hi, t) {
     c.save(); c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.clip(); paintPattern(c, style, b.x, b.y, r, r, T.c2); c.restore();
     c.fillStyle = T.c1; c.beginPath(); c.arc(b.x, b.y, r * 0.42, 0, Math.PI * 2); c.fill();
   }
+  if (T.trim) { c.lineWidth = 3.5; c.strokeStyle = T.c3; c.beginPath(); c.arc(b.x, b.y, r - 1.8, 0, Math.PI * 2); c.stroke(); }   // terceira cor na borda
   c.fillStyle = T.c3 || T.c2; c.beginPath(); c.arc(b.x, b.y, r * 0.28, 0, Math.PI * 2); c.fill();
   c.lineWidth = 2.5; c.strokeStyle = "rgba(0,0,0,.55)"; c.beginPath(); c.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2); c.stroke();
   c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(b.x - 1, b.y - 1, r - 3, Math.PI * 1.1, Math.PI * 1.55); c.stroke();
@@ -142,6 +143,7 @@ function drawKeeper(c, k, team) {
     c.fillStyle = team.c1; c.fillRect(k.x - w, k.y - L, w * 2, L * 2); paintPattern(c, style, k.x, k.y, w, L, team.c2);
     c.restore();
   }
+  if (team.trim) { c.fillStyle = team.c3; c.fillRect(k.x - w, k.y - 5, w * 2, 10); }
   c.lineWidth = 2; c.strokeStyle = "rgba(0,0,0,.6)"; c.beginPath(); c.roundRect(k.x - w, k.y - L, w * 2, L * 2, w); c.stroke();
   if (!k.auto) { c.strokeStyle = "rgba(255,236,120,.9)"; c.setLineDash([5, 5]); c.beginPath(); c.roundRect(k.x - w - 6, k.y - L - 6, w * 2 + 12, L * 2 + 12, w + 4); c.stroke(); c.setLineDash([]); }
 }

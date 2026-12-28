@@ -15,7 +15,7 @@ const net = (() => {
   const slug = s => norm(s).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const validTeam = (id, f) => Object.prototype.hasOwnProperty.call(TEAMS, id) ? id : f;
   /* times criados pelo jogador viajam com nome e cores */
-  const defOf = id => /^MY\./.test(id) && TEAMS[id] ? { id, name: TEAMS[id].name, c1: TEAMS[id].c1, c2: TEAMS[id].c2, style: TEAMS[id].style, skill: TEAMS[id].skill } : null;
+  const defOf = id => /^MY\./.test(id) && TEAMS[id] ? { id, name: TEAMS[id].name, c1: TEAMS[id].c1, c2: TEAMS[id].c2, c3: TEAMS[id].c3, style: TEAMS[id].style, skill: TEAMS[id].skill } : null;
   const learn = d => { if (d && /^MY\.[a-z0-9]{1,12}$/.test(d.id) && !myTeams.some(t => t.id === d.id)) putTeam(d.id, d); };
 
   function loadLib() {
@@ -119,7 +119,7 @@ const net = (() => {
       const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
       code = Array.from({ length: 5 }, () => pick(abc)).join("");
       role = "host";
-      room = { hostKit: cleanKit(myKit), guestKit: null, host: setup.A, guest: null, guestKeeper: "auto", o: { qty: S.qty, dur: isPreset(S.dur) ? S.dur : 120, tie: 0, pitch: S.pitch, keeper: S.keeper } };
+      room = { hostKit: cleanKit(myKit), guestKit: null, host: setup.A, guest: null, guestKeeper: "auto", o: { qty: S.qty, dur: isPreset(S.dur) ? S.dur : 120, tie: 0, gk: 1, pitch: S.pitch, keeper: S.keeper } };
       await listen(PREFIX + "c-" + code.toLowerCase());
       if (name) await listen(PREFIX + "n-" + slug(name));
       if (my !== attempt) return;
@@ -237,7 +237,7 @@ const net = (() => {
     events = []; sendT = 0;
     const o = m.o;
     startMatch({ kind: "online", local, t: [m.a, m.b], kits: m.kits, ctrl: ["human", "human"], needWinner: !!o.tie,
-      km: [o.keeper === "manual", m.gk === "manual"], opts: { qty: clamp(o.qty | 0, 1, 5), dur: clamp(+o.dur || 120, 20, 3600), pitch: o.pitch } });
+      km: [o.keeper === "manual", m.gk === "manual"], opts: { qty: clamp(o.qty | 0, 1, 5), dur: clamp(+o.dur || 120, 20, 3600), pitch: o.pitch, gk: o.gk === 0 ? 0 : 1 } });
     if (local === 1) {
       const g = game;
       g.flick = (body, ang, p) => { send({ t: "flick", i: g.W.bodies.indexOf(body), ang, p }); g.aim = null; };
@@ -257,10 +257,10 @@ const net = (() => {
       : `<p>Você entrou na sala. Escolha seu time e espere o anfitrião começar.</p>`;
     $("lMine").innerHTML = teamCard(host ? room.host : room.guest, !host, "Seu time (toque para trocar)", host ? room.hostKit : room.guestKit);
     $("lOther").innerHTML = teamCard(host ? room.guest : room.host, host, "Adversário", host ? room.guestKit : room.hostKit);
-    if (host) renderOpts($("lOpts"), room.o, ["qty", "dur", "tie", "keeper", "pitch"], sendRoom);
+    if (host) renderOpts($("lOpts"), room.o, ["qty", "dur", "tie", "gk", "keeper", "pitch"], sendRoom);
     else {
       const o = room.o, pt = PITCH_OPTS.find(x => x.v === o.pitch);
-      $("lOpts").innerHTML = `<div class="card sub">${+o.qty}×${+o.qty}, ${fmtTime(+o.dur)} de jogo, ${o.tie ? "prorrogação e morte súbita" : "empate vale"}, gramado ${pt ? pt.t.toLowerCase() : ""}.</div><div class="lab">Seu goleiro</div><div class="seg" id="lKeep"></div>`;
+      $("lOpts").innerHTML = `<div class="card sub">${+o.qty}×${+o.qty}, ${fmtTime(+o.dur)} de jogo, ${o.tie ? "prorrogação e morte súbita" : "empate vale"}, ${o.gk === 0 ? "sem goleiro" : "com goleiro"}, gramado ${pt ? pt.t.toLowerCase() : ""}.</div><div class="lab">Controle do seu goleiro</div><div class="seg" id="lKeep"></div>`;
       segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", def: defOf(room.guest), team: room.guest, keeper: v, kit: room.guestKit }); });
     }
     $("lStart").classList.toggle("hide", !host);

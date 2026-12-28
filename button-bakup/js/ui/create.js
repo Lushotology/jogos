@@ -2,7 +2,7 @@
 /* Meus times e torneio personalizado */
 /* ---------- meus times ---------- */
 let draft = null;
-const newDraft = () => ({ id: null, name: "", c1: "#6b2c91", c2: "#f2d000", style: "classico", skill: 3 });
+const newDraft = () => ({ id: null, name: "", c1: "#6b2c91", c2: "#f2d000", c3: "#ffffff", style: "classico", skill: 3 });
 function teamInUse(id) { return [load("fb_champ", null), load("fb_career", null)].some(s => s && JSON.stringify(s).includes(`"${id}"`)); }
 function renderMyTeams() {
   $("myList").innerHTML = myTeams.map(t => `<div class="teamrow"><div class="teambtn">${kitHTML(TEAMS[t.id])}<span><b>${esc(TEAMS[t.id].name)}</b><small>Força ${TEAMS[t.id].skill}</small></span></div><button class="kitbtn" data-edit="${t.id}">✏️<small>Editar</small></button><button class="kitbtn" data-del="${t.id}">🗑️<small>Apagar</small></button></div>`).join("");

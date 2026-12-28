@@ -39,6 +39,7 @@ class Match {
     const bodies = [mkBody("ball", FW / 2, CY, -1)];
     for (let s = 0; s < 2; s++) {
       FORM[this.cfg.qty].forEach((f, i) => bodies.push(mkBody("b", s === 0 ? f[0] * FW : FW - f[0] * FW, f[1] * FH, s, { team: s, idx: i })));
+      if (this.cfg.gk === 0) continue;                 // partida sem goleiro
       const k = mkBody("k", s === 0 ? KEEP_X : FW - KEEP_X, CY, s, { team: s });
       if (this.ctrl[s] === "human" && this.cfg.kmanual[s]) k.auto = false; else applyKeeper(k, this.cfg.diff, this.teams[s].skill);
       bodies.push(k);

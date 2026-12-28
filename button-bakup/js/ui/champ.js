@@ -24,13 +24,13 @@ $("compTabs").onclick = e => { const b = e.target.closest("button"); if (!b) ret
 
 let pendingComp = null, fmt = 32;
 let pendingTeam = null, copts = null, editing = false;
-const matchOpts = () => ({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch });
+const matchOpts = () => ({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch, gk: 1 });
 function openChampOpts(edit) {
   editing = edit;
   const id = edit ? champ.user : pendingTeam, comp = edit ? Champ.compOf(champ) : pendingComp;
   copts = Object.assign(matchOpts(), { dbl: 0 }, edit ? champ.opts : null);
   $("coptsTeam").innerHTML = `${kitHTML(TEAMS[id])}<span><b>${esc(TEAMS[id].name)}</b><small>${esc(comp.name)}</small></span>`;
-  renderOpts($("coptsBody"), copts, (!edit && comp.type === "league" && !comp.custom ? ["dbl"] : []).concat("qty", "dur", "diff", "keeper", "pitch"));
+  renderOpts($("coptsBody"), copts, (!edit && comp.type === "league" && !comp.custom ? ["dbl"] : []).concat("qty", "dur", "diff", "gk", "keeper", "pitch"));
   $("coptsGo").textContent = edit ? "Salvar opções" : "▶ Iniciar torneio";
   go("s-copts");
 }

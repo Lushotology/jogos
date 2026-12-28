@@ -3,7 +3,7 @@
 let myTeams = load("fb_myteams", []);
 function cleanTeamDef(d) {
   const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#888888";
-  return { name: String(d.name || "Meu time").slice(0, 18), c1: hex(d.c1), c2: hex(d.c2), c3: null,
+  return { name: String(d.name || "Meu time").slice(0, 18), c1: hex(d.c1), c2: hex(d.c2), c3: d.c3 ? hex(d.c3) : null, trim: !!d.c3,
     style: /^[a-z]{3,10}$/.test(d.style) ? d.style : "classico", skill: clamp(d.skill | 0 || 3, 1, 5) };
 }
 const putTeam = (id, d) => { TEAMS[id] = Object.assign({ id, country: "Meus times", league: "Meus times" }, cleanTeamDef(d)); };
