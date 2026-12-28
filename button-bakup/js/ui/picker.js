@@ -19,10 +19,12 @@ function TeamGrid(root, search, onPick) {
       const q = norm(search.value.trim()), g = groups[cur];
       sel.innerHTML = (q ? "🔎 Resultados" : (g.key ? flagImg(g.key) : "") + `<span>${esc(g.label)}</span>`) + (groups.length > 1 && !q ? " ▾" : "");
       if (menu && !q) {
-        area.className = "garea menu"; label.textContent = "";
+        area.className = "garea menu"; label.textContent = ""; area.style.gridTemplateColumns = "";   // senão herda as colunas da grade de times
+        root.querySelectorAll(".gnav,.gpage").forEach(x => x.classList.add("hide"));
         area.innerHTML = groups.map((x, i) => `<button class="gcat ${i === cur ? "on" : ""}" data-g="${i}">${x.key ? flagImg(x.key) : ""}<span>${esc(x.label)}</span></button>`).join("");
         return;
       }
+      root.querySelectorAll(".gnav,.gpage").forEach(x => x.classList.remove("hide"));
       const ids = q ? [...new Set(groups.flatMap(x => x.ids))].filter(id => norm(TEAMS[id].name).includes(q)) : g.ids;
       const cols = Math.max(3, Math.floor(area.clientWidth / 92)), rows = Math.max(1, Math.floor((area.clientHeight + 6) / 92));
       const per = cols * rows, pages = Math.max(1, Math.ceil(ids.length / per));

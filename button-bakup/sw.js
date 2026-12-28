@@ -1,7 +1,7 @@
 "use strict";
 /* Service Worker: guarda o jogo inteiro para funcionar offline.
    Ao alterar qualquer arquivo, aumente o número em CACHE. */
-const CACHE = "futebol-botao-v6";
+const CACHE = "futebol-botao-v7";
 const FILES = [
   "./",
   "css/base.css",

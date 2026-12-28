@@ -169,3 +169,5 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
 @media (max-height:500px){#s-menu #mExhibit{grid-column:1/-1}}
 .btn.room{text-align:left}
 #ctrlSeg button{white-space:normal;font-size:.85rem;line-height:1.2}
+.garea.menu{grid-auto-rows:minmax(54px,auto);overflow-x:hidden}
+.garea.menu .gcat span{min-width:0;line-height:1.2}
