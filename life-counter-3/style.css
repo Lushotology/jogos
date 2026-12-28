@@ -2228,8 +2228,10 @@ html[data-skin] .cd-seat.me {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--cc);
 }
-.cd-seat.me .cd-sub { font-size: 12px; font-weight: 600; opacity: .75; }
-.cd-seat.me .cd-life { font-size: clamp(16px, 14cqmin, 22px); font-weight: 700; }
+html[data-skin] .cd-seat.me.lethal { box-shadow: inset 0 0 0 3px #ff4d4d; }
+.cd-seat.me .cd-sub { font-size: 11px; font-weight: 600; opacity: .75; line-height: 1; }
+/* pouco espaço (partner): os dois contadores têm prioridade sobre a legenda */
+.cd-seat.me.two .cd-sub { display: none; }
 
 /* =========================================================
    MENUS NA HORIZONTAL (3 a 6 jogadores) — sem barra de rolagem

@@ -10,7 +10,7 @@ Feito por **Lushotology**.
 - De 2 a 6 jogadores, com vida inicial de 20, 30 ou 40
 - Disposição 2 × 2 (J1 e J3 embaixo, J2 e J4 em cima) ou 1 · 2 · 1 com 4 jogadores; cada jogador fica virado para o seu lado da mesa
 - Toque na metade esquerda (−) ou direita (+) da área do jogador; segurar repete
-- Commander Damage com suporte a Partner (21 ou mais elimina); de 3 a 6 jogadores aparece como uma mesa em miniatura, com cada jogador no seu lugar
+- Commander Damage com suporte a Partner (21 ou mais elimina), incluindo o dano do próprio comandante (quando ele é roubado); de 3 a 6 jogadores aparece como uma mesa em miniatura, com cada jogador no seu lugar
 - Veneno opcional (liga em Mesa): ícone em cada jogador, toque +1 e segurar −1 (10 elimina); marcador de Monarca
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)

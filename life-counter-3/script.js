@@ -57,7 +57,7 @@ const I18N = {
     pickDie: "Escolha um dado de 2 a 1000 lados", rolling: "Rolando d{s}…", goesFirst: "Jogador {n} começa!",
     noWake: "Este aparelho não suporta essa função",
     poison: "Veneno", poisonHint: "Toque no ícone: +1 · segure: −1", poisonToast: "Veneno {p}: {v}", poisonAria: "Veneno: jogador {n}",
-    takingDamage: "Recebendo dano", lifeWord: "Vida",
+    ownCmd: "Próprio comandante", ownShort: "Próprio", lifeWord: "Vida",
     default: "Padrão", artTitle: "Imagem e cor — Jogador {n}",
     applied: "{name} aplicada ao Jogador {n}", imageApplied: "Imagem aplicada ao Jogador {n}",
     imageRemoved: "Imagem removida", imageFail: "Não consegui abrir essa imagem",
@@ -100,7 +100,7 @@ const I18N = {
     pickDie: "Pick a die with 2 to 1000 sides", rolling: "Rolling d{s}…", goesFirst: "Player {n} goes first!",
     noWake: "This device doesn't support this feature",
     poison: "Poison", poisonHint: "Tap the icon: +1 · hold: −1", poisonToast: "Poison {p}: {v}", poisonAria: "Poison: player {n}",
-    takingDamage: "Taking damage", lifeWord: "Life",
+    ownCmd: "Own commander", ownShort: "Own", lifeWord: "Life",
     default: "Default", artTitle: "Image and color — Player {n}",
     applied: "{name} applied to Player {n}", imageApplied: "Image applied to Player {n}",
     imageRemoved: "Image removed", imageFail: "Couldn't open that image",
@@ -527,8 +527,8 @@ function isDead(id) {
   if (game.lives[id] <= 0) return true;
   if (poisonOn && game.poison[id] >= 10) return true;
   // 21 de um mesmo comandante; o 2º comandante (partner) só conta se ativado
+  // inclui o próprio comandante (s === id): ele pode ser roubado e atacar o dono
   for (let s = 0; s < game.players; s++) {
-    if (s === id) continue;
     const [a, b] = game.commander[id][s];
     if (a >= 21 || (game.partner[s] && b >= 21)) return true;
   }
@@ -575,10 +575,10 @@ function updatePlayer(id, bump) {
 
   const cmd = [];
   for (let s = 0; s < game.players; s++) {
-    if (s === id) continue;
     const [a, b] = game.commander[id][s];
     const two = game.partner[s];
-    if (a > 0 || (two && b > 0)) cmd.push(`J${s + 1}: ${two ? a + "/" + b : a}`);
+    const who = s === id ? t("ownShort") : "J" + (s + 1);
+    if (a > 0 || (two && b > 0)) cmd.push(`${who}: ${two ? a + "/" + b : a}`);
   }
   cell.querySelector(".cmd").textContent = cmd.length ? t("commander") + " · " + cmd.join("  ") : "";
   const pv = game.poison[id];
@@ -823,7 +823,8 @@ function renderHistory() {
     const time = new Date(h.t).toLocaleTimeString(lang === "en" ? "en-US" : "pt-BR", { hour: "2-digit", minute: "2-digit" });
     if (h.type === "cmd") {
       const who = h.slot === 1 ? " (Cmdr 2)" : (game.partner[h.from] ? " (Cmdr 1)" : "");
-      left.textContent = `${time} · ${t("playerShort")}${h.p + 1} ← ${t("commanderLower")} ${t("playerShort")}${h.from + 1}${who}`;
+      const source = h.from === h.p ? t("ownCmd").toLowerCase() : `${t("commanderLower")} ${t("playerShort")}${h.from + 1}`;
+      left.textContent = `${time} · ${t("playerShort")}${h.p + 1} ← ${source}${who}`;
       right.textContent = `${h.d > 0 ? "+" : "−"}${Math.abs(h.d)} (${h.total})`;
     } else if (h.type === "poison") {
       left.textContent = `${time} · ☠ ${t("poison")} ${t("playerShort")}${h.p + 1}`;
@@ -909,13 +910,15 @@ function renderCommander() {
 
   // 2 jogadores: lista simples, como sempre foi
   if (game.players <= 2) {
-    for (let s = 0; s < game.players; s++) {
-      if (s === player) continue;
+    const sources = [...Array(game.players).keys()].filter(s => s !== player).concat(player);
+    for (const s of sources) {
+      const own = s === player;
+      const name = own ? t("ownCmd") : `${t("player")} ${s + 1}`;
       if (game.partner[s]) {
-        box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 1`, player, s, 0, partnerChip(s)));
-        box.appendChild(cdRow(`${t("player")} ${s + 1} · Cmdr 2`, player, s, 1, null));
+        box.appendChild(cdRow(`${name} · Cmdr 1`, player, s, 0, partnerChip(s)));
+        box.appendChild(cdRow(`${name} · Cmdr 2`, player, s, 1, null));
       } else {
-        box.appendChild(cdRow(t("fromPlayer", { n: s + 1 }), player, s, 0, partnerChip(s)));
+        box.appendChild(cdRow(own ? name : t("fromPlayer", { n: s + 1 }), player, s, 0, partnerChip(s)));
       }
     }
     return;
@@ -942,48 +945,48 @@ function renderCommander() {
     inner.className = "cd-in";
     const short = t("playerShort") + (s + 1);
 
-    if (s === player) {
-      // quem está recebendo o dano
-      seat.classList.add("me");
-      inner.innerHTML = `<b class="cd-name">${short}</b>
-        <span class="cd-sub">${t("takingDamage")}</span>
-        <span class="cd-life">${t("lifeWord")} ${game.lives[s]}</span>`;
-    } else {
-      seat.classList.add("has-color");
-      const head = document.createElement("div");
-      head.className = "cd-head";
-      const nm = document.createElement("b");
-      nm.className = "cd-name";
-      nm.textContent = short;
-      head.append(nm, partnerChip(s));
-      inner.appendChild(head);
+    const own = s === player;                      // lugar de quem está recebendo o dano
+    seat.classList.add(own ? "me" : "has-color");
+    const slots = game.partner[s] ? [0, 1] : [0];
+    if (slots.length > 1) seat.classList.add("two");
 
-      const slots = game.partner[s] ? [0, 1] : [0];
-      if (slots.length > 1) seat.classList.add("two");
-      slots.forEach(slot => {
-        const v = game.commander[player][s][slot];
-        if (v >= 21) seat.classList.add("lethal");
-        const line = document.createElement("div");
-        line.className = "cd-line";
-        if (slots.length > 1) {
-          const tag = document.createElement("span");
-          tag.className = "cd-slot";
-          tag.textContent = slot + 1;
-          line.appendChild(tag);
-        }
-        const controls = document.createElement("div");
-        controls.className = "cd-controls";
-        controls.innerHTML = `
-          <button type="button" aria-label="${t("decrease")}">−</button>
-          <b>${v}</b>
-          <button type="button" aria-label="${t("increase")}">+</button>`;
-        const [minus, plus] = controls.querySelectorAll("button");
-        minus.addEventListener("click", () => changeCommander(player, s, slot, -1));
-        plus.addEventListener("click", () => changeCommander(player, s, slot, 1));
-        line.appendChild(controls);
-        inner.appendChild(line);
-      });
+    const head = document.createElement("div");
+    head.className = "cd-head";
+    const nm = document.createElement("b");
+    nm.className = "cd-name";
+    nm.textContent = own ? `${short} · ♥ ${game.lives[s]}` : short;
+    head.append(nm, partnerChip(s));
+    inner.appendChild(head);
+
+    if (own) {
+      const sub = document.createElement("span");
+      sub.className = "cd-sub";
+      sub.textContent = t("ownCmd");
+      inner.appendChild(sub);
     }
+    slots.forEach(slot => {
+      const v = game.commander[player][s][slot];
+      if (v >= 21) seat.classList.add("lethal");
+      const line = document.createElement("div");
+      line.className = "cd-line";
+      if (slots.length > 1) {
+        const tag = document.createElement("span");
+        tag.className = "cd-slot";
+        tag.textContent = slot + 1;
+        line.appendChild(tag);
+      }
+      const controls = document.createElement("div");
+      controls.className = "cd-controls";
+      controls.innerHTML = `
+        <button type="button" aria-label="${t("decrease")}">−</button>
+        <b>${v}</b>
+        <button type="button" aria-label="${t("increase")}">+</button>`;
+      const [minus, plus] = controls.querySelectorAll("button");
+      minus.addEventListener("click", () => changeCommander(player, s, slot, -1));
+      plus.addEventListener("click", () => changeCommander(player, s, slot, 1));
+      line.appendChild(controls);
+      inner.appendChild(line);
+    });
     seat.appendChild(inner);
     table.appendChild(seat);
   }
@@ -1514,4 +1517,4 @@ function init() {
   if (wakeLockEnabled) applyWakeLock(true);
 }
 
-init();                                             
+init();
