@@ -24,6 +24,12 @@ function renderSetup() {
 $("durIn").onchange = () => { S.dur = clamp(Math.round(+$("durIn").value) || 120, 20, 3600); $("durIn").value = S.dur; saveS(); };
 $("pickA").onclick = () => openPicker("Time 1", id => { setup.A = id; setup.kitA = null; renderSetup(); });
 $("pickB").onclick = () => openPicker("Time 2", id => { setup.B = id; setup.kitB = null; renderSetup(); });
+/* sorteia um time (diferente do adversário) */
+["A", "B"].forEach(k => $("dice" + k).onclick = () => {
+  const other = setup[k === "A" ? "B" : "A"];
+  setup[k] = pick(Object.values(BLOCKS).flatMap(b => b.ids).filter(id => id !== other && id !== setup[k])); setup["kit" + k] = null;
+  sfx.click(); saveSetup(); renderSetup();
+});
 ["A", "B"].forEach((k, i) => $("kit" + k + "Btn").onclick = () => openKit(setup[k], i === 1, setup["kit" + k], kit => { setup["kit" + k] = kit; saveSetup(); renderSetup(); }));
 $("goMatch").onclick = () => {
   sfx.unlock(); saveSetup();
@@ -38,7 +44,7 @@ function startMatch(o) {
   const m = Object.assign({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch }, o.opts);
   const km = o.km || o.ctrl.map(c => c === "human" && m.keeper === "manual");
   view.pitch = m.pitch;
-  game = new Match({ kits: o.kits, t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
+  game = new Match({ agg: o.agg, kits: o.kits, t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
   game.online = o.kind === "online"; game.local = game.online ? o.local : null;
   $("pRestart").classList.toggle("hide", game.online); $("pSettings").classList.toggle("hide", game.online);
   hideAllScreens(); hideOver("s-pause"); hideOver("s-result");
@@ -54,14 +60,15 @@ function leaveGame() {
 }
 function finishMatch(r) {
   const o = curMatch, T = game.teams, g = game;
-  if (o.kind === "champ") { Champ.record(champ, o.fix, r); save("fb_champ", champ); }
+  if (o.kind === "champ") { Champ.record(champ, o.fix, r); persist(); }
   $("resTitle").textContent = o.kind === "champ" ? Champ.compName(champ) + " · " + o.label : "Fim de jogo";
   const w = r.winner;
   $("resWinner").classList.toggle("hide", w < 0);
   if (w >= 0) $("resWinner").innerHTML = `${kitHTML(T[w], w === 1, "xl")}<h2>${esc(T[w].name)}</h2>`;
   $("resScore").textContent = r.score[0] + " × " + r.score[1];
   $("resTeams").innerHTML = `${esc(T[0].name)} × ${esc(T[1].name)}` + (r.pen ? `<br>Pênaltis: ${r.pen[0]} × ${r.pen[1]}` : r.sd ? "<br>Decidido na morte súbita" : r.et && w >= 0 ? "<br>Decidido na prorrogação" : "");
-  $("resMsg").textContent = w < 0 ? "Empate" : "Vitória!";
+  $("resMsg").textContent = w < 0 ? "Empate" : o.agg ? "Classificado!" : "Vitória!";
+  if (o.agg) $("resTeams").insertAdjacentHTML("beforeend", `<br>Agregado: ${r.score[0] + o.agg[0]} × ${r.score[1] + o.agg[1]}`);
   const B = $("resBtns"); B.innerHTML = "";
   const add = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = txt; b.onclick = fn; B.appendChild(b); };
   if (o.kind === "online") { net.matchEnded(r); add("Voltar à sala", "pri", () => { hideOver("s-result"); leaveGame(); net.showLobby(); }); add("Sair da sala", "", () => { hideOver("s-result"); leaveGame(); net.leave(); }); }

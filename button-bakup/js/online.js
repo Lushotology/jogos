@@ -14,6 +14,9 @@ const net = (() => {
   const send = m => { if (conn && conn.open) conn.send(m); };
   const slug = s => norm(s).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const validTeam = (id, f) => Object.prototype.hasOwnProperty.call(TEAMS, id) ? id : f;
+  /* times criados pelo jogador viajam com nome e cores */
+  const defOf = id => /^MY\./.test(id) && TEAMS[id] ? { id, name: TEAMS[id].name, c1: TEAMS[id].c1, c2: TEAMS[id].c2, style: TEAMS[id].style, skill: TEAMS[id].skill } : null;
+  const learn = d => { if (d && /^MY\.[a-z0-9]{1,12}$/.test(d.id) && !myTeams.some(t => t.id === d.id)) putTeam(d.id, d); };
 
   function loadLib() {
     if (window.Peer) return Promise.resolve();
@@ -97,7 +100,7 @@ const net = (() => {
       const refuse = why => { c.send({ t: "no", why }); setTimeout(() => c.close(), 500); };
       if (conn) return refuse("A sala já está cheia.");
       if (byName && d.pass !== pass) return refuse("Senha incorreta.");
-      conn = c; room.guest = validTeam(d.team, "SEL.arg"); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit);
+      conn = c; learn(d.def); room.guest = validTeam(d.team, "SEL.arg"); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit);
       renderLobby(); sendRoom();
     });
     c.on("close", () => {
@@ -129,9 +132,9 @@ const net = (() => {
       reset(); msg(e && e.type === "unavailable-id" ? "Já existe uma sala com esse nome. Escolha outro." : "Não foi possível criar a sala. Verifique a internet.");
     }
   }
-  function sendRoom() { if (role === "host") send({ t: "room", host: room.host, hostKit: room.hostKit, o: room.o }); }
+  function sendRoom() { if (role === "host") send({ t: "room", def: defOf(room.host), host: room.host, hostKit: room.hostKit, o: room.o }); }
   function hostData(d) {
-    if (d.t === "team") { room.guest = validTeam(d.team, room.guest); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit); renderLobby(); }
+    if (d.t === "team") { learn(d.def); room.guest = validTeam(d.team, room.guest); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit); renderLobby(); }
     else if (!game || !game.online) return;
     else if (d.t === "hold") api.guestHold = !!d.on;
     else if (d.t === "flick") {
@@ -144,7 +147,7 @@ const net = (() => {
   }
   function start() {
     if (role !== "host" || !conn || !room.guest) return;
-    const o = room.o, m = { t: "start", a: room.host, b: room.guest, kits: [room.hostKit, room.guestKit], o, gk: room.guestKeeper };
+    const o = room.o, m = { t: "start", defs: [defOf(room.host), defOf(room.guest)], a: room.host, b: room.guest, kits: [room.hostKit, room.guestKit], o, gk: room.guestKeeper };
     send(m); api.guestHold = false;
     launch(m, 0);
     const events0 = game.processEvents.bind(game);      // copia os sons para o convidado
@@ -177,7 +180,7 @@ const net = (() => {
       if (my !== attempt) return;
       if (next >= ids.length) return fail("Sala não encontrada.");
       const c = peer.connect(ids[next++], { reliable: true });
-      c.on("open", () => { conn = c; c.send({ t: "hello", pass: p, team: setup.B, keeper: S.keeper, kit: cleanKit(myKit) }); });
+      c.on("open", () => { conn = c; c.send({ t: "hello", pass: p, def: defOf(setup.B), team: setup.B, keeper: S.keeper, kit: cleanKit(myKit) }); });
       c.on("data", d => { if (my === attempt && d) guestData(d); });
       c.on("close", () => { if (my === attempt && c === conn) api.leave("A sala foi encerrada."); });
     };
@@ -188,10 +191,12 @@ const net = (() => {
   function guestData(d) {
     if (d.t === "no") return api.leave(d.why);
     if (d.t === "room") {
+      learn(d.def);
       const first = !room;
       room = { host: validTeam(d.host, "SEL.bra"), hostKit: cleanKit(d.hostKit), guest: room ? room.guest : setup.B, guestKit: room ? room.guestKit : cleanKit(myKit), o: d.o };
       if (first) { msg(""); api.showLobby(); } else renderLobby();
     } else if (d.t === "start") {
+      (d.defs || []).forEach(learn);
       d.a = validTeam(d.a, "SEL.bra"); d.b = validTeam(d.b, "SEL.arg");
       hideOver("s-result"); if (game) leaveGame();
       launch(d, 1); lastState = performance.now();
@@ -256,14 +261,14 @@ const net = (() => {
     else {
       const o = room.o, pt = PITCH_OPTS.find(x => x.v === o.pitch);
       $("lOpts").innerHTML = `<div class="card sub">${+o.qty}×${+o.qty}, ${fmtTime(+o.dur)} de jogo, ${o.tie ? "prorrogação e morte súbita" : "empate vale"}, gramado ${pt ? pt.t.toLowerCase() : ""}.</div><div class="lab">Seu goleiro</div><div class="seg" id="lKeep"></div>`;
-      segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", team: room.guest, keeper: v, kit: room.guestKit }); });
+      segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", def: defOf(room.guest), team: room.guest, keeper: v, kit: room.guestKit }); });
     }
     $("lStart").classList.toggle("hide", !host);
     $("lStart").textContent = "▶ Começar partida"; $("lStart").disabled = !(conn && room.guest);
   }
   /* avisa o outro lado sobre meu time e uniforme */
   function publish() {
-    if (role === "host") sendRoom(); else send({ t: "team", team: room.guest, keeper: S.keeper, kit: room.guestKit });
+    if (role === "host") sendRoom(); else send({ t: "team", def: defOf(room.guest), team: room.guest, keeper: S.keeper, kit: room.guestKit });
     renderLobby();
   }
   function setMyKit(kit) {

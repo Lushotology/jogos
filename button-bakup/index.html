@@ -37,7 +37,9 @@
   <button class="btn pri hide" id="mContinue"></button>
   <button class="btn" id="mExhibit">⚽ Exibição</button>
   <button class="btn" id="mChamp">🏆 Campeonatos</button>
+  <button class="btn" id="mCareer">💼 Modo carreira</button>
   <button class="btn" id="mOnline">🌐 Jogar online</button>
+  <button class="btn" id="mTeams">👕 Meus times</button>
   <div class="row"><button class="btn" id="mSettings">⚙️ Configurações</button><button class="btn" id="mHelp">❓ Como jogar</button></div>
 </div></section>
 
@@ -45,8 +47,8 @@
   <div class="top"><button class="back" data-back>←</button><h2>Exibição</h2></div>
   <div id="ctrlBox"><div class="lab">Quem joga</div><div class="seg" id="ctrlSeg"><button data-v="ha">Jogador × IA</button><button data-v="hh">Jogador × Jogador</button><button data-v="aa">IA × IA</button></div></div>
   <div class="lab">Times</div>
-  <div class="teamrow"><button class="teambtn" id="pickA"></button><button class="kitbtn" id="kitABtn">👕<small>Uniforme</small></button></div>
-  <div class="teamrow"><button class="teambtn" id="pickB"></button><button class="kitbtn" id="kitBBtn">👕<small>Uniforme</small></button></div>
+  <div class="teamrow"><button class="teambtn" id="pickA"></button><button class="kitbtn" id="diceA" aria-label="Sortear time">🎲<small>Sortear</small></button><button class="kitbtn" id="kitABtn">👕<small>Uniforme</small></button></div>
+  <div class="teamrow"><button class="teambtn" id="pickB"></button><button class="kitbtn" id="diceB" aria-label="Sortear time">🎲<small>Sortear</small></button><button class="kitbtn" id="kitBBtn">👕<small>Uniforme</small></button></div>
   <div class="lab">Botões por time (sem contar o goleiro)</div><div class="seg" id="qtySeg"></div>
   <div class="lab">Duração</div><div class="seg" id="durSeg"></div>
   <div class="row hide" id="durCustom"><input type="number" id="durIn" min="20" max="3600" inputmode="numeric" placeholder="segundos"><span class="sub">segundos (20 a 3600)</span></div>
@@ -64,7 +66,40 @@
 <section class="screen" id="s-champs"><div class="wrap">
   <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Campeonatos</h2></div>
   <button class="btn pri tall" id="chNew"><span>🏆 Novo torneio<small>Escolha o campeonato e o time</small></span></button>
+  <button class="btn tall" id="chCreate"><span>🛠️ Criar torneio<small>Seus times, seu formato</small></span></button>
   <button class="btn tall" id="chContinue"><span>▶️ Continuar torneio<small id="chContinueInfo"></small></span></button>
+</div></section>
+
+<section class="screen" id="s-create"><div class="wrap">
+  <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Criar torneio</h2></div>
+  <input type="text" id="tName" maxlength="24" placeholder="Nome do torneio" autocomplete="off">
+  <div class="lab">Formato</div><div class="seg" id="tType"></div>
+  <div class="lab">Quantos times</div><div class="seg" id="tSize"></div>
+  <div class="lab" id="tLegsLab"></div><div class="seg" id="tLegs"></div>
+  <button class="btn pri" id="tNext">Escolher participantes</button>
+</div></section>
+
+<section class="screen fit" id="s-multi"><div class="wrap">
+  <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2 id="multiTitle">Participantes</h2><input type="search" id="multiQ" placeholder="Buscar nome…" autocomplete="off"></div>
+  <div class="grid" id="multiGrid"></div>
+  <div class="row multibar"><button class="btn sm" id="multiFill">🎲 Completar</button><button class="btn sm" id="multiClear">Limpar</button><button class="btn sm pri" id="multiGo">Continuar</button></div>
+</div></section>
+
+<section class="screen" id="s-teamsmy"><div class="wrap">
+  <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Meus times</h2></div>
+  <div id="myList" class="stack"></div>
+  <div class="card stack">
+    <h3 id="myFormTitle">Novo time</h3>
+    <input type="text" id="myName" maxlength="18" placeholder="Nome do time" autocomplete="off">
+    <button class="teambtn" id="myKit"></button>
+    <div class="lab">Força do time</div><div class="seg" id="mySkill"></div>
+    <button class="btn pri" id="mySave">Salvar time</button>
+  </div>
+</div></section>
+
+<section class="screen" id="s-career"><div class="wrap">
+  <div class="top"><button class="back" id="careerBack" aria-label="Voltar">←</button><h2>Modo carreira</h2></div>
+  <div id="careerBody" class="stack"></div>
 </div></section>
 
 <section class="screen" id="s-comps"><div class="wrap">
@@ -165,7 +200,7 @@
     <h3>Mata-mata</h3><p>Empate vai para a prorrogação de 1 minuto. Se continuar empatado, começa a morte súbita: sem limite de tempo, o próximo gol decide.</p>
     <h3>Uniformes</h3><p>O time da casa (esquerda) usa o botão tradicional; o visitante joga de listrado.</p>
     <h3>Online</h3><p>Uma pessoa cria a sala e passa o código (ou o nome e a senha). Quem cria joga na esquerda. Os dois precisam de internet e devem manter o jogo aberto.</p>
-    <h3>Campeonatos</h3><p>Você joga as partidas do seu time; as demais são simuladas. Seu progresso é salvo automaticamente.</p>
+    <h3>Campeonatos</h3><p>Copa do Brasil e torneios de clubes continentais têm ida e volta, com final em jogo único. Se o agregado empatar no jogo de volta, há prorrogação e morte súbita.</p><p>Você joga as partidas do seu time; as demais são simuladas. Seu progresso é salvo automaticamente.</p>
   </div>
 </div></section>
 
@@ -210,6 +245,7 @@
 <script src="js/utils.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data/teams.js"></script>
+<script src="js/data/myteams.js"></script>
 <script src="js/data/competitions.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/physics.js"></script>
@@ -223,6 +259,8 @@
 <script src="js/ui/match.js"></script>
 <script src="js/ui/bracket.js"></script>
 <script src="js/ui/champ.js"></script>
+<script src="js/ui/create.js"></script>
+<script src="js/ui/career.js"></script>
 <script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -4,15 +4,17 @@
 const grids = [];
 const refreshGrids = () => requestAnimationFrame(() => grids.forEach(g => g.draw()));
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const FLAG = { SEL: "globe", BRA_A: "bra", BRA_B: "bra", BRA_O: "bra", ARG: "arg", SULA: "sam", ENG: "eng", ESP: "esp", ITA: "ita", GER: "ger", FRA: "fra", EUR: "eur" };
+const FLAG = { SEL: "globe", BRA_A: "bra", BRA_B: "bra", BRA_C: "bra", MUN: "globe", MY: "globe", ARG: "arg", SULA: "sam", ENG: "eng", ESP: "esp", ITA: "ita", GER: "ger", FRA: "fra", EUR: "eur" };
 const flagImg = k => `<img class="flag" src="img/comps/${FLAG[k]}.png" alt="">`;
 
 function TeamGrid(root, search, onPick) {
   root.innerHTML = `<div class="gbar"><button class="gsel"></button><div class="gextra"></div><button class="gnav" data-d="-1" aria-label="Página anterior">‹</button><span class="gpage"></span><button class="gnav" data-d="1" aria-label="Próxima página">›</button></div><div class="garea"></div>`;
   const sel = root.querySelector(".gsel"), area = root.querySelector(".garea"), label = root.querySelector(".gpage");
   let groups = [], cur = 0, page = 0, menu = false, x0 = null, moved = false;
+  let marked = null;                     // seleção múltipla: id -> "", "sel" ou "sel me"
   const api = {
     extra: root.querySelector(".gextra"),
+    mark(fn) { marked = fn; },
     set(list) { groups = list; cur = 0; page = 0; menu = false; search.value = ""; api.draw(); },
     draw() {
       if (!area.clientWidth || !groups.length) return;
@@ -30,7 +32,7 @@ function TeamGrid(root, search, onPick) {
       const per = cols * rows, pages = Math.max(1, Math.ceil(ids.length / per));
       page = clamp(page, 0, pages - 1);
       area.className = "garea"; area.style.gridTemplateColumns = `repeat(${cols},1fr)`;
-      area.innerHTML = ids.slice(page * per, page * per + per).map(id => `<button class="tcell" data-id="${id}">${kitHTML(TEAMS[id], false, "md")}<span>${esc(TEAMS[id].name)}</span></button>`).join("") || `<p class="sub">Nenhum time encontrado.</p>`;
+      area.innerHTML = ids.slice(page * per, page * per + per).map(id => `<button class="tcell ${marked ? marked(id) : ""}" data-id="${id}">${kitHTML(TEAMS[id], false, "md")}<span>${esc(TEAMS[id].name)}</span></button>`).join("") || `<p class="sub">Nenhum time encontrado.</p>`;
       label.textContent = (page + 1) + "/" + pages;
     }
   };
@@ -60,8 +62,8 @@ const groupsOf = ids => BLOCK_ORDER.map(k => ({ key: k, label: BLOCKS[k].label, 
 
 let pickCb = null;
 const picker = TeamGrid($("teamGrid"), $("teamQ"), id => { const cb = pickCb; pickCb = null; back(); cb && cb(id); });
-function openPicker(title, cb) {
+function openPicker(title, cb, keys) {
   pickCb = cb; $("teamsTitle").textContent = title;
-  go("s-teams"); picker.set(BLOCK_ORDER.map(k => ({ key: k, label: BLOCKS[k].label, ids: BLOCKS[k].ids })));
+  go("s-teams"); picker.set((keys ? keys.filter(k => BLOCKS[k]) : BLOCK_ORDER).map(k => ({ key: k, label: BLOCKS[k].label, ids: BLOCKS[k].ids })));
 }
 window.addEventListener("resize", refreshGrids);

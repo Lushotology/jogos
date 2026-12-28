@@ -188,7 +188,7 @@ class Match {
   /* ---------- fim do tempo, prorrogação, pênaltis ---------- */
   endRegulation() {
     this.ai = null; this.aim = null;
-    const tie = this.score[0] === this.score[1];
+    const tie = this.total(0) === this.total(1);
     if (tie && this.cfg.needWinner && TIE_RULE === "suddenDeath") {
       if (this.phase === "reg") {
         this.phase = "extra"; this.timeLeft = EXTRA_TIME; this.timeUp = false; this.wentExtra = true;
@@ -214,7 +214,7 @@ class Match {
     const pen = this.pen ? this.pen.sc.slice() : null;
     let winner = -1;
     if (pen) winner = pen[0] > pen[1] ? 0 : 1;
-    else if (this.score[0] !== this.score[1]) winner = this.score[0] > this.score[1] ? 0 : 1;
+    else if (this.total(0) !== this.total(1) && (this.cfg.needWinner || !this.cfg.agg)) winner = this.total(0) > this.total(1) ? 0 : 1;
     this.result = { score: this.score.slice(), pen, winner, et: !!this.wentExtra, sd: !!this.wentSudden };
     this.setBanner("Fim de jogo", winner >= 0 ? "Vitória: " + this.teams[winner].name : "Empate", 1.6);
     sfx.whistle(); if (winner >= 0) sfx.win();
@@ -284,6 +284,8 @@ class Match {
     this.particles = this.particles.filter(p => p.t < p.life);
   }
   /* para HUD */
-  periodLabel() { return this.phase === "sudden" ? "Morte súbita" : this.phase === "extra" ? "Prorrogação" : this.phase === "pens" ? "Pênaltis" : ""; }
+  /* gols somados ao jogo de ida, quando houver */
+  total(i) { return this.score[i] + (this.cfg.agg ? this.cfg.agg[i] : 0); }
+  periodLabel() { const agg = this.cfg.agg ? "Agr. " + this.total(0) + "×" + this.total(1) : ""; return this.phase === "reg" && agg ? agg : this.phase === "sudden" ? "Morte súbita" : this.phase === "extra" ? "Prorrogação" : this.phase === "pens" ? "Pênaltis" : ""; }
   setPaused(p) { this.paused = p; }
 }

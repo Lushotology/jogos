@@ -54,3 +54,12 @@ Conexão direta entre os dois celulares (WebRTC) usando a biblioteca PeerJS 1.5.
 
 ## Saves
 Os saves usam `localStorage` do endereço onde o jogo está. Um torneio salvo na versão antiga só aparece se a nova for publicada no mesmo endereço.
+
+## Versão 7
+- **Ida e volta:** Copa do Brasil, Libertadores, Sul-Americana, Champions e Europa League (grupos e mata-mata), com final em jogo único. Sem gol qualificado fora.
+- Champions e Europa League usam o formato simplificado de grupos (o torneio real tem fase de liga).
+- **Série C 2027:** 24 clubes, turno único, 8 melhores em dois grupos, campeões dos grupos na final e 2 de cada grupo sobem.
+- **Mundial de Clubes:** participantes, grupos e chaveamento de 2025.
+- **Criar torneio, Meus times e Modo carreira:** salvos no aparelho.
+- **Carreira:** 4 sobem e 4 caem entre A, B e C. Os 6 primeiros da A vão à Libertadores e do 7º ao 12º à Sul-Americana. Quem vence a Libertadores joga o Mundial no ano seguinte. Não há Série D.
+- Cores de clubes menores são aproximadas.

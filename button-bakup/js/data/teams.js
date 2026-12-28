@@ -110,15 +110,31 @@ BRA_B.stc|Santa Cruz|E30613|111111|FFFFFF|1
 BRA_B.sbe|São Bernardo|F2C300|111111||1
 BRA_B.spo|Sport|E30613|111111||2
 `);
-/* clubes fora das Séries A e B de 2027: seguem disponíveis para amistosos e saves antigos */
-BLK("BRA_O", "Brasil · Outros", "Brasil", `
-BRA_B.ame|América-MG|0B7A3E|111111||2
-BRA_B.ava|Avaí|1D4FA3|FFFFFF||1
-BRA_B.gua|Guarani|0B7A3E|FFFFFF||1
-BRA_B.pon|Ponte Preta|111111|FFFFFF||1
-BRA_B.pay|Paysandu|4AA8E0|FFFFFF||1
+BLK("BRA_C", "Brasil · Série C", "Brasil", `
+abc|ABC|111111|FFFFFF||2
 BRA_B.ama|Amazonas|F2C300|111111||1
+BRA_B.ame|América-MG|0B7A3E|111111||2
+anp|Anápolis|E30613|FFFFFF||1
+asa|ASA|111111|FFFFFF||1
+BRA_B.ava|Avaí|1D4FA3|FFFFFF||1
+bar|Barra|1D4FA3|F2C300||1
+bpb|Botafogo-PB|111111|FFFFFF|E30613|2
+bru|Brusque|F2C300|0B7A3E|E30613|2
+cax|Caxias|7B1E3A|FFFFFF||2
+fig|Figueirense|111111|FFFFFF||2
+flo|Floresta|0B7A3E|FFFFFF||1
+gam|Gama|0B7A3E|FFFFFF||1
+goa|Goiatuba|1D4FA3|FFFFFF||1
+BRA_B.gua|Guarani|0B7A3E|FFFFFF||1
 BRA_B.itu|Ituano|E30613|111111||1
+lon|Londrina|4AA8E0|FFFFFF||2
+mar|Maranhão|E30613|1D4FA3|FFFFFF|1
+nam|Nacional-AM|1D4FA3|FFFFFF||1
+BRA_B.pay|Paysandu|4AA8E0|FFFFFF||1
+BRA_B.pon|Ponte Preta|111111|FFFFFF||1
+ube|Uberlândia|0B7A3E|FFFFFF||1
+vre|Volta Redonda|F2C300|111111|FFFFFF|2
+ypi|Ypiranga|F2C300|0B7A3E||1
 `);
 BLK("ARG", "Argentina", "Argentina", `
 boc|Boca Juniors|0D3B8E|F2C300||5
@@ -279,6 +295,24 @@ sla|Slavia Praga|E30613|FFFFFF||2
 cop|FC Copenhague|FFFFFF|1D4FA3||2
 `);
 
+
+/* participantes do Mundial de Clubes 2025 que não estão nas outras listas */
+BLK("MUN", "Mundo · Outros clubes", "Mundo", `
+ahl|Al Ahly|E30613|FFFFFF||3
+mia|Inter Miami|F7B5CD|111111||3
+sea|Seattle Sounders|5D9741|005595||3
+auc|Auckland City|0A1F5C|FFFFFF||1
+esp|Espérance|C8102E|F2C300||2
+laf|Los Angeles FC|111111|C39E6D||3
+ura|Urawa Reds|E30613|FFFFFF|111111|3
+mty|Monterrey|0A1F5C|FFFFFF||3
+uls|Ulsan|1D4FA3|F2C300||2
+sun|Mamelodi Sundowns|F2C300|1D4FA3||3
+wyd|Wydad|E30613|FFFFFF||2
+ain|Al Ain|6B2C91|FFFFFF||2
+hil|Al Hilal|1D4FA3|FFFFFF||4
+pac|Pachuca|1D4FA3|FFFFFF|C8102E|3
+`);
 
 /* texto de contraste para escrever em cima de uma cor */
 function inkOn(hex) { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111" : "#fff"; }

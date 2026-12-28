@@ -91,8 +91,9 @@ function wakeOff() { try { wl && wl.release(); } catch (e) {} wl = null; }
 
 /* ---------- menu principal ---------- */
 function refreshMenu() {
+  champ = load("fb_champ", null);        // o torneio avulso salvo (a carreira fica à parte)
   const b = $("mContinue");
-  if (champ && champ.stage !== "done") { b.classList.remove("hide"); b.textContent = "▶ Continuar: " + Champ.compName(champ); } else b.classList.add("hide");
+  if (champ && champ.stage !== "done" && champ.teams.every(id => TEAMS[id])) { b.classList.remove("hide"); b.textContent = "▶ Continuar: " + Champ.compName(champ); } else b.classList.add("hide");
 }
 $("mContinue").onclick = () => openHub();
 $("mExhibit").onclick = () => openSetup();

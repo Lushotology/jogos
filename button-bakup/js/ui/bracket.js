@@ -8,7 +8,9 @@ function drawBracket(el, c) {
   const row = (f, id, away, g) => {
     if (!id) return `<div class="bt empty">A definir</div>`;
     const pen = f.pa != null ? ` <small>(${away ? f.pb : f.pa})</small>` : "";
-    return `<div class="bt ${f.done && f.w === id ? "w" : ""} ${id === c.user ? "me" : ""}">${kitHTML(TEAMS[id], away, "xs")}<span>${esc(TEAMS[id].name)}</span><b>${f.done && f.a && f.b ? g + pen : ""}</b></div>`;
+    const k = away ? 1 : 0;
+    const legs = f.legs === 2 && f.l1 ? `<small class="leg">${f.l1[k]}${f.done && f.l2 ? " " + f.l2[k] : ""}</small>` : "";
+    return `<div class="bt ${f.done && f.w === id ? "w" : ""} ${id === c.user ? "me" : ""}">${kitHTML(TEAMS[id], away, "xs")}<span>${esc(TEAMS[id].name)}</span>${legs}<b>${f.done && f.a && f.b ? g + pen : ""}</b></div>`;
   };
   let cards = "", lines = "", names = [];
   for (let r = 0; r < total; r++) {
