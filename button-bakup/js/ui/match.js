@@ -1,19 +1,16 @@
 "use strict";
 /* Partida avulsa, resultado, pausa e configurações */
 /* ---------- partida avulsa ---------- */
-const setup = { mode: "exhibit", ctrl: "ha", A: "SEL.bra", B: "SEL.arg" };
+const setup = { ctrl: "ha", A: "SEL.bra", B: "SEL.arg" };
 Object.assign(setup, load("fb_setup", {}));
 if (!TEAMS[setup.A] || !TEAMS[setup.B]) { setup.A = "SEL.bra"; setup.B = "SEL.arg"; }
 const saveSetup = () => save("fb_setup", { ctrl: setup.ctrl, A: setup.A, B: setup.B, kitA: setup.kitA, kitB: setup.kitB });
-function openSetup(mode) {
-  setup.mode = mode;
-  if (mode === "pvai") setup.ctrl = "ha"; else if (mode === "pvp") setup.ctrl = "hh"; else if (setup.ctrl === "pp") setup.ctrl = "ha";
-  $("setupTitle").textContent = mode === "exhibit" ? "Partida de exibição" : mode === "pvai" ? "Jogador × IA" : "Jogador × Jogador";
-  $("ctrlBox").classList.toggle("hide", mode !== "exhibit");
+function openSetup() {
+  if (!["ha", "hh", "aa"].includes(setup.ctrl)) setup.ctrl = "ha";
   renderSetup(); go("s-setup");
 }
 function renderSetup() {
-  segment($("ctrlSeg"), [{ v: "ha", t: "Humano × IA" }, { v: "hh", t: "Humano × Humano" }, { v: "aa", t: "IA × IA" }], setup.ctrl, v => { setup.ctrl = v; renderSetup(); });
+  segment($("ctrlSeg"), [{ v: "ha", t: "Jogador × IA" }, { v: "hh", t: "Jogador × Jogador" }, { v: "aa", t: "IA × IA" }], setup.ctrl, v => { setup.ctrl = v; renderSetup(); });
   const lab = s => s === 0 ? (setup.ctrl === "aa" ? "IA" : "Jogador 1") : (setup.ctrl === "hh" ? "Jogador 2" : "IA");
   ["A", "B"].forEach((k, i) => { const t = dressed(setup[k], setup["kit" + k]); $("pick" + k).innerHTML = `${kitHTML(t, i === 1)}<span><small>${setup.ctrl === "aa" ? "Time " + (i + 1) : lab(i)}</small><b>${esc(t.name)}</b><small>${esc(t.league)}</small></span>`; });
   segment($("qtySeg"), QTY_OPTS, S.qty, v => { S.qty = +v; saveS(); });

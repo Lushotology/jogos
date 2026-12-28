@@ -20,12 +20,12 @@ BLK("SEL", "Seleções", "Mundo", `
 bra|Brasil|F2D000|0B7A3E|1D4FA3|5
 arg|Argentina|7EC8F0|FFFFFF||5
 fra|França|1D3F8F|FFFFFF|E30613|5
-ger|Alemanha|FFFFFF|111111|E30613|4
+ger|Alemanha|111111|DD0000|FFCE00|4
 esp|Espanha|C8102E|F1BF00||5
-por|Portugal|7B1E3A|0B7A3E|F1BF00|4
-eng|Inglaterra|FFFFFF|1D3F8F|E30613|5
+por|Portugal|C8102E|0B7A3E|F1BF00|4
+eng|Inglaterra|FFFFFF|E30613|1D3F8F|5
 ita|Itália|1D5FC1|FFFFFF||4
-ned|Países Baixos|F28C00|111111||4
+ned|Países Baixos|F28C00|FFFFFF|1D3F8F|4
 uru|Uruguai|7EC8F0|111111||4
 col|Colômbia|F2C300|1D3F8F|E30613|4
 jpn|Japão|1D4FA3|FFFFFF|E30613|3
@@ -89,15 +89,15 @@ BRA_B.vnv|Vila Nova|E30613|FFFFFF||1
 BRA_A.vit|Vitória|E30613|111111||2
 `);
 BLK("BRA_B", "Brasil · Série B", "Brasil", `
-BRA_B.amg|Athletic-MG|0B7A3E|FFFFFF||1
+BRA_B.amg|Athletic-MG|111111|FFFFFF||1
 BRA_B.ago|Atlético-GO|E30613|111111||2
 BRA_A.bot|Botafogo|111111|FFFFFF||4
-BRA_B.bsp|Botafogo-SP|E30613|111111||1
+BRA_B.bsp|Botafogo-SP|E30613|111111|FFFFFF|1
 BRA_A.cea|Ceará|111111|FFFFFF||2
 BRA_B.cha|Chapecoense|0B7A3E|FFFFFF||1
 BRA_B.crb|CRB|E30613|FFFFFF||1
 BRA_B.cri|Criciúma|F2C300|111111||1
-BRA_B.cui|Cuiabá|F2C300|0B7A3E||2
+BRA_B.cui|Cuiabá|0B7A3E|F2C300||2
 BRA_B.fer|Ferroviária|7B1E3A|FFFFFF||1
 BRA_B.goi|Goiás|0B7A3E|FFFFFF||2
 BRA_B.iti|Inter de Limeira|111111|FFFFFF||1
@@ -105,7 +105,7 @@ BRA_A.int|Internacional|E30613|FFFFFF||4
 BRA_B.mga|Maringá|111111|F2C300||1
 BRA_B.nau|Náutico|E30613|FFFFFF||2
 BRA_B.ope|Operário-PR|111111|FFFFFF||1
-BRA_B.rem|Remo|1D4FA3|FFFFFF||1
+BRA_B.rem|Remo|0A1F5C|FFFFFF||1
 BRA_B.stc|Santa Cruz|E30613|111111|FFFFFF|1
 BRA_B.sbe|São Bernardo|F2C300|111111||1
 BRA_B.spo|Sport|E30613|111111||2
@@ -116,8 +116,8 @@ BRA_B.ame|América-MG|0B7A3E|111111||2
 BRA_B.ava|Avaí|1D4FA3|FFFFFF||1
 BRA_B.gua|Guarani|0B7A3E|FFFFFF||1
 BRA_B.pon|Ponte Preta|111111|FFFFFF||1
-BRA_B.pay|Paysandu|1D4FA3|FFFFFF||1
-BRA_B.ama|Amazonas|F2C300|0B7A3E||1
+BRA_B.pay|Paysandu|4AA8E0|FFFFFF||1
+BRA_B.ama|Amazonas|F2C300|111111||1
 BRA_B.itu|Ituano|E30613|111111||1
 `);
 BLK("ARG", "Argentina", "Argentina", `
@@ -220,7 +220,7 @@ bvb|Borussia Dortmund|FDE100|111111||4
 b04|Bayer Leverkusen|E32221|111111||5
 rbl|RB Leipzig|DD0741|FFFFFF||4
 vfb|VfB Stuttgart|FFFFFF|E32219||4
-sge|Eintracht Frankfurt|E1000F|111111||3
+sge|Eintracht Frankfurt|111111|E1000F|FFFFFF|3
 wob|Wolfsburg|65B32E|FFFFFF||3
 bmg|Borussia M'gladbach|FFFFFF|0B7A3E|111111|3
 scf|Freiburg|111111|E30613||3

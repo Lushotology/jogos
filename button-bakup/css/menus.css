@@ -166,4 +166,6 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
 .garea.menu{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .seg button{white-space:nowrap;padding-left:4px;padding-right:4px;min-width:0}
 #s-kit .row{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin:0}
-@media (max-height:500px){#s-menu #mOnline{grid-column:1/-1}}
+@media (max-height:500px){#s-menu #mExhibit{grid-column:1/-1}}
+.btn.room{text-align:left}
+#ctrlSeg button{white-space:normal;font-size:.85rem;line-height:1.2}

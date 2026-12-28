@@ -95,9 +95,7 @@ function refreshMenu() {
   if (champ && champ.stage !== "done") { b.classList.remove("hide"); b.textContent = "▶ Continuar: " + Champ.compName(champ); } else b.classList.add("hide");
 }
 $("mContinue").onclick = () => openHub();
-$("mExhibit").onclick = () => openSetup("exhibit");
-$("mPvAI").onclick = () => openSetup("pvai");
-$("mPvP").onclick = () => openSetup("pvp");
+$("mExhibit").onclick = () => openSetup();
 $("mChamp").onclick = () => { sfx.click(); renderChampMenu(); go("s-champs"); };
 $("mSettings").onclick = () => { renderSettings(); go("s-settings"); };
 $("mHelp").onclick = () => go("s-help");

@@ -35,17 +35,15 @@
 <section class="screen on" id="s-menu"><div class="wrap">
   <div class="logo"><div class="ball">⚽</div><h1>Futebol de Botão</h1><p>Puxe, solte e faça o gol</p></div>
   <button class="btn pri hide" id="mContinue"></button>
-  <button class="btn" id="mExhibit">Partida de exibição</button>
-  <button class="btn" id="mPvAI">Jogador × IA</button>
-  <button class="btn" id="mPvP">Jogador × Jogador</button>
+  <button class="btn" id="mExhibit">⚽ Exibição</button>
   <button class="btn" id="mChamp">🏆 Campeonatos</button>
   <button class="btn" id="mOnline">🌐 Jogar online</button>
   <div class="row"><button class="btn" id="mSettings">⚙️ Configurações</button><button class="btn" id="mHelp">❓ Como jogar</button></div>
 </div></section>
 
 <section class="screen" id="s-setup"><div class="wrap">
-  <div class="top"><button class="back" data-back>←</button><h2 id="setupTitle">Nova partida</h2></div>
-  <div id="ctrlBox"><div class="lab">Quem joga</div><div class="seg" id="ctrlSeg"><button data-v="ha">Humano × IA</button><button data-v="hh">Humano × Humano</button><button data-v="aa">IA × IA</button></div></div>
+  <div class="top"><button class="back" data-back>←</button><h2>Exibição</h2></div>
+  <div id="ctrlBox"><div class="lab">Quem joga</div><div class="seg" id="ctrlSeg"><button data-v="ha">Jogador × IA</button><button data-v="hh">Jogador × Jogador</button><button data-v="aa">IA × IA</button></div></div>
   <div class="lab">Times</div>
   <div class="teamrow"><button class="teambtn" id="pickA"></button><button class="kitbtn" id="kitABtn">👕<small>Uniforme</small></button></div>
   <div class="teamrow"><button class="teambtn" id="pickB"></button><button class="kitbtn" id="kitBBtn">👕<small>Uniforme</small></button></div>
@@ -90,9 +88,16 @@
 <section class="screen" id="s-online"><div class="wrap">
   <div class="top"><button class="back" data-back aria-label="Voltar">←</button><h2>Jogar online</h2></div>
   <div class="card stack">
+    <h3>Salas disponíveis</h3>
+    <div class="stack" id="roomList"></div>
+    <p class="sub" id="roomMsg" role="status"></p>
+    <button class="btn sm" id="roomRefresh">🔄 Atualizar lista</button>
+  </div>
+  <div class="card stack">
     <h3>Criar sala</h3>
     <input type="text" id="oName" maxlength="20" placeholder="Nome da sala (opcional)" autocomplete="off">
     <input type="text" id="oPass" maxlength="20" placeholder="Senha (obrigatória se der nome)" autocomplete="off">
+    <div class="sw on" id="oPublic"><span>Mostrar na lista de salas</span><i class="t"></i></div>
     <button class="btn pri" id="oCreate">Criar sala</button>
   </div>
   <div class="card stack">

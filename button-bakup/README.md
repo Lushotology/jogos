@@ -10,7 +10,7 @@ O PWA só instala e funciona offline se for servido por **HTTPS** (abrir o `inde
 
 Teste no computador: `python3 -m http.server` e abra `http://localhost:8000`.
 
-**Atualizações:** ao mudar qualquer arquivo, aumente a versão `CACHE` em `sw.js` (ex.: `v2`). Arquivo novo também precisa entrar na lista `FILES`.
+**Atualizações:** com internet, o app busca a versão publicada; sem internet, usa a cópia guardada. Arquivo novo precisa entrar na lista `FILES` de `sw.js` (e aumente a versão `CACHE`).
 
 ## Estrutura
 | Caminho | Conteúdo |
@@ -37,6 +37,7 @@ Na partida de exibição e na sala online, o botão 👕 abre o editor: 9 estilo
 
 ## Online
 Conexão direta entre os dois celulares (WebRTC) usando a biblioteca PeerJS 1.5.4, carregada da internet, e o servidor público gratuito do PeerJS para os jogadores se encontrarem.
+- "Salas disponíveis" mostra até 20 salas abertas no jogo. Salas com senha aparecem com cadeado; dá para desligar "Mostrar na lista de salas".
 - O código da sala basta para entrar; pelo nome, é preciso a senha.
 - O celular de quem cria a sala calcula o jogo: se ele sair do app, a partida congela.
 - Algumas redes móveis ou corporativas bloqueiam conexão direta; nesse caso tente Wi-Fi.

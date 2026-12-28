@@ -4,6 +4,8 @@
 const net = (() => {
   const LIB = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
   const PREFIX = "fbotao27-";
+  const SLOTS = 20;                         // vagas na lista pública de salas
+  let listed = true, browser = null, browseId = 0;
   let peers = [], conn = null, role = null, code = "", name = "", pass = "";
   let myKit = load("fb_netkit", null);
   let room = null, sendT = 0, events = [], lastState = 0, attempt = 0;
@@ -29,18 +31,62 @@ const net = (() => {
   api.leave = (text) => {
     if (game && game.online) leaveGame();
     reset(); hideOver("s-result"); hideOver("s-pause"); hideOver("s-kit");
-    stack.length = 0; stack.push("s-menu"); go("s-online", false); msg(text || "");
+    stack.length = 0; stack.push("s-menu"); go("s-online", false); msg(text || ""); browse();
   };
 
   /* ----- anfitrião ----- */
-  function listen(id) {
+  function listen(id, handler) {
     return new Promise((ok, fail) => {
       const p = new Peer(id); peers.push(p);
       p.on("open", ok);
       p.on("error", e => fail(e));
-      p.on("connection", c => accept(c, id));
+      p.on("connection", handler || (c => accept(c, id)));
       p.on("disconnected", () => { if (!p.destroyed) p.reconnect(); });
     });
+  }
+ /* responde a quem está montando a lista; sala com senha não revela o código */
+  function answerInfo(c) {
+    c.on("data", d => {
+      if (!d || d.t !== "info" || role !== "host" || !room) return;
+      c.send({ t: "info", name: name || "Sala de " + TEAMS[room.host].name, locked: !!name, code: name ? null : code, full: !!conn, qty: room.o.qty, dur: room.o.dur });
+    });
+  }
+  /* ocupa a primeira vaga livre da lista */
+  async function publishRoom(my) {
+    const first = Math.floor(Math.random() * SLOTS);
+    for (let i = 0; i < SLOTS && my === attempt; i++) {
+      try { await listen(PREFIX + "dir-" + (first + i) % SLOTS, answerInfo); return true; }
+      catch (e) { const p = peers.pop(); p && p.destroy(); if (!e || e.type !== "unavailable-id") break; }
+    }
+    return false;
+  }
+  function stopBrowse() { browseId++; if (browser) { try { browser.destroy(); } catch (e) {} browser = null; } }
+  async function browse() {
+    stopBrowse(); const my = browseId, list = $("roomList"), info = t => { $("roomMsg").textContent = t; };
+    list.innerHTML = ""; info("Procurando salas…");
+    try { await loadLib(); } catch (e) { return info("Sem conexão com a internet."); }
+    if (my !== browseId) return;
+    const p = browser = new Peer(), seen = new Set();
+    p.on("error", e => { if (my === browseId && e.type !== "peer-unavailable") info("Não foi possível buscar as salas."); });
+    p.on("open", () => {
+      for (let i = 0; i < SLOTS; i++) {
+        const c = p.connect(PREFIX + "dir-" + i, { reliable: true });
+        c.on("open", () => c.send({ t: "info" }));
+        c.on("data", d => { if (my === browseId && d && d.t === "info" && !seen.has(i)) { seen.add(i); addRoom(d); info(""); } });
+      }
+    });
+    setTimeout(() => { if (my !== browseId) return; if (!seen.size) info("Nenhuma sala disponível agora. Crie a sua!"); stopBrowse(); }, 5000);
+  }
+  function addRoom(d) {
+    const title = String(d.name).slice(0, 30), b = document.createElement("button");
+    b.className = "btn room"; b.disabled = !!d.full;
+    b.innerHTML = `<span>${d.locked ? "🔒 " : ""}${esc(title)}<small>${+d.qty}×${+d.qty} · ${fmtTime(+d.dur || 0)}${d.full ? " · cheia" : d.locked ? " · pede senha" : " · toque para entrar"}</small></span>`;
+    b.onclick = () => {
+      sfx.click();
+      if (d.locked) { $("jRoom").value = title; $("jPass").value = ""; $("jPass").focus(); msg("Digite a senha e toque em Entrar."); $("jPass").scrollIntoView({ block: "center" }); }
+      else { $("jRoom").value = String(d.code || ""); $("jPass").value = ""; join(); }
+    };
+    $("roomList").appendChild(b);
   }
   function accept(c, id) {
     c.on("data", d => {
@@ -64,7 +110,7 @@ const net = (() => {
   async function create() {
     name = $("oName").value.trim(); pass = $("oPass").value;
     if (name && (!slug(name) || !pass)) return msg("Para usar um nome, use letras ou números e defina uma senha.");
-    reset(); const my = attempt; msg("Criando sala…");
+    stopBrowse(); reset(); const my = attempt; msg("Criando sala…");
     try {
       await loadLib(); if (my !== attempt) return;
       const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -74,6 +120,9 @@ const net = (() => {
       await listen(PREFIX + "c-" + code.toLowerCase());
       if (name) await listen(PREFIX + "n-" + slug(name));
       if (my !== attempt) return;
+      const shown = listed && await publishRoom(my);
+      if (my !== attempt) return;
+      room.listed = shown;
       msg(""); api.showLobby();
     } catch (e) {
       if (my !== attempt) return;
@@ -114,7 +163,7 @@ const net = (() => {
   async function join() {
     const q = $("jRoom").value.trim(), p = $("jPass").value;
     if (!slug(q)) return msg("Digite o código ou o nome da sala.");
-    reset(); const my = attempt; msg("Procurando sala…");
+    stopBrowse(); reset(); const my = attempt; msg("Procurando sala…");
     try { await loadLib(); } catch (e) { return msg("Sem conexão com a internet."); }
     if (my !== attempt) return;
     role = "guest";
@@ -199,7 +248,7 @@ const net = (() => {
     if (!room) return;
     const host = role === "host";
     $("lInfo").innerHTML = host
-      ? `<p class="sub">Passe este código para o adversário</p><div class="code">${code}</div>${name ? `<p class="sub">Ou o nome “${esc(name)}” com a sua senha.</p>` : ""}`
+      ? `<p class="sub">Passe este código para o adversário</p><div class="code">${code}</div>${name ? `<p class="sub">Ou o nome “${esc(name)}” com a sua senha.</p>` : ""}<p class="sub">${room.listed ? "A sala aparece na lista de salas disponíveis." : "Sala fora da lista pública."}</p>`
       : `<p>Você entrou na sala. Escolha seu time e espere o anfitrião começar.</p>`;
     $("lMine").innerHTML = teamCard(host ? room.host : room.guest, !host, "Seu time (toque para trocar)", host ? room.hostKit : room.guestKit);
     $("lOther").innerHTML = teamCard(host ? room.guest : room.host, host, "Adversário", host ? room.guestKit : room.hostKit);
@@ -229,7 +278,9 @@ const net = (() => {
     setMyKit(null);
   });
   $("lKit").onclick = () => { if (room) openKit(role === "host" ? room.host : room.guest, role !== "host", role === "host" ? room.hostKit : room.guestKit, setMyKit); };
-  $("mOnline").onclick = () => { sfx.unlock(); sfx.click(); msg(""); go("s-online"); };
+  $("mOnline").onclick = () => { sfx.unlock(); sfx.click(); msg(""); go("s-online"); browse(); };
+  $("roomRefresh").onclick = () => { sfx.click(); browse(); };
+  $("oPublic").onclick = () => { listed = !listed; $("oPublic").classList.toggle("on", listed); sfx.click(); };
   $("oCreate").onclick = () => { sfx.unlock(); create(); };
   $("oJoin").onclick = () => { sfx.unlock(); join(); };
   $("lStart").onclick = () => { sfx.unlock(); start(); };
