@@ -186,7 +186,7 @@ class Match {
     this.ai = null; this.aim = null;
   }
 
-  /* ---------- fim do tempo, prorrogação, pênaltis ---------- */
+  /* ---------- fim do tempo, prorrogação, pênaltis (esquece isso ai parça...)---------- */
   endRegulation() {
     this.ai = null; this.aim = null;
     const tie = this.total(0) === this.total(1);
