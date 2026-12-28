@@ -2,11 +2,22 @@
 /* Telas, navegação, menu principal, tela cheia e orientação */
 let game = null, champ = load("fb_champ", null), curMatch = null, hudLast = {};
 const stack = [];
-/* botão do time em HTML; away = visitante (listrado), como no campo */
-const kitHTML = (t, away, cls) => {
-  const face = away ? `repeating-linear-gradient(90deg,${t.c1} 0 14.28%,${t.c2} 14.28% 28.57%)` : t.c1;
-  return `<i class="kit ${cls || ""}" style="background:${face};border-color:${away ? t.c1 : t.c2}"><i style="background:${t.c3 || t.c2}${away ? `;box-shadow:0 0 0 2px ${t.c1}` : ""}"></i></i>`;
-};
+/* botão do time em HTML: é o próprio desenho do campo; away = visitante */
+const kitCache = new Map();
+function kitURL(t, away) {
+  const key = [kitStyle(t, away), t.c1, t.c2, t.c3].join();
+  if (!kitCache.has(key)) {
+    const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 128;
+    const c = cv2.getContext("2d"); c.translate(64, 64); c.scale(2.3, 2.3);
+    drawButton(c, { x: -0.6, y: -1.2, r: 26, side: away ? 1 : 0 }, t, false, 0);
+    kitCache.set(key, cv2.toDataURL());
+  }
+  return kitCache.get(key);
+}
+const kitHTML = (t, away, cls) => `<i class="kit ${cls || ""}" style="background-image:url(${kitURL(t, away)})"></i>`;
+/* uniforme personalizado: só aceita estilo conhecido e cores #RRGGBB (também vale para dados vindos da rede) */
+const cleanKit = k => k && KIT_STYLES.some(s => s.v === k.style) && /^#[0-9a-f]{6}$/i.test(k.c1) && /^#[0-9a-f]{6}$/i.test(k.c2) ? { style: k.style, c1: k.c1, c2: k.c2 } : null;
+const dressed = (id, kit) => cleanKit(kit) ? Object.assign({}, TEAMS[id], cleanKit(kit), { c3: null }) : TEAMS[id];
 const dotsHTML = t => `<span class="dots">${[t.c1, t.c2, t.c3].filter(Boolean).map(c => `<i class="chip" style="background:${c}"></i>`).join("")}</span>`;
 const screens = () => document.querySelectorAll(".screen:not(.over)");
 

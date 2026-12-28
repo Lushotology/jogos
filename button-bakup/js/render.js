@@ -75,7 +75,8 @@ function drawPitch(c) {
     c.strokeRect(s === 0 ? 0 : FW - 170, CY - 210, 170, 420);             // grande área
     c.strokeRect(s === 0 ? 0 : FW - 70, CY - 110, 70, 220);               // pequena área
     c.beginPath(); c.arc(x0 + d * 120, CY, 5, 0, Math.PI * 2); c.fill();  // marca do pênalti
-    c.beginPath(); c.arc(x0 + d * 170, CY, 80, d > 0 ? -0.93 : Math.PI - 0.93, d > 0 ? 0.93 : Math.PI + 0.93); c.stroke();
+    const half = Math.acos((170 - 120) / 92), mid = d > 0 ? 0 : Math.PI;
+    c.beginPath(); c.arc(x0 + d * 120, CY, 92, mid - half, mid + half); c.stroke();   // meia-lua
     // gol + rede
     c.fillStyle = "rgba(10,25,15,.55)"; c.fillRect(s === 0 ? -GD : FW, CY - GH, GD, GH * 2);
     c.strokeStyle = NET; c.lineWidth = 1.2;
@@ -92,18 +93,36 @@ function drawPitch(c) {
   for (const p of POSTS) { c.beginPath(); c.arc(p[0], p[1], POST_R, 0, Math.PI * 2); c.fill(); }
 }
 
+const KIT_STYLES = [
+  { v: "classico", t: "Clássico" }, { v: "listras", t: "Listrado" }, { v: "faixas", t: "Faixas" }, { v: "diagonal", t: "Diagonal" }, { v: "metades", t: "Metades" },
+  { v: "xadrez", t: "Xadrez" }, { v: "peito", t: "Faixa no peito" }, { v: "cruz", t: "Cruz" }, { v: "gomos", t: "Gomos" }
+];
+/* sem personalização: casa usa o clássico e visitante joga listrado */
+const kitStyle = (T, away) => T.style || (away ? "listras" : "classico");
+/* desenho da segunda cor dentro de uma caixa de meia largura hw e meia altura hh (já recortada) */
+function paintPattern(c, style, x, y, hw, hh, col) {
+  const w = hw * 2, h = hh * 2, x0 = x - hw, y0 = y - hh;
+  c.fillStyle = col;
+  if (style === "listras") for (let i = 1; i < 7; i += 2) c.fillRect(x0 + i * w / 7, y0, w / 7, h);
+  else if (style === "faixas") for (let i = 1; i < 7; i += 2) c.fillRect(x0, y0 + i * h / 7, w, h / 7);
+  else if (style === "diagonal") { c.save(); c.translate(x, y); c.rotate(-Math.PI / 4); c.fillRect(-hw * 0.34, -hw - hh, hw * 0.68, (hw + hh) * 2); c.restore(); }
+  else if (style === "metades") c.fillRect(x, y0, hw, h);
+  else if (style === "xadrez") { const s = w / 4; for (let i = 0; i < 4; i++) for (let j = 0; j * s < h; j++) if ((i + j) % 2) c.fillRect(x0 + i * s, y0 + j * s, s, s); }
+  else if (style === "peito") c.fillRect(x0, y - hh * 0.34, w, hh * 0.68);
+  else if (style === "cruz") { c.fillRect(x - hw * 0.24, y0, hw * 0.48, h); c.fillRect(x0, y - hw * 0.24, w, hw * 0.48); }
+  else if (style === "gomos") for (let i = 0; i < 8; i += 2) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, hw + hh, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.fill(); }
+}
 function drawButton(c, b, team, hi, t) {
   const r = b.r, T = team;
   c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(b.x + 3, b.y + 5, r, r * 0.92, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = T.c1; c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.fill();
-  if (b.side === 1) {                       // visitante: camisa listrada
-    c.save(); c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.clip();
-    const sw = r * 2 / 7; c.fillStyle = T.c2;
-    for (let i = 1; i < 7; i += 2) c.fillRect(b.x - r + i * sw, b.y - r, sw, r * 2);
-    c.restore();
-    c.fillStyle = T.c1; c.beginPath(); c.arc(b.x, b.y, r * 0.44, 0, Math.PI * 2); c.fill();
-  } else { c.lineWidth = 5; c.strokeStyle = T.c2; c.beginPath(); c.arc(b.x, b.y, r - 6, 0, Math.PI * 2); c.stroke(); }
-  c.fillStyle = T.c3 || T.c2; c.beginPath(); c.arc(b.x, b.y, r * 0.34, 0, Math.PI * 2); c.fill();
+  const style = kitStyle(T, b.side === 1);
+  if (style === "classico") { c.lineWidth = 5; c.strokeStyle = T.c2; c.beginPath(); c.arc(b.x, b.y, r - 6, 0, Math.PI * 2); c.stroke(); }
+  else {
+    c.save(); c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.clip(); paintPattern(c, style, b.x, b.y, r, r, T.c2); c.restore();
+    c.fillStyle = T.c1; c.beginPath(); c.arc(b.x, b.y, r * 0.42, 0, Math.PI * 2); c.fill();
+  }
+  c.fillStyle = T.c3 || T.c2; c.beginPath(); c.arc(b.x, b.y, r * 0.28, 0, Math.PI * 2); c.fill();
   c.lineWidth = 2.5; c.strokeStyle = "rgba(0,0,0,.55)"; c.beginPath(); c.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2); c.stroke();
   c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(b.x - 1, b.y - 1, r - 3, Math.PI * 1.1, Math.PI * 1.55); c.stroke();
   if (hi) {
@@ -117,10 +136,10 @@ function drawKeeper(c, k, team) {
   c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.roundRect(k.x - w + 3, k.y - L + 4, w * 2, L * 2, w); c.fill();
   c.fillStyle = team.c2; c.beginPath(); c.roundRect(k.x - w, k.y - L, w * 2, L * 2, w); c.fill();
   c.fillStyle = team.c1; c.beginPath(); c.roundRect(k.x - w, k.y - L * 0.45, w * 2, L * 0.9, w * 0.6); c.fill();
-  if (k.team === 1) {
-    c.save(); c.beginPath(); c.roundRect(k.x - w, k.y - L, w * 2, L * 2, w); c.clip(); c.fillStyle = team.c1;
-    for (let y = -L + 5; y < L; y += 13) c.fillRect(k.x - w, k.y + y, w * 2, 6);
-    c.fillStyle = team.c2; for (let y = -L + 11; y < L; y += 13) c.fillRect(k.x - w, k.y + y, w * 2, 2);
+  const style = kitStyle(team, k.team === 1);
+  if (style !== "classico") {
+    c.save(); c.beginPath(); c.roundRect(k.x - w, k.y - L, w * 2, L * 2, w); c.clip();
+    c.fillStyle = team.c1; c.fillRect(k.x - w, k.y - L, w * 2, L * 2); paintPattern(c, style, k.x, k.y, w, L, team.c2);
     c.restore();
   }
   c.lineWidth = 2; c.strokeStyle = "rgba(0,0,0,.6)"; c.beginPath(); c.roundRect(k.x - w, k.y - L, w * 2, L * 2, w); c.stroke();

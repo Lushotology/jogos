@@ -5,6 +5,7 @@ const net = (() => {
   const LIB = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
   const PREFIX = "fbotao27-";
   let peers = [], conn = null, role = null, code = "", name = "", pass = "";
+  let myKit = load("fb_netkit", null);
   let room = null, sendT = 0, events = [], lastState = 0, attempt = 0;
   const api = { get role() { return role; }, guestHold: false };
   const msg = t => { $("oMsg").textContent = t; };
@@ -27,7 +28,7 @@ const net = (() => {
   }
   api.leave = (text) => {
     if (game && game.online) leaveGame();
-    reset(); hideOver("s-result"); hideOver("s-pause");
+    reset(); hideOver("s-result"); hideOver("s-pause"); hideOver("s-kit");
     stack.length = 0; stack.push("s-menu"); go("s-online", false); msg(text || "");
   };
 
@@ -50,7 +51,7 @@ const net = (() => {
       const refuse = why => { c.send({ t: "no", why }); setTimeout(() => c.close(), 500); };
       if (conn) return refuse("A sala já está cheia.");
       if (byName && d.pass !== pass) return refuse("Senha incorreta.");
-      conn = c; room.guest = validTeam(d.team, "SEL.arg"); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto";
+      conn = c; room.guest = validTeam(d.team, "SEL.arg"); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit);
       renderLobby(); sendRoom();
     });
     c.on("close", () => {
@@ -69,7 +70,7 @@ const net = (() => {
       const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
       code = Array.from({ length: 5 }, () => pick(abc)).join("");
       role = "host";
-      room = { host: setup.A, guest: null, guestKeeper: "auto", o: { qty: S.qty, dur: isPreset(S.dur) ? S.dur : 120, tie: 0, pitch: S.pitch, keeper: S.keeper } };
+      room = { hostKit: cleanKit(myKit), guestKit: null, host: setup.A, guest: null, guestKeeper: "auto", o: { qty: S.qty, dur: isPreset(S.dur) ? S.dur : 120, tie: 0, pitch: S.pitch, keeper: S.keeper } };
       await listen(PREFIX + "c-" + code.toLowerCase());
       if (name) await listen(PREFIX + "n-" + slug(name));
       if (my !== attempt) return;
@@ -79,9 +80,9 @@ const net = (() => {
       reset(); msg(e && e.type === "unavailable-id" ? "Já existe uma sala com esse nome. Escolha outro." : "Não foi possível criar a sala. Verifique a internet.");
     }
   }
-  function sendRoom() { if (role === "host") send({ t: "room", host: room.host, o: room.o }); }
+  function sendRoom() { if (role === "host") send({ t: "room", host: room.host, hostKit: room.hostKit, o: room.o }); }
   function hostData(d) {
-    if (d.t === "team") { room.guest = validTeam(d.team, room.guest); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; renderLobby(); }
+    if (d.t === "team") { room.guest = validTeam(d.team, room.guest); room.guestKeeper = d.keeper === "manual" ? "manual" : "auto"; room.guestKit = cleanKit(d.kit); renderLobby(); }
     else if (!game || !game.online) return;
     else if (d.t === "hold") api.guestHold = !!d.on;
     else if (d.t === "flick") {
@@ -94,7 +95,7 @@ const net = (() => {
   }
   function start() {
     if (role !== "host" || !conn || !room.guest) return;
-    const o = room.o, m = { t: "start", a: room.host, b: room.guest, o, gk: room.guestKeeper };
+    const o = room.o, m = { t: "start", a: room.host, b: room.guest, kits: [room.hostKit, room.guestKit], o, gk: room.guestKeeper };
     send(m); api.guestHold = false;
     launch(m, 0);
     const events0 = game.processEvents.bind(game);      // copia os sons para o convidado
@@ -127,7 +128,7 @@ const net = (() => {
       if (my !== attempt) return;
       if (next >= ids.length) return fail("Sala não encontrada.");
       const c = peer.connect(ids[next++], { reliable: true });
-      c.on("open", () => { conn = c; c.send({ t: "hello", pass: p, team: setup.B, keeper: S.keeper }); });
+      c.on("open", () => { conn = c; c.send({ t: "hello", pass: p, team: setup.B, keeper: S.keeper, kit: cleanKit(myKit) }); });
       c.on("data", d => { if (my === attempt && d) guestData(d); });
       c.on("close", () => { if (my === attempt && c === conn) api.leave("A sala foi encerrada."); });
     };
@@ -139,7 +140,7 @@ const net = (() => {
     if (d.t === "no") return api.leave(d.why);
     if (d.t === "room") {
       const first = !room;
-      room = { host: validTeam(d.host, "SEL.bra"), guest: room ? room.guest : setup.B, o: d.o };
+      room = { host: validTeam(d.host, "SEL.bra"), hostKit: cleanKit(d.hostKit), guest: room ? room.guest : setup.B, guestKit: room ? room.guestKit : cleanKit(myKit), o: d.o };
       if (first) { msg(""); api.showLobby(); } else renderLobby();
     } else if (d.t === "start") {
       d.a = validTeam(d.a, "SEL.bra"); d.b = validTeam(d.b, "SEL.arg");
@@ -147,7 +148,7 @@ const net = (() => {
       launch(d, 1); lastState = performance.now();
     } else if (!game || !game.online) return;
     else if (d.t === "s") apply(d);
-    else if (d.t === "end" && !game.ended) { game.ended = true; finishMatch(d.r); }
+    else if (d.t === "end" && !game.ended) { game.ended = true; if (d.r.winner >= 0) sfx.win(); finishMatch(d.r); }
   }
   function apply(d) {
     const g = game, W = g.W, mine = g.keeper(1), myTy = mine && !mine.auto ? mine.ty : null;
@@ -178,9 +179,10 @@ const net = (() => {
 
   /* ----- comum ----- */
   function launch(m, local) {
+    hideOver("s-kit");
     events = []; sendT = 0;
     const o = m.o;
-    startMatch({ kind: "online", local, t: [m.a, m.b], ctrl: ["human", "human"], needWinner: !!o.tie,
+    startMatch({ kind: "online", local, t: [m.a, m.b], kits: m.kits, ctrl: ["human", "human"], needWinner: !!o.tie,
       km: [o.keeper === "manual", m.gk === "manual"], opts: { qty: clamp(o.qty | 0, 1, 5), dur: clamp(+o.dur || 120, 20, 3600), pitch: o.pitch } });
     if (local === 1) {
       const g = game;
@@ -188,9 +190,9 @@ const net = (() => {
     }
   }
   api.showLobby = () => { if (!role) return api.leave(); stack.length = 0; stack.push("s-menu", "s-online"); go("s-lobby", false); renderLobby(); };
-  function teamCard(id, away, label) {
+  function teamCard(id, away, label, kit) {
     if (!id) return `<span><b>Aguardando adversário…</b><small>${label}</small></span>`;
-    const t = TEAMS[id];
+    const t = dressed(id, kit);
     return `${kitHTML(t, away)}<span><small>${label}</small><b>${esc(t.name)}</b></span>`;
   }
   function renderLobby() {
@@ -199,22 +201,34 @@ const net = (() => {
     $("lInfo").innerHTML = host
       ? `<p class="sub">Passe este código para o adversário</p><div class="code">${code}</div>${name ? `<p class="sub">Ou o nome “${esc(name)}” com a sua senha.</p>` : ""}`
       : `<p>Você entrou na sala. Escolha seu time e espere o anfitrião começar.</p>`;
-    $("lMine").innerHTML = teamCard(host ? room.host : room.guest, !host, "Seu time (toque para trocar)");
-    $("lOther").innerHTML = teamCard(host ? room.guest : room.host, host, "Adversário");
+    $("lMine").innerHTML = teamCard(host ? room.host : room.guest, !host, "Seu time (toque para trocar)", host ? room.hostKit : room.guestKit);
+    $("lOther").innerHTML = teamCard(host ? room.guest : room.host, host, "Adversário", host ? room.guestKit : room.hostKit);
     if (host) renderOpts($("lOpts"), room.o, ["qty", "dur", "tie", "keeper", "pitch"], sendRoom);
     else {
       const o = room.o, pt = PITCH_OPTS.find(x => x.v === o.pitch);
       $("lOpts").innerHTML = `<div class="card sub">${+o.qty}×${+o.qty}, ${fmtTime(+o.dur)} de jogo, ${o.tie ? "prorrogação e morte súbita" : "empate vale"}, gramado ${pt ? pt.t.toLowerCase() : ""}.</div><div class="lab">Seu goleiro</div><div class="seg" id="lKeep"></div>`;
-      segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", team: room.guest, keeper: v }); });
+      segment($("lKeep"), KEEP_OPTS, S.keeper, v => { S.keeper = v; saveS(); send({ t: "team", team: room.guest, keeper: v, kit: room.guestKit }); });
     }
     $("lStart").classList.toggle("hide", !host);
     $("lStart").textContent = "▶ Começar partida"; $("lStart").disabled = !(conn && room.guest);
   }
+  /* avisa o outro lado sobre meu time e uniforme */
+  function publish() {
+    if (role === "host") sendRoom(); else send({ t: "team", team: room.guest, keeper: S.keeper, kit: room.guestKit });
+    renderLobby();
+  }
+  function setMyKit(kit) {
+    myKit = kit; save("fb_netkit", kit);
+    if (!room) return;
+    if (role === "host") room.hostKit = kit; else room.guestKit = kit;
+    publish();
+  }
   $("lMine").onclick = () => openPicker("Seu time", id => {
     if (!room) return;
-    if (role === "host") { room.host = id; sendRoom(); } else { room.guest = id; send({ t: "team", team: id, keeper: S.keeper }); }
-    renderLobby();
+    if (role === "host") room.host = id; else room.guest = id;
+    setMyKit(null);
   });
+  $("lKit").onclick = () => { if (room) openKit(role === "host" ? room.host : room.guest, role !== "host", role === "host" ? room.hostKit : room.guestKit, setMyKit); };
   $("mOnline").onclick = () => { sfx.unlock(); sfx.click(); msg(""); go("s-online"); };
   $("oCreate").onclick = () => { sfx.unlock(); create(); };
   $("oJoin").onclick = () => { sfx.unlock(); join(); };

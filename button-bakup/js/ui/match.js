@@ -4,6 +4,7 @@
 const setup = { mode: "exhibit", ctrl: "ha", A: "SEL.bra", B: "SEL.arg" };
 Object.assign(setup, load("fb_setup", {}));
 if (!TEAMS[setup.A] || !TEAMS[setup.B]) { setup.A = "SEL.bra"; setup.B = "SEL.arg"; }
+const saveSetup = () => save("fb_setup", { ctrl: setup.ctrl, A: setup.A, B: setup.B, kitA: setup.kitA, kitB: setup.kitB });
 function openSetup(mode) {
   setup.mode = mode;
   if (mode === "pvai") setup.ctrl = "ha"; else if (mode === "pvp") setup.ctrl = "hh"; else if (setup.ctrl === "pp") setup.ctrl = "ha";
@@ -14,7 +15,7 @@ function openSetup(mode) {
 function renderSetup() {
   segment($("ctrlSeg"), [{ v: "ha", t: "Humano × IA" }, { v: "hh", t: "Humano × Humano" }, { v: "aa", t: "IA × IA" }], setup.ctrl, v => { setup.ctrl = v; renderSetup(); });
   const lab = s => s === 0 ? (setup.ctrl === "aa" ? "IA" : "Jogador 1") : (setup.ctrl === "hh" ? "Jogador 2" : "IA");
-  ["A", "B"].forEach((k, i) => { const t = TEAMS[setup[k]]; $("pick" + k).innerHTML = `${kitHTML(t, i === 1)}<span><small>${setup.ctrl === "aa" ? "Time " + (i + 1) : lab(i)}</small><b>${esc(t.name)}</b><small>${esc(t.league)}</small></span>`; });
+  ["A", "B"].forEach((k, i) => { const t = dressed(setup[k], setup["kit" + k]); $("pick" + k).innerHTML = `${kitHTML(t, i === 1)}<span><small>${setup.ctrl === "aa" ? "Time " + (i + 1) : lab(i)}</small><b>${esc(t.name)}</b><small>${esc(t.league)}</small></span>`; });
   segment($("qtySeg"), QTY_OPTS, S.qty, v => { S.qty = +v; saveS(); });
   segment($("durSeg"), DUR_OPTS, isPreset(S.dur) ? S.dur : "c", v => { if (v === "c") { $("durCustom").classList.remove("hide"); $("durIn").value = S.dur; } else { S.dur = +v; $("durCustom").classList.add("hide"); saveS(); } });
   $("durCustom").classList.toggle("hide", isPreset(S.dur)); $("durIn").value = S.dur;
@@ -24,12 +25,13 @@ function renderSetup() {
   $("aiBox").classList.toggle("hide", setup.ctrl === "hh");
 }
 $("durIn").onchange = () => { S.dur = clamp(Math.round(+$("durIn").value) || 120, 20, 3600); $("durIn").value = S.dur; saveS(); };
-$("pickA").onclick = () => openPicker("Time 1", id => { setup.A = id; renderSetup(); });
-$("pickB").onclick = () => openPicker("Time 2", id => { setup.B = id; renderSetup(); });
+$("pickA").onclick = () => openPicker("Time 1", id => { setup.A = id; setup.kitA = null; renderSetup(); });
+$("pickB").onclick = () => openPicker("Time 2", id => { setup.B = id; setup.kitB = null; renderSetup(); });
+["A", "B"].forEach((k, i) => $("kit" + k + "Btn").onclick = () => openKit(setup[k], i === 1, setup["kit" + k], kit => { setup["kit" + k] = kit; saveSetup(); renderSetup(); }));
 $("goMatch").onclick = () => {
-  sfx.unlock(); save("fb_setup", { ctrl: setup.ctrl, A: setup.A, B: setup.B });
+  sfx.unlock(); saveSetup();
   const ctrl = setup.ctrl === "ha" ? ["human", "ai"] : setup.ctrl === "hh" ? ["human", "human"] : ["ai", "ai"];
-  startMatch({ t: [setup.A, setup.B], ctrl, needWinner: false, kind: "free" });
+  startMatch({ t: [setup.A, setup.B], kits: [setup.kitA, setup.kitB], ctrl, needWinner: false, kind: "free" });
 };
 
 /* ---------- iniciar / terminar partida ---------- */
@@ -39,7 +41,7 @@ function startMatch(o) {
   const m = Object.assign({ qty: S.qty, dur: S.dur, diff: S.ai, keeper: S.keeper, pitch: S.pitch }, o.opts);
   const km = o.km || o.ctrl.map(c => c === "human" && m.keeper === "manual");
   view.pitch = m.pitch;
-  game = new Match({ t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
+  game = new Match({ kits: o.kits, t: o.t, ctrl: o.ctrl, qty: m.qty, dur: m.dur, needWinner: !!o.needWinner, extra: !!(S.extra && o.needWinner), diff: m.diff, kmanual: km, kick: o.ctrl[0] === "human" && o.ctrl[1] === "ai" ? 0 : o.ctrl[0] === "ai" && o.ctrl[1] === "human" ? 1 : undefined, onEnd: finishMatch });
   game.online = o.kind === "online"; game.local = game.online ? o.local : null;
   $("pRestart").classList.toggle("hide", game.online); $("pSettings").classList.toggle("hide", game.online);
   hideAllScreens(); hideOver("s-pause"); hideOver("s-result");

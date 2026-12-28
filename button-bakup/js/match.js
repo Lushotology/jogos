@@ -16,7 +16,7 @@ const PEN_X = FW - 130;
 class Match {
   constructor(cfg) {
     this.cfg = cfg;
-    this.teams = cfg.t.map(id => TEAMS[id]);
+    this.teams = cfg.t.map((id, i) => dressed(id, cfg.kits && cfg.kits[i]));
     this.score = [0, 0];
     this.phase = "reg";
     this.timeLeft = cfg.dur;

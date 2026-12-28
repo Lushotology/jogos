@@ -15,7 +15,7 @@ let compTab = "Brasil";
 function renderComps() {
   const desc = c => c.formats ? "32 ou 48 seleções" : c.teams.length + " times, " + (c.type === "league" ? "pontos corridos" : c.type === "cup" ? "mata-mata" : "grupos");
   $("compTabs").innerHTML = COMP_GROUPS.map(g => `<button data-g="${g}" class="${g === compTab ? "on" : ""}">${g}</button>`).join("");
-  $("compList").innerHTML = COMPS.filter(c => c.grp === compTab).map(c => `<button class="ccard" data-id="${c.id}"><img src="img/comps/${COMP_IMG[c.id] || c.id}.png" alt=""><b>${esc(c.name.replace("Campeonato ", "").replace(" (formato simplificado)", ""))}</b><small>${desc(c)}</small></button>`).join("");
+  $("compList").innerHTML = COMPS.filter(c => c.grp === compTab).map(c => `<button class="ccard" data-id="${c.id}"><img src="img/comps/${COMP_IMG[c.id] || c.id}.png" alt=""><b>${esc(c.name.replace("Campeonato ", "").replace(" (formato simplificado)", "").replace("Série ", "Série\u00a0"))}</b><small>${desc(c)}</small></button>`).join("");
 }
 $("compTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; compTab = b.dataset.g; sfx.click(); renderComps(); };
 

@@ -33,7 +33,7 @@
 
 /* ---------- partida na horizontal ---------- */
 #safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.tm .k{border:0;box-shadow:none;width:20px;height:20px;display:flex}
+.tm .k{border:0;box-shadow:none;width:22px;height:22px;display:flex}
 #top{height:44px;padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
 .hb{width:38px;height:38px}
 #turn{height:28px;bottom:max(2px,env(safe-area-inset-bottom));pointer-events:none}
@@ -52,3 +52,4 @@
 .tm{justify-content:flex-end;flex-direction:row-reverse;text-align:right;padding:3px 8px}
 .tm.r{flex-direction:row;justify-content:flex-start;text-align:left}
 #mid{flex:none}
+.tm{flex:1 1 0;min-width:0}

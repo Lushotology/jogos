@@ -47,8 +47,8 @@
   <div class="top"><button class="back" data-back>←</button><h2 id="setupTitle">Nova partida</h2></div>
   <div id="ctrlBox"><div class="lab">Quem joga</div><div class="seg" id="ctrlSeg"><button data-v="ha">Humano × IA</button><button data-v="hh">Humano × Humano</button><button data-v="aa">IA × IA</button></div></div>
   <div class="lab">Times</div>
-  <button class="teambtn" id="pickA"></button>
-  <button class="teambtn" id="pickB"></button>
+  <div class="teamrow"><button class="teambtn" id="pickA"></button><button class="kitbtn" id="kitABtn">👕<small>Uniforme</small></button></div>
+  <div class="teamrow"><button class="teambtn" id="pickB"></button><button class="kitbtn" id="kitBBtn">👕<small>Uniforme</small></button></div>
   <div class="lab">Botões por time (sem contar o goleiro)</div><div class="seg" id="qtySeg"></div>
   <div class="lab">Duração</div><div class="seg" id="durSeg"></div>
   <div class="row hide" id="durCustom"><input type="number" id="durIn" min="20" max="3600" inputmode="numeric" placeholder="segundos"><span class="sub">segundos (20 a 3600)</span></div>
@@ -107,7 +107,7 @@
 <section class="screen" id="s-lobby"><div class="wrap">
   <div class="top"><button class="back" id="lLeave" aria-label="Sair da sala">←</button><h2>Sala</h2></div>
   <div class="card" id="lInfo"></div>
-  <button class="teambtn" id="lMine"></button>
+  <div class="teamrow"><button class="teambtn" id="lMine"></button><button class="kitbtn" id="lKit">👕<small>Uniforme</small></button></div>
   <div class="teambtn" id="lOther"></div>
   <div id="lOpts"></div>
   <button class="btn pri" id="lStart"></button>
@@ -172,6 +172,15 @@
   <button class="btn danger" id="pQuit">Sair da partida</button>
 </div></section>
 
+<section class="screen over solid" id="s-kit"><div class="wrap">
+  <div class="top"><button class="back" id="kitCancel" aria-label="Cancelar">←</button><h2>Uniforme</h2></div>
+  <div class="winner" id="kitPreview"></div>
+  <div class="lab">Estilo</div><div id="kitStyles"></div>
+  <div class="lab">Cor principal</div><div class="swatches" id="kit_c1"></div>
+  <div class="lab">Segunda cor</div><div class="swatches" id="kit_c2"></div>
+  <div class="row"><button class="btn" id="kitReset">Original</button><button class="btn pri" id="kitOk">Usar uniforme</button></div>
+</div></section>
+
 <section class="screen over" id="s-result"><div class="wrap" style="text-align:center">
   <p class="sub" id="resTitle">Fim de jogo</p>
   <p id="resMsg" class="gold"></p>
@@ -205,6 +214,7 @@
 <script src="js/champ.js"></script>
 <script src="js/ui/core.js"></script>
 <script src="js/ui/picker.js"></script>
+<script src="js/ui/kit.js"></script>
 <script src="js/ui/match.js"></script>
 <script src="js/ui/bracket.js"></script>
 <script src="js/ui/champ.js"></script>

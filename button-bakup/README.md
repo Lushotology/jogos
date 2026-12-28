@@ -32,6 +32,9 @@ Para reativar os pênaltis, em `js/config.js` use `const TIE_RULE = "penalties";
 ## Orientação
 O campo é sempre horizontal. Com o celular em pé, a partida pausa e pede para girar. No app instalado o manifest pede `landscape`, então os menus também abrem deitados; no navegador os menus funcionam em pé.
 
+## Uniformes
+Na partida de exibição e na sala online, o botão 👕 abre o editor: 9 estilos e duas cores (paleta ou qualquer cor). Trocar de time volta ao uniforme original. Os campeonatos usam os originais.
+
 ## Online
 Conexão direta entre os dois celulares (WebRTC) usando a biblioteca PeerJS 1.5.4, carregada da internet, e o servidor público gratuito do PeerJS para os jogadores se encontrarem.
 - O código da sala basta para entrar; pelo nome, é preciso a senha.

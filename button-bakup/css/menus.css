@@ -29,8 +29,7 @@
 .teambtn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:left}
 .teambtn b{display:block;font-size:1.1rem}
 .teambtn small{color:var(--mut)}
-.kit{width:38px;height:38px;border-radius:50%;flex:none;border:3px solid;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.4)}
-.kit i{position:absolute;inset:25%;border-radius:50%}
+.kit{width:38px;height:38px;border-radius:50%;flex:none;background:center/100% 100% no-repeat}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:54px;width:100%;text-align:left}
 .item:active{filter:brightness(1.2)}
@@ -52,7 +51,7 @@ th,td{padding:7px 4px;text-align:center;white-space:nowrap}
 th{color:var(--mut);font-size:.72rem}
 td.n{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis}
 tr.me td{background:rgba(255,210,74,.16);font-weight:700}
-tr.q td{box-shadow:inset 3px 0 0 var(--grn)}
+tr.q td:first-child{box-shadow:inset 3px 0 0 var(--grn)}
 tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
 .big{font-size:clamp(2.6rem,12vw,4rem);font-weight:800;letter-spacing:.04em}
 .help p{margin:6px 0;line-height:1.45}
@@ -67,10 +66,10 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
 .gold{color:var(--gold);font-weight:800;font-size:1.2rem}
 /* botões dos times em vários tamanhos */
 .kit{display:inline-block;overflow:hidden;vertical-align:middle}
-.kit.xs{width:20px;height:20px;border-width:2px;box-shadow:none}
-.kit.md{width:52px;height:52px;border-width:4px}
-.kit.lg{width:66px;height:66px;border-width:5px}
-.kit.xl{width:96px;height:96px;border-width:7px}
+.kit.xs{width:22px;height:22px}
+.kit.md{width:52px;height:52px}
+.kit.lg{width:66px;height:66px}
+.kit.xl{width:96px;height:96px}
 .winner{display:flex;flex-direction:column;align-items:center;gap:8px}
 .champline{display:flex;gap:10px;align-items:center;margin-top:10px}
 .champline>*{flex:none}
@@ -130,7 +129,7 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
   #s-menu .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #s-menu .logo,#s-menu #mContinue,#s-menu .row{grid-column:1/-1}
   .trophy{display:none}
-  #s-result .wrap{gap:6px}#s-result .kit.xl,#s-champion .kit.xl{width:64px;height:64px;border-width:5px}
+  #s-result .wrap{gap:6px}#s-result .kit.xl,#s-champion .kit.xl{width:64px;height:64px}
   #s-result .big{font-size:2.2rem}#resBtns,#chBtns{flex-direction:row}
   #s-pause .wrap{gap:8px}
 }
@@ -145,3 +144,26 @@ tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
 }
 .stack{display:flex;flex-direction:column;gap:8px}
 .code{font-size:2.4rem;font-weight:900;letter-spacing:.2em;text-align:center;-webkit-user-select:text;user-select:text}
+/* uniforme */
+.teamrow{display:flex;gap:8px;align-items:stretch}
+.teamrow .teambtn{flex:1;min-width:0}
+.kitbtn{width:72px;flex:none;border-radius:var(--r);background:var(--card);border:1px solid var(--line);font-size:1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kitbtn small{font-size:.65rem;font-weight:700}
+.screen.over.solid{background:linear-gradient(180deg,var(--bg2),var(--bg));z-index:55}
+#kitStyles{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+#kitStyles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:.68rem;font-weight:700;line-height:1.1}
+#kitStyles button.on{border-color:var(--gold);color:var(--gold)}
+#kitStyles .kit{width:44px;height:44px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.swatches>*{height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.3);position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+.swatches>.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.swatches input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+/* alinhamentos */
+.row>.btn{align-self:stretch;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:1rem}
+#compTabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+@media (min-width:520px){#compTabs{grid-template-columns:repeat(4,1fr)}}
+.ccard{justify-content:flex-start}
+.garea.menu{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.seg button{white-space:nowrap;padding-left:4px;padding-right:4px;min-width:0}
+#s-kit .row{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin:0}
+@media (max-height:500px){#s-menu #mOnline{grid-column:1/-1}}
