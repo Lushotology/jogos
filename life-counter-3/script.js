@@ -259,7 +259,7 @@ const SKINS = [
   { id: "blueprint", name: "Blueprint", color: "#0a2a4f", fonts: "family=IBM+Plex+Mono:wght@500;600" },
   { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" },
   { id: "fallout", name: "Nuclear",      color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" },
-  { id: "abyss",    name: "Abismo",    en: "Abyss",      color: "#01060d", fonts: "family=Comfortaa:wght@700&family=Quicksand:wght@600;700" },
+  { id: "abyss",    name: "Abismo",    en: "Abyss",      color: "#01060d", fonts: "family=Cormorant+Garamond:wght@600;700" },
   { id: "necro",    name: "Necrópole", en: "Necropolis", color: "#07090a", fonts: "family=Grenze+Gotisch:wght@700&family=IM+Fell+English" },
   { id: "grimoire", name: "Grimório",  en: "Grimoire",   color: "#2a160c", fonts: "family=Almendra:wght@400;700&family=UnifrakturMaguntia" },
   { id: "cordel",   name: "Cordel",                      color: "#1b130c", fonts: "family=Alfa+Slab+One&family=Bitter:wght@600;800&family=Rye" }
@@ -460,12 +460,27 @@ window.addEventListener("resize", () => {
   }, 120);
 });
 
+// ---------- CORDEL: uma gravura por jogador ----------
+const CORDEL_SCENES = 10;
+let cordelOrder = load("cordelOrder", null);
+function shuffleCordel() {
+  cordelOrder = [...Array(CORDEL_SCENES).keys()];
+  for (let i = cordelOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cordelOrder[i], cordelOrder[j]] = [cordelOrder[j], cordelOrder[i]];
+  }
+  store("cordelOrder", cordelOrder);
+  document.querySelectorAll(".player").forEach(p => { p.dataset.cordel = cordelOrder[+p.dataset.id]; });
+}
+
 // ---------- JOGADOR ----------
 function createPlayer(id, rot) {
   const p = document.createElement("section");
   p.className = "player";
   p.dataset.id = id;
   p.dataset.rot = rot;
+  if (!Array.isArray(cordelOrder) || cordelOrder.length !== CORDEL_SCENES) shuffleCordel();
+  p.dataset.cordel = cordelOrder[id];
   p.style.setProperty("--i", id);
   p.style.setProperty("--r", rot + "deg");
   if (Math.abs(rot) === 90) p.classList.add("side");
@@ -748,6 +763,7 @@ function resetMatch() {
   game.poison = Array(MAX).fill(0);
   game.monarch = null;
   game.history = [];
+  shuffleCordel();
   for (let i = 0; i < game.players; i++) updatePlayer(i);
   save();
   toast(t("gameReset"));
@@ -1521,4 +1537,4 @@ function init() {
   if (wakeLockEnabled) applyWakeLock(true);
 }
 
-init();                                             
+init();

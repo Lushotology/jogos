@@ -1,5 +1,5 @@
 // Teste
-const CACHE_NAME = "life-counter-v17";
+const CACHE_NAME = "life-counter-v18";
 const RUNTIME = "life-counter-runtime-v1";
 
 const FILES_TO_CACHE = [

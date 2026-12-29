@@ -15,7 +15,7 @@ Feito por **Lushotology**.
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
-- 14 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos, Nuclear, Abismo, Necrópole, Grimório e Cordel
+- 14 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos, Nuclear, Abismo, Necrópole, Grimório e Cordel (no Cordel, cada jogador ganha uma das 10 gravuras, sorteadas a cada reinício)
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
 - Ajustes: tela sempre ligada, tela cheia (quando o aparelho permite) e idioma (Português ou English)
 - Menus em formato horizontal (sem rolagem) de 3 a 6 jogadores
