@@ -15,7 +15,7 @@ Feito por **Lushotology**.
 - Marca "VENCEU" na área do último jogador vivo
 - Imagem de fundo por jogador (busca no Scryfall ou da galeria do celular)
 - Cor opcional por jogador (12 opções)
-- 10 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos e Nuclear
+- 14 temas, em páginas (o padrão é o Simples): Simples, Rústico, Futurista, 8-bit, Art Déco, Steampunk, Ukiyo-e, Blueprint, Cosmos, Nuclear, Abismo, Necrópole, Grimório e Cordel
 - Sortear jogador inicial, dados (d4, d6, d20 e dX), histórico e desfazer
 - Ajustes: tela sempre ligada, tela cheia (quando o aparelho permite) e idioma (Português ou English)
 - Menus em formato horizontal (sem rolagem) de 3 a 6 jogadores
@@ -26,7 +26,7 @@ Feito por **Lushotology**.
 | Arquivo | Para que serve |
 | --- | --- |
 | `index.html` | Estrutura da página e menus |
-| `style.css` | Visual e os 10 temas |
+| `style.css` | Visual e os 14 temas |
 | `script.js` | Toda a lógica do jogo |
 | `manifest.json` | Dados para instalar o app (nome, ícones, cores) |
 | `service-worker.js` | Cache e uso offline, atualizações |

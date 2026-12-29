@@ -2277,3 +2277,203 @@ html[data-skin] .cd-seat.me.lethal { box-shadow: inset 0 0 0 3px #ff4d4d; }
   html:not([data-players="2"]) .sc-name { font-size: 14px; }
   html:not([data-players="2"]) .skin-pager { margin-top: 6px; }
 }
+
+/* =========================================================
+   ABISMO — fundo do mar: escuridão e seres luminosos
+   ========================================================= */
+[data-skin="abyss"] {
+  --gap: 6px;
+  --board: #01060d;
+  --font-num: "Comfortaa", "Trebuchet MS", system-ui, sans-serif;
+  --font-ui: "Quicksand", "Trebuchet MS", system-ui, sans-serif;
+  --num-color: #e4feff;
+  --num-shadow: 0 0 10px rgba(127,245,255,.85), 0 0 34px rgba(46,230,197,.55);
+  --name-color: #c9fbff;
+  --frame: rgba(127,245,255,.45);
+  --p0: #0e7c92;  --p1: #8b2f86;  --p2: #12855c;  --p3: #9a6a12;  --p4: #4b3fa8;  --p5: #1b62b0;
+  --modal-bg: #041623;  --modal-ink: #d6fbff;  --modal-line: #1f8fa0;
+  --btn-bg: #0a2c3d;  --btn-ink: #e4feff;  --btn-on: #12808c;  --ghost-ink: #8fdde4;
+  --radius: 20px;  --menu-size: 92px;
+}
+[data-skin="abyss"] .pi {
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 70' %3E%3Cg fill='none' stroke='%232ee6c5' stroke-width='2' stroke-linecap='round' opacity='.6'%3E%3Cpath d='M8 70C2 52 18 44 9 24M20 70c8-14-6-24 3-36M31 70c-4-8 5-12 1-22'/%3E%3C/g%3E%3Cg fill='%239dfcff'%3E%3Ccircle cx='14' cy='18' r='1.8'/%3E%3Ccircle cx='28' cy='27' r='1.3'/%3E%3C/g%3E%3C/svg%3E") left 4% bottom / auto 44% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 70' %3E%3Cg transform='translate%2840 0%29 scale%28-1 1%29'%3E%3Cg fill='none' stroke='%232ee6c5' stroke-width='2' stroke-linecap='round' opacity='.6'%3E%3Cpath d='M8 70C2 52 18 44 9 24M20 70c8-14-6-24 3-36M31 70c-4-8 5-12 1-22'/%3E%3C/g%3E%3Cg fill='%239dfcff'%3E%3Ccircle cx='14' cy='18' r='1.8'/%3E%3Ccircle cx='28' cy='27' r='1.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") right 4% bottom / auto 38% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 90' %3E%3Cg fill='none' stroke='%237ff5ff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath fill='%237ff5ff' fill-opacity='.22' d='M8 30C8 2 52 2 52 30c-5 5-9-1-13 3-4-5-8 3-12-1-4 4-8-4-12 1-3-3-5 1-7-3z'/%3E%3Cpath d='M15 34c-6 14 7 20 0 36M25 35c5 16-6 28 1 48M35 35c-5 12 7 24 0 40M45 34c6 12-5 18 1 30'/%3E%3C/g%3E%3C/svg%3E") 12% 14% / auto 34% no-repeat,
+    radial-gradient(2px 2px at 82% 24%, #9dfcff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 72% 52%, #6ff7d0 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 90% 68%, rgba(157,252,255,.8) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 24% 62%, #d38bff 50%, transparent 52%),
+    linear-gradient(104deg, transparent 30%, rgba(160,240,255,.09) 38%, transparent 48%, transparent 58%, rgba(160,240,255,.07) 64%, transparent 72%),
+    linear-gradient(color-mix(in srgb, var(--acc) 72%, #052634), color-mix(in srgb, var(--acc) 28%, #02101c) 55%, #01050b);
+}
+[data-skin="abyss"] .pi::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 22px;
+  box-shadow: inset 0 0 0 1px rgba(127,245,255,.35), inset 0 0 42px rgba(0,8,18,.85), inset 0 -14px 34px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+[data-skin="abyss"] .player.pick .pi::before { box-shadow: inset 0 0 0 4px #9dfcff, inset 0 0 55px rgba(127,245,255,.65); }
+[data-skin="abyss"] .art { filter: saturate(.9) brightness(.9); }
+[data-skin="abyss"] .art::after { background: linear-gradient(rgba(5,38,52,.45), rgba(1,8,16,.5) 55%, rgba(1,5,11,.85)), linear-gradient(color-mix(in srgb, var(--acc) 35%, transparent), transparent 60%); }
+[data-skin="abyss"] .name,
+[data-skin="abyss"] .artBtn { border-radius: 999px; background: rgba(1,12,22,.55); box-shadow: inset 0 0 0 1px rgba(127,245,255,.45), 0 0 10px rgba(127,245,255,.2); }
+[data-skin="abyss"] #menuButton { border-radius: 50%; color: #e4feff; background: radial-gradient(circle at 35% 30%, #2ee6c5, #0b6c80 55%, #031a2a); box-shadow: 0 0 0 2px rgba(127,245,255,.5), 0 0 28px rgba(46,230,197,.65), 0 8px 20px rgba(0,0,0,.6); }
+[data-skin="abyss"] .modal { border: 1px solid var(--modal-line); box-shadow: 0 0 36px rgba(46,230,197,.28), 0 20px 50px rgba(0,0,0,.7); background: linear-gradient(#072536, var(--modal-bg) 45%, #020c15); }
+.sc-tile[data-skin="abyss"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 90' %3E%3Cg fill='none' stroke='%237ff5ff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath fill='%237ff5ff' fill-opacity='.22' d='M8 30C8 2 52 2 52 30c-5 5-9-1-13 3-4-5-8 3-12-1-4 4-8-4-12 1-3-3-5 1-7-3z'/%3E%3Cpath d='M15 34c-6 14 7 20 0 36M25 35c5 16-6 28 1 48M35 35c-5 12 7 24 0 40M45 34c6 12-5 18 1 30'/%3E%3C/g%3E%3C/svg%3E") 14% 40% / auto 70% no-repeat, linear-gradient(var(--p0), #01060d); }
+
+/* =========================================================
+   NECRÓPOLE — lápides, névoa e velas verdes
+   ========================================================= */
+[data-skin="necro"] {
+  --gap: 7px;
+  --board: #07090a;
+  --font-num: "Grenze Gotisch", "Times New Roman", serif;
+  --font-ui: "IM Fell English", Georgia, serif;
+  --num-color: #e6f0da;
+  --num-shadow: 0 3px 0 #0b0d0c, 0 0 18px rgba(150,230,120,.55);
+  --name-color: #dbe6cf;
+  --frame: #7c8a74;
+  --p0: #3f5240;  --p1: #5a2b32;  --p2: #2f4a57;  --p3: #655230;  --p4: #48365a;  --p5: #4d5354;
+  --modal-bg: #171b19;  --modal-ink: #dfe8d6;  --modal-line: #6b7a63;
+  --btn-bg: #2a312c;  --btn-ink: #e6f0da;  --btn-on: #4d7040;  --ghost-ink: #a9bb9d;
+  --radius: 6px;  --menu-size: 92px;
+}
+[data-skin="necro"] .pi {
+  overflow: hidden;
+  border-radius: 34px 34px 6px 6px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' %3E%3Cg fill='%23050607'%3E%3Cpath d='M0 50V44q30-6 60-2t70-1 70 1v8z'/%3E%3Cpath d='M14 45V27q0-10 10-10t10 10v18z'/%3E%3Cpath d='M46 44V25h-7v-6h7v-9h6v9h7v6h-7v19z'/%3E%3Cpath d='M150 43V30l9-9 9 9v13z'/%3E%3Cpath d='M180 43V24q0-7 7-7t7 7v19z'/%3E%3Cpath d='M70 46V33h2l2-6 2 6h6V27l2 6h6l2-6 2 6h6l2-6 2 6h6l2-6 2 6v13h-3V37h-34v9z'/%3E%3C/g%3E%3C/svg%3E") center bottom / auto 24% repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cpath fill='%23d9e6c8' opacity='.75' d='M25 4a16 16 0 1 0 11 27A18 18 0 0 1 25 4z'/%3E%3C/svg%3E") 88% 12% / auto 16% no-repeat,
+    radial-gradient(ellipse 70% 22% at 25% 92%, rgba(190,215,180,.28), transparent 70%),
+    radial-gradient(ellipse 75% 20% at 78% 84%, rgba(190,215,180,.2), transparent 70%),
+    radial-gradient(3px 2px at 22% 30%, rgba(0,0,0,.45) 50%, transparent 55%),
+    radial-gradient(2px 3px at 70% 22%, rgba(255,255,255,.14) 50%, transparent 55%),
+    radial-gradient(4px 2px at 60% 64%, rgba(0,0,0,.35) 50%, transparent 55%),
+    radial-gradient(2px 2px at 36% 70%, rgba(255,255,255,.12) 50%, transparent 55%),
+    radial-gradient(110% 80% at 50% 30%, color-mix(in srgb, var(--acc) 92%, #9aa596), color-mix(in srgb, var(--acc) 55%, #0b0e0d) 75%);
+}
+[data-skin="necro"] .pi::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 34px 34px 6px 6px;
+  box-shadow: inset 0 0 0 2px #0b0d0c, inset 0 0 0 5px rgba(160,175,150,.35), inset 0 0 0 7px #0b0d0c, inset 0 0 40px rgba(0,0,0,.65);
+}
+[data-skin="necro"] .player.pick .pi::before { box-shadow: inset 0 0 0 5px #b6ff8a, inset 0 0 55px rgba(150,240,110,.6); }
+[data-skin="necro"] .art { filter: grayscale(.55) contrast(1.1) brightness(.85); }
+[data-skin="necro"] .art::after { background: radial-gradient(90% 80% at 50% 45%, rgba(8,12,10,.3), rgba(5,8,6,.82)), linear-gradient(color-mix(in srgb, var(--acc) 40%, transparent), transparent 55%); }
+[data-skin="necro"] .life { font-weight: 700; }
+[data-skin="necro"] .name,
+[data-skin="necro"] .artBtn { border-radius: 4px; background: rgba(8,11,9,.62); box-shadow: inset 0 0 0 1px rgba(182,200,170,.45); }
+[data-skin="necro"] #menuButton { border-radius: 50% 50% 12px 12px; color: #e6f0da; background: radial-gradient(circle at 40% 28%, #66756a, #2d3531 60%, #131715); box-shadow: 0 0 0 3px #0b0d0c, 0 0 0 5px #7c8a74, 0 0 26px rgba(150,230,120,.45); }
+[data-skin="necro"] .modal { border: 2px solid var(--modal-line); border-radius: 26px 26px 6px 6px; box-shadow: inset 0 0 0 4px var(--modal-bg), inset 0 0 0 5px rgba(150,165,140,.3), 0 20px 50px rgba(0,0,0,.75); }
+[data-skin="necro"] .modal h2 { font-family: var(--font-num); letter-spacing: .05em; }
+.sc-tile[data-skin="necro"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' %3E%3Cg fill='%23050607'%3E%3Cpath d='M0 50V44q30-6 60-2t70-1 70 1v8z'/%3E%3Cpath d='M14 45V27q0-10 10-10t10 10v18z'/%3E%3Cpath d='M46 44V25h-7v-6h7v-9h6v9h7v6h-7v19z'/%3E%3Cpath d='M150 43V30l9-9 9 9v13z'/%3E%3Cpath d='M180 43V24q0-7 7-7t7 7v19z'/%3E%3Cpath d='M70 46V33h2l2-6 2 6h6V27l2 6h6l2-6 2 6h6l2-6 2 6h6l2-6 2 6v13h-3V37h-34v9z'/%3E%3C/g%3E%3C/svg%3E") center bottom / auto 38% repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cpath fill='%23d9e6c8' opacity='.75' d='M25 4a16 16 0 1 0 11 27A18 18 0 0 1 25 4z'/%3E%3C/svg%3E") 88% 14% / auto 24% no-repeat, linear-gradient(#56665a, #141a17); }
+
+/* =========================================================
+   GRIMÓRIO — pergaminho, iluminuras e tinta
+   ========================================================= */
+[data-skin="grimoire"] {
+  --gap: 6px;
+  --board: #2a160c;
+  --font-num: "Almendra", "Palatino Linotype", Georgia, serif;
+  --font-ui: "Almendra", "Palatino Linotype", Georgia, serif;
+  --num-color: #2a1606;
+  --num-shadow: 0 1px 0 rgba(255,246,214,.9), 2px 3px 0 rgba(120,70,20,.22);
+  --name-color: #2a1606;
+  --frame: #8a5a20;
+  --p0: #7a1f1a;  --p1: #1f3f7a;  --p2: #2f6338;  --p3: #9a6a14;  --p4: #5b2a68;  --p5: #1d5f66;
+  --modal-bg: #ecdcb4;  --modal-ink: #2a1606;  --modal-line: #8a5a20;
+  --btn-bg: #4a2a12;  --btn-ink: #f7e8c0;  --btn-on: #8a1f14;  --ghost-ink: #4a2a12;
+  --radius: 6px;  --menu-size: 92px;
+}
+[data-skin="grimoire"] #board { background: linear-gradient(90deg, #2a160c, #4a2a16 50%, #2a160c); }
+[data-skin="grimoire"] .pi {
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%280 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") 7px 7px / 44px 44px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%2890 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") right 7px top 7px / 44px 44px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%28270 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") left 7px bottom 7px / 44px 44px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%28180 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") right 7px bottom 7px / 44px 44px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='none' stroke='%235a3410' stroke-width='.7' opacity='.22'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Cpath d='M50 10 73.5 82.4 12 37.6h76L26.5 82.4z'/%3E%3C/g%3E%3C/svg%3E") center / auto 92% no-repeat,
+    radial-gradient(40% 30% at 18% 82%, rgba(140,90,30,.16), transparent 70%),
+    radial-gradient(30% 40% at 85% 20%, rgba(140,90,30,.14), transparent 70%),
+    radial-gradient(100% 90% at 50% 45%, transparent 45%, rgba(110,66,20,.38)),
+    color-mix(in srgb, var(--acc) 17%, #efe0b8);
+}
+[data-skin="grimoire"] .pi::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--acc), inset 0 0 0 4px #c99a3c, inset 0 0 26px rgba(90,48,10,.4);
+}
+[data-skin="grimoire"] .player.pick .pi::before { box-shadow: inset 0 0 0 6px #c99a3c, inset 0 0 0 8px #8a1f14, inset 0 0 45px rgba(201,154,60,.8); }
+[data-skin="grimoire"] .art { filter: sepia(.55) saturate(.85); }
+[data-skin="grimoire"] .art::after { background: radial-gradient(75% 70% at 50% 45%, rgba(243,229,190,.8), rgba(235,216,170,.5) 60%, rgba(90,52,18,.45)); }
+[data-skin="grimoire"] .life { font-weight: 700; }
+[data-skin="grimoire"] .zone.press { background-color: rgba(90,48,10,.16); }
+[data-skin="grimoire"] .delta.neg { color: #9c1c10; }
+[data-skin="grimoire"] .delta.pos { color: #1f6b2a; }
+[data-skin="grimoire"] .name,
+[data-skin="grimoire"] .artBtn { border-radius: 4px; background: rgba(255,246,214,.8); box-shadow: inset 0 0 0 1px var(--acc), inset 0 0 0 3px rgba(201,154,60,.55); }
+[data-skin="grimoire"] .credit-mini { color: #2a1606; }
+[data-skin="grimoire"] #menuButton { border-radius: 50%; color: #f7e8c0; background: radial-gradient(circle at 35% 30%, #a8321f, #6a150c 65%, #3f0a05); box-shadow: 0 0 0 3px #c99a3c, 0 0 0 6px #2a160c, 0 8px 22px rgba(0,0,0,.6); }
+[data-skin="grimoire"] .modal { border: 2px solid var(--modal-line); box-shadow: inset 0 0 0 4px var(--modal-bg), inset 0 0 0 5px rgba(138,90,32,.6), inset 0 0 50px rgba(110,66,20,.35), 0 20px 50px rgba(0,0,0,.65); }
+[data-skin="grimoire"] .modal h2 { font-family: "UnifrakturMaguntia", "Old English Text MT", serif; font-weight: 400; color: #8a1f14; }
+.sc-tile[data-skin="grimoire"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%280 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") 4px 4px / 24px 24px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' %3E%3Cg transform='rotate%28180 25 25%29' fill='none' stroke='%235a3410' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 46V14Q4 4 14 4h32'/%3E%3Cpath d='M9 36V17q0-8 8-8h19'/%3E%3Cpath d='M9 20c10 1 12 6 11 11M20 9c1 10 6 12 11 11'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238a1f14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") right 4px bottom 4px / 24px 24px no-repeat, radial-gradient(transparent 40%, rgba(110,66,20,.4)), #efe0b8; }
+
+/* =========================================================
+   CORDEL — xilogravura em papel colorido, folhetos no barbante
+   ========================================================= */
+[data-skin="cordel"] {
+  --gap: 8px;
+  --board: #1b130c;
+  --font-num: "Alfa Slab One", "Rockwell", "Roboto Slab", serif;
+  --font-ui: "Bitter", "Rockwell", Georgia, serif;
+  --num-color: #1b130c;
+  --num-shadow: 3px 3px 0 rgba(255,250,232,.95);
+  --name-color: #1b130c;
+  --frame: #1b130c;
+  --p0: #c8452c;  --p1: #d99a12;  --p2: #2f7d8c;  --p3: #5d8a3a;  --p4: #b8477a;  --p5: #6a5aa8;
+  --modal-bg: #f5e8c8;  --modal-ink: #1b130c;  --modal-line: #1b130c;
+  --btn-bg: #1b130c;  --btn-ink: #f5e8c8;  --btn-on: #a8321c;  --ghost-ink: #3a2a1a;
+  --radius: 3px;  --menu-size: 92px;
+}
+[data-skin="cordel"] .pi {
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' %3E%3Cpath d='M0 3q60 9 120 0' fill='none' stroke='%231b130c' stroke-width='1.4'/%3E%3Cg fill='%231b130c'%3E%3Crect x='24' y='1' width='5' height='15' rx='1'/%3E%3Crect x='91' y='1' width='5' height='15' rx='1'/%3E%3C/g%3E%3Cpath d='M24 8h5M91 8h5' stroke='%23f5e8c8' stroke-width='1'/%3E%3C/svg%3E") top 7px center / auto 10% repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%231b130c'%3E%3Cpath d='M73.9 47.4 L87.0 50.0 L73.9 52.6z'/%3E%3Cpath d='M73.5 54.9 L93.7 64.2 L71.9 59.9z'/%3E%3Cpath d='M70.8 61.9 L79.9 71.7 L67.8 66.2z'/%3E%3Cpath d='M66.2 67.8 L77.0 87.2 L61.9 70.8z'/%3E%3Cpath d='M59.9 71.9 L61.4 85.2 L54.9 73.5z'/%3E%3Cpath d='M52.6 73.9 L50.0 96.0 L47.4 73.9z'/%3E%3Cpath d='M45.1 73.5 L38.6 85.2 L40.1 71.9z'/%3E%3Cpath d='M38.1 70.8 L23.0 87.2 L33.8 67.8z'/%3E%3Cpath d='M32.2 66.2 L20.1 71.7 L29.2 61.9z'/%3E%3Cpath d='M28.1 59.9 L6.3 64.2 L26.5 54.9z'/%3E%3Cpath d='M26.1 52.6 L13.0 50.0 L26.1 47.4z'/%3E%3Cpath d='M26.5 45.1 L6.3 35.8 L28.1 40.1z'/%3E%3Cpath d='M29.2 38.1 L20.1 28.3 L32.2 33.8z'/%3E%3Cpath d='M33.8 32.2 L23.0 12.8 L38.1 29.2z'/%3E%3Cpath d='M40.1 28.1 L38.6 14.8 L45.1 26.5z'/%3E%3Cpath d='M47.4 26.1 L50.0 4.0 L52.6 26.1z'/%3E%3Cpath d='M54.9 26.5 L61.4 14.8 L59.9 28.1z'/%3E%3Cpath d='M61.9 29.2 L77.0 12.8 L66.2 32.2z'/%3E%3Cpath d='M67.8 33.8 L79.9 28.3 L70.8 38.1z'/%3E%3Cpath d='M71.9 40.1 L93.7 35.8 L73.5 45.1z'/%3E%3Ccircle cx='50' cy='50' r='21'/%3E%3C/g%3E%3Cg stroke='%23f5e8c8' stroke-width='2.2' fill='none' stroke-linecap='round'%3E%3Cpath d='M40 45q4-4 8 0M54 45q4-4 8 0M51 46v9h-4M42 61q9 7 17 0'/%3E%3C/g%3E%3C/svg%3E") right 4% top 15% / auto 27% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 90' %3E%3Cg fill='%231b130c'%3E%3Cpath d='M34 90V14q0-9 8-9t8 9v76z'/%3E%3Cpath d='M34 62H22q-10 0-10-11V34q0-6 6-6t6 6v15q0 3 3 3h7zM50 50h9q3 0 3-3V30q0-6 6-6t6 6v17q0 13-13 13H50z'/%3E%3Cpath d='M0 90q20-9 40-5t40-2v7z'/%3E%3C/g%3E%3Cg stroke='%23f5e8c8' stroke-width='1.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M39 16v66M46 20v60M17 36v14M69 32v15'/%3E%3C/g%3E%3C/svg%3E") left 3% bottom 7px / auto 34% no-repeat,
+    repeating-linear-gradient(45deg, rgba(27,19,12,.07) 0 1px, transparent 1px 5px),
+    color-mix(in srgb, var(--acc) 48%, #f5e8c8);
+}
+[data-skin="cordel"] .pi::before {
+  /* borda talhada: traço grosso, fio claro e fio fino */
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  box-shadow: inset 0 0 0 4px #1b130c, inset 0 0 0 7px #f5e8c8, inset 0 0 0 9px #1b130c;
+}
+[data-skin="cordel"] .pi::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .2; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url%28%23n%29'/%3E%3C/svg%3E");
+}
+[data-skin="cordel"] .player.pick .pi::before { box-shadow: inset 0 0 0 7px #1b130c, inset 0 0 0 13px #ffd23f, inset 0 0 0 16px #1b130c; }
+[data-skin="cordel"] .art { filter: grayscale(1) contrast(1.5) brightness(1.08); }
+[data-skin="cordel"] .art::after { background: color-mix(in srgb, var(--acc) 55%, #f5e8c8); mix-blend-mode: multiply; }
+[data-skin="cordel"] .art.has { isolation: isolate; }
+[data-skin="cordel"] .life { font-weight: 400; }
+[data-skin="cordel"] .art.has ~ .content .life { text-shadow: 3px 3px 0 #fffae8, -3px -3px 0 #fffae8, 3px -3px 0 #fffae8, -3px 3px 0 #fffae8; }
+[data-skin="cordel"] .zone { opacity: .5; }
+[data-skin="cordel"] .zone.press { opacity: .9; background-color: rgba(27,19,12,.14); }
+[data-skin="cordel"] .delta.neg { color: #8c140a; text-shadow: 2px 2px 0 #fffae8; }
+[data-skin="cordel"] .delta.pos { color: #14551f; text-shadow: 2px 2px 0 #fffae8; }
+[data-skin="cordel"] .name,
+[data-skin="cordel"] .artBtn { border-radius: 3px; background: #fffae8; box-shadow: inset 0 0 0 2px #1b130c, 3px 3px 0 #1b130c; }
+[data-skin="cordel"] .cmd { font-weight: 700; opacity: 1; text-shadow: 1px 1px 0 #fffae8; }
+[data-skin="cordel"] .credit-mini { color: #1b130c; }
+[data-skin="cordel"] #menuButton { border-radius: 50%; color: #f5e8c8; background: #1b130c; box-shadow: 0 0 0 3px #f5e8c8, 0 0 0 6px #1b130c, 5px 5px 0 6px rgba(0,0,0,.4); }
+[data-skin="cordel"] .modal { border: 4px solid #1b130c; box-shadow: inset 0 0 0 3px var(--modal-bg), inset 0 0 0 5px #1b130c, 8px 8px 0 rgba(0,0,0,.45); }
+[data-skin="cordel"] .modal h2 { font-family: "Rye", "Alfa Slab One", serif; font-weight: 400; letter-spacing: .04em; }
+.sc-tile[data-skin="cordel"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%231b130c'%3E%3Cpath d='M73.9 47.4 L87.0 50.0 L73.9 52.6z'/%3E%3Cpath d='M73.5 54.9 L93.7 64.2 L71.9 59.9z'/%3E%3Cpath d='M70.8 61.9 L79.9 71.7 L67.8 66.2z'/%3E%3Cpath d='M66.2 67.8 L77.0 87.2 L61.9 70.8z'/%3E%3Cpath d='M59.9 71.9 L61.4 85.2 L54.9 73.5z'/%3E%3Cpath d='M52.6 73.9 L50.0 96.0 L47.4 73.9z'/%3E%3Cpath d='M45.1 73.5 L38.6 85.2 L40.1 71.9z'/%3E%3Cpath d='M38.1 70.8 L23.0 87.2 L33.8 67.8z'/%3E%3Cpath d='M32.2 66.2 L20.1 71.7 L29.2 61.9z'/%3E%3Cpath d='M28.1 59.9 L6.3 64.2 L26.5 54.9z'/%3E%3Cpath d='M26.1 52.6 L13.0 50.0 L26.1 47.4z'/%3E%3Cpath d='M26.5 45.1 L6.3 35.8 L28.1 40.1z'/%3E%3Cpath d='M29.2 38.1 L20.1 28.3 L32.2 33.8z'/%3E%3Cpath d='M33.8 32.2 L23.0 12.8 L38.1 29.2z'/%3E%3Cpath d='M40.1 28.1 L38.6 14.8 L45.1 26.5z'/%3E%3Cpath d='M47.4 26.1 L50.0 4.0 L52.6 26.1z'/%3E%3Cpath d='M54.9 26.5 L61.4 14.8 L59.9 28.1z'/%3E%3Cpath d='M61.9 29.2 L77.0 12.8 L66.2 32.2z'/%3E%3Cpath d='M67.8 33.8 L79.9 28.3 L70.8 38.1z'/%3E%3Cpath d='M71.9 40.1 L93.7 35.8 L73.5 45.1z'/%3E%3Ccircle cx='50' cy='50' r='21'/%3E%3C/g%3E%3Cg stroke='%23f5e8c8' stroke-width='2.2' fill='none' stroke-linecap='round'%3E%3Cpath d='M40 45q4-4 8 0M54 45q4-4 8 0M51 46v9h-4M42 61q9 7 17 0'/%3E%3C/g%3E%3C/svg%3E") right 6px top 6px / auto 46% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 90' %3E%3Cg fill='%231b130c'%3E%3Cpath d='M34 90V14q0-9 8-9t8 9v76z'/%3E%3Cpath d='M34 62H22q-10 0-10-11V34q0-6 6-6t6 6v15q0 3 3 3h7zM50 50h9q3 0 3-3V30q0-6 6-6t6 6v17q0 13-13 13H50z'/%3E%3Cpath d='M0 90q20-9 40-5t40-2v7z'/%3E%3C/g%3E%3Cg stroke='%23f5e8c8' stroke-width='1.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M39 16v66M46 20v60M17 36v14M69 32v15'/%3E%3C/g%3E%3C/svg%3E") left 6px bottom 0 / auto 56% no-repeat, color-mix(in srgb, var(--p1) 48%, #f5e8c8); }
+
+/* coroa do Monarca legível nos temas de fundo claro */
+:is([data-skin="grimoire"],[data-skin="cordel"]) .crown-badge { color: #8a1f14; filter: drop-shadow(0 1px 0 #fffae8); }
+:is([data-skin="grimoire"],[data-skin="cordel"]) .player.monarch .crownBtn { background: #8a1f14; color: #ffe9a8; }

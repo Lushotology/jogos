@@ -258,7 +258,11 @@ const SKINS = [
   { id: "ukiyo",  name: "Ukiyo-e",   color: "#0f1624", fonts: "family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700" },
   { id: "blueprint", name: "Blueprint", color: "#0a2a4f", fonts: "family=IBM+Plex+Mono:wght@500;600" },
   { id: "cosmos", name: "Cosmos",       color: "#07031a", fonts: "family=Michroma&family=Outfit:wght@500;700" },
-  { id: "fallout", name: "Nuclear",      color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" }
+  { id: "fallout", name: "Nuclear",      color: "#031208", fonts: "family=VT323&family=Share+Tech+Mono" },
+  { id: "abyss",    name: "Abismo",    en: "Abyss",      color: "#01060d", fonts: "family=Comfortaa:wght@700&family=Quicksand:wght@600;700" },
+  { id: "necro",    name: "Necrópole", en: "Necropolis", color: "#07090a", fonts: "family=Grenze+Gotisch:wght@700&family=IM+Fell+English" },
+  { id: "grimoire", name: "Grimório",  en: "Grimoire",   color: "#2a160c", fonts: "family=Almendra:wght@400;700&family=UnifrakturMaguntia" },
+  { id: "cordel",   name: "Cordel",                      color: "#1b130c", fonts: "family=Alfa+Slab+One&family=Bitter:wght@600;800&family=Rye" }
 ];
 
 // nome do estilo no idioma atual
@@ -1517,4 +1521,4 @@ function init() {
   if (wakeLockEnabled) applyWakeLock(true);
 }
 
-init();
+init();                                             
