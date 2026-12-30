@@ -1,0 +1,39 @@
+:root{box-sizing:border-box;--bg:#0b1012;--ink:#e6dcc3;--card:#162125;--line:#7a6a45;--acc:#c59a46;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,serif;padding:8px}
+main{max-width:640px;margin:auto;display:flex;flex-direction:column;gap:8px}
+h1{font-size:1.5rem;text-align:center;color:var(--acc);letter-spacing:.08em}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px;min-height:42px;cursor:pointer}
+button:disabled{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:6px}.row>*{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.92rem;line-height:1.45}
+.card.on{border:2px solid var(--acc)}
+#map{position:relative;aspect-ratio:4/3;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:radial-gradient(ellipse 20% 28% at 22% 34%,#3c3a27 60%,transparent 62%),radial-gradient(ellipse 12% 24% at 31% 72%,#3c3a27 60%,transparent 62%),radial-gradient(ellipse 30% 22% at 62% 32%,#3c3a27 60%,transparent 62%),radial-gradient(ellipse 12% 22% at 55% 60%,#3c3a27 60%,transparent 62%),radial-gradient(ellipse 10% 9% at 86% 76%,#3c3a27 60%,transparent 62%),linear-gradient(#10303a,#081b22)}
+#map svg{position:absolute;inset:0;width:100%;height:100%;stroke:#c59a4666;stroke-width:.35;stroke-dasharray:1.5 1}
+.loc{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:2px 4px;font-size:clamp(9px,2.5vw,13px);background:#10181bee;text-align:center;line-height:1.25}
+.loc.go{border:2px solid #5fd08a}.loc.gate{box-shadow:0 0 12px 4px #9b3fd0}
+#log{max-height:7em;overflow:auto;font-size:.85rem}
+.big{font-size:1.6rem;letter-spacing:.15em}
+/* visual */
+body{font-family:'IM Fell English',Georgia,serif;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1d4a4c,#0a1315 45%,#040607)}
+h1{font-family:Cinzel,Georgia,serif;text-shadow:0 0 18px #3fd3b866,0 2px 0 #000}
+h1::after{content:"✦ ❖ ✦";display:block;font-size:.6rem;letter-spacing:.8em;color:var(--line)}
+.card{background:linear-gradient(160deg,#1d2b2e,#0f1719);box-shadow:inset 0 0 0 3px #0b1012,inset 0 0 0 4px #7a6a4566,0 6px 16px #000a}
+.card.on{box-shadow:inset 0 0 0 3px #0b1012,0 0 16px #c59a4677}
+button{font-family:Cinzel,Georgia,serif;font-size:.85rem;background:linear-gradient(#27393c,#111b1d);box-shadow:0 3px 8px #0009,inset 0 1px #ffffff1a}
+button.card{font-family:'IM Fell English',serif;font-size:.95rem;text-align:left}
+#map{border:6px double var(--acc);background:radial-gradient(ellipse at center,#1b5560,#0a2730 70%,#041318);box-shadow:inset 0 0 40px #000,0 8px 22px #000b}
+#map::after{content:"✵";position:absolute;left:5%;bottom:2%;font-size:2.6rem;color:#c59a4699;pointer-events:none}
+#map svg .land{fill:#b79c68;stroke:#3a2a12;stroke-width:.5;stroke-dasharray:none;filter:drop-shadow(0 0 1px #000)}
+#map svg .grid{fill:none;stroke:#bfe9e01c;stroke-width:.2;stroke-dasharray:none}
+#map svg line{stroke:#2a1608;stroke-width:.45}
+.loc{font-family:'IM Fell English',serif;border-radius:20px;color:#f3e6c0;border:1px solid var(--acc);background:#10181be8;z-index:1}
+.loc.go{animation:go 1s infinite alternate}@keyframes go{to{box-shadow:0 0 10px 3px #5fd08a}}
+.loc.gate{background:radial-gradient(circle,#7a2aa8,#220833);animation:gt 1.4s infinite alternate}@keyframes gt{from{box-shadow:0 0 6px 2px #9b3fd0}to{box-shadow:0 0 18px 8px #c056ff}}
+.bar{display:flex;gap:2px;margin:4px 0}.bar i{flex:1;height:9px;border-radius:2px;background:#2b1a1a;box-shadow:inset 0 0 0 1px #0008}.bar i.f{background:linear-gradient(#e2563c,#7a1710);box-shadow:0 0 5px #e2563c88}
+.av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:1.3rem;background:radial-gradient(circle at 35% 30%,#4a6a68,#0c1718);border:2px solid var(--acc);vertical-align:middle}
+.pip{letter-spacing:1px;font-size:.95rem}.hp{color:#e2563c}.san{color:#5fb8e8}
+.dice{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.dice b{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;font-size:2.1rem;line-height:1;color:#201810;background:linear-gradient(145deg,#fff6dc,#c9b58a);animation:r .6s}.dice b.ok{background:linear-gradient(145deg,#ffe27a,#d18f12);box-shadow:0 0 12px #ffc83c}@keyframes r{from{transform:rotate(-540deg) scale(.2)}}
+.face{width:42px;height:42px;border-radius:50%;border:2px solid var(--acc);vertical-align:middle;box-shadow:0 2px 6px #000}.scene{display:block;width:100%;border-radius:6px;border:1px solid var(--acc);margin-bottom:8px}.enc{animation:in .45s}@keyframes in{from{transform:rotateY(90deg)}}.omens{display:flex;gap:3px;font-size:.68rem;text-align:center}.omens span{flex:1;padding:3px;border:1px solid #7a6a4555;border-radius:4px;opacity:.45}.omens .now{opacity:1;border-color:var(--acc);box-shadow:0 0 8px #c59a46aa}#ban{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:#000c;pointer-events:none;font:800 1.6rem Cinzel,serif;color:#e0b23a;animation:ban 2.2s forwards}#ban svg{width:min(90vw,480px)}@keyframes ban{0%,100%{opacity:0}15%,75%{opacity:1}}
+.pcs{display:flex;justify-content:center;gap:1px}.pcs svg{width:clamp(17px,5vw,26px);height:clamp(17px,5vw,26px)}.pcs .face{border-width:1px;box-shadow:none}.pcs .face.me{border:2px solid #5fd08a}.spin{animation:sp 3s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
