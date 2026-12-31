@@ -32,7 +32,15 @@ function pix(v) {
 
 let type = "Link/Texto", code = null, payload = "";
 function tabs() {
-  $("#tabs").innerHTML = Object.keys(TYPES).map(t => `<button class="${t === type ? "on" : ""}">${t}</button>`).join("");
+  /* $("#tabs").innerHTML = Object.keys(TYPES).map(t => `<button class="${t === type ? "on" : ""}">${t}</button>`).join(""); */
+
+  $("#tabs").innerHTML = Object.keys(TYPES)
+  .filter(t => t === "Link/Texto")
+  .map(t => `<button class="${t === type ? "on" : ""}">${t}</button>`)
+  .join("");
+
+  /* para reativar o wifi, zap e pix, só deixar a parte acima como comentario e remover o comentario acima */
+
   $("#fields").innerHTML = TYPES[type].f.map(([id, label, ph]) => `<label>${label}<input id="f_${id}" placeholder="${ph}" autocomplete="off"></label>`).join("");
   render();
 }
